@@ -48,6 +48,16 @@ SECTIONS = {
         save=["dir_l1", "uniq_targets", "alias_string", "target_string", "outfile",
               "airpaths", "oiflux", "oiflux_spectra", "oi_vis2", "oi_t3", "oi_vis"],
     ),
+    # Section C overwrites each MIRCX_L1 file in dir_l1 with its deepcleaned and
+    # edge-purged version (backups in dir_l1/ORIGINAL/temp_*); those files are the oracle.
+    "C": dict(
+        end=449,
+        subs={PICKFILE_LINE: f"DIR_mircx_oifits='{INPUT}/'",
+              "read,ans_deepclean": "ans_deepclean='y'",
+              "read,ans_purge": "ans_purge='y'"},
+        labels=[],  # skip_merge: is line 449
+        save=["dir_l1", "all_files"],
+    ),
 }
 
 

@@ -107,6 +107,13 @@ Compared on intermediates, so these do not affect acceptance.
   for the reduction pipeline keeping too many channels; the real fix belongs upstream. At
   section G, compare per-channel calibrator scatter to decide whether edges need a
   calibration-based test.
+- deepclean output (Python): one L1 file per star holds merged data, OI_FLUX, NS_MI_AIRPATH,
+  cleaning flags/NaNs and NS_MI_CLEANLOG; the uncleaned state is recoverable from the log
+  (no ORIGINAL/ copies). Re-running deepclean first undoes logged changes (idempotent).
+  IDL overwrote L1 in place and dropped OI_FLUX.
+- deepclean parameters become settings with IDL defaults, recorded in the file: time window
+  20 min (script; routine default 60), nsig 3, GDT nsig 4.5, error-test window
+  max(rows/5, 10) rows, strict T3 off. `diam` is unused in IDL.
 - Python flags instead of deleting: rows deepclean would remove keep their data with
   FLAG set on all channels, and each cut is logged with its reason in a custom table
   `NS_MI_CLEANLOG` (table, row, test, details). Option `--delete-cleaned-rows` gives the
