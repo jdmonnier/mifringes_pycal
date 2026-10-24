@@ -85,7 +85,7 @@ Section B:
 - `mircx_mjd2sec` goes through JD (mjd + 2400000.5), losing ~1e-5 s; Python reproduces
   the same arithmetic exactly.
 - Airpath MJD on Shepard: 0 s after MJD-OBS for each star's first file, ~15 s for most
-  others, and 0 s for 17 of 30 W Ser files (median over mostly empty rows).
+  others, and 0 s for 18 of 30 W Ser files (median over mostly empty rows).
 
 Section A (reproduced in Python):
 - `label` is always the output subdir name (`MIRCX_IDL`), not the night; it goes into
