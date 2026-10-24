@@ -72,10 +72,12 @@ def resolve_aliases(names, table, **kw):
 DB_FORMAT = "mifringes-aliases"
 
 # Fixes applied when converting mircx_aliasfile.txt (agreed with the science lead).
-TXT_SKIP_LINES = {("Alternative ID", " MIRC ALIAS")}  # header row
+TXT_SKIP_LINES = {("Alternative ID", " MIRC ALIAS"),  # header row
+                  ("junktest", "junktest")}
 TXT_MERGE = {          # old alias -> canonical star it is merged into
     "HR 452": "HD 9712",     # line 396 vs 417-418; SIMBAD main id is HD 9712
     "HD_30739": "HD 30739",  # '* pi.02 Ori,HD_30739' and 'HD_30739,HD 30739'
+    "STS-E": "STS E",        # same internal source (STS + etalon)
 }
 INTERNAL_PREFIX = "STS"  # internal light source (STS, STS E = with etalon)
 

@@ -3175,12 +3175,7 @@
   },
   "STS E": {
    "names": [
-    "STS E"
-   ],
-   "internal": true
-  },
-  "STS-E": {
-   "names": [
+    "STS E",
     "STS-E"
    ],
    "internal": true
@@ -3802,11 +3797,6 @@
    "names": [
     "* iot Tri",
     "iot Tri"
-   ]
-  },
-  "junktest": {
-   "names": [
-    "junktest"
    ]
   },
   "kap And": {

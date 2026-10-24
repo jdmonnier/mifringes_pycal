@@ -68,7 +68,8 @@ change if SIMBAD renames an object or cannot be reached.
 map to it. Internal light sources (`STS`, `STS E` with the etalon) are marked
 `internal`. It was converted from `mircx_aliasfile.txt` (2026-10-24): duplicate
 lines and a header row were dropped, names trimmed, and two inconsistencies merged
-(`HR 452` into `HD 9712`; `HD_30739` into `HD 30739`).
+(`HR 452` into `HD 9712`; `HD_30739` into `HD 30739`; `STS-E` into `STS E`); the
+`junktest` entry was removed.
 
 **Robust resolution (option).** More tolerant of SIMBAD changes and observer typos:
 1. The observer's name (also with `_` read as space) is matched directly; each

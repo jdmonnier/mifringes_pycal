@@ -31,7 +31,7 @@ Compared on intermediates, so these do not affect acceptance.
 - Output written as OIFITS 2 only; target names not limited to 16 characters.
 - Output directory `MIFRINGES_PYCAL/` instead of `MIRCX_IDL/`.
 - Alias table converted to JSON `src/mircx_pycal/data/aliases.json` (fixes: header row
-  and 20 duplicate lines dropped; `HR 452` -> `HD 9712`; `HD_30739` -> `HD 30739`).
+  and 20 duplicate lines dropped; `HR 452` -> `HD 9712`; `HD_30739` -> `HD 30739`; `STS-E` -> `STS E`; `junktest` dropped).
   The IDL lookup run on the JSON still reproduces the Shepard IDL aliases.
 - Target aliases (switch; default = IDL; implemented in `aliases.resolve_alias_robust`): also try the alias file directly, match any
   SIMBAD identifier (not only the main one), cache SIMBAD answers, and warn (never stop)
