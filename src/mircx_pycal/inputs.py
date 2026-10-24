@@ -96,3 +96,10 @@ def target_name(path):
     if name == "-1":
         name = string_vector(oi_target, "(")[0].strip()
     return name
+
+
+def target_radec(path):
+    """First OI_TARGET (RAEP0, DECEP0) in degrees: the catalog position, not pointing."""
+    with fits.open(path) as hdul:
+        t = hdul["OI_TARGET"].data
+        return float(t["RAEP0"][0]), float(t["DECEP0"][0])

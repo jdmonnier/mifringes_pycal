@@ -44,8 +44,9 @@ The same star can appear under different names. Each distinct name is resolved t
 one canonical alias:
 1. The name (spaces → underscores) is resolved with SIMBAD to its main identifier.
    If SIMBAD fails, the name is used with underscores turned back into spaces.
-2. That identifier is looked up in the alias table `mircx_aliasfile.txt`
-   (lines of `identifier,alias`). A unique match gives the alias.
+2. That identifier is looked up in the alias database (IDL: `mircx_aliasfile.txt`,
+   lines of `identifier,alias`; Python: `aliases.json`, see below). A unique match
+   gives the alias.
 3. If there is no match, the user is asked for an alias (no `*`), and it is
    appended to the alias table.
 
@@ -63,8 +64,33 @@ OI_TARGET name can be truncated.
 **Notes.** The alias depends on SIMBAD's current main identifier, so results can
 change if SIMBAD renames an object or cannot be reached.
 
+**Alias database.** `aliases.json` lists each canonical star with every name known to
+map to it. Internal light sources (`STS`, `STS E` with the etalon) are marked
+`internal`. It was converted from `mircx_aliasfile.txt` (2026-10-24): duplicate
+lines and a header row were dropped, names trimmed, and two inconsistencies merged
+(`HR 452` into `HD 9712`; `HD_30739` into `HD 30739`).
+
+**Robust resolution (option).** More tolerant of SIMBAD changes and observer typos:
+1. The observer's name (also with `_` read as space) is matched directly; each
+   canonical name also matches itself.
+2. Every SIMBAD identifier of the object is matched, not only the main one, so a
+   SIMBAD renaming does not create a second name for a known star.
+3. Preference: SIMBAD main identifier, then the name itself, then other identifiers.
+4. Internal sources skip SIMBAD. If SIMBAD is unreachable, the database alone is used.
+5. SIMBAD answers are cached locally, so re-runs are offline and repeatable.
+
+Warnings (processing continues):
+- **Ambiguous:** the name and SIMBAD identifiers point to different stars.
+- **Position:** the header RA/Dec differs from SIMBAD's by more than 2″. Header
+  coordinates are catalog values, not telescope pointing, so this tests whether the
+  name and coordinates agree (catches typos such as a wrong HD number).
+- **Neighbour:** another SIMBAD object with V no more than 5 mag fainter lies within
+  5″ (e.g. components of a close binary). Faint objects without V are ignored.
+
 ## Departures from IDL
 
 - Output is OIFITS 2 only, so target names are not limited to 16 characters
   (IDL enforces the OIFITS 1 limit).
 - Output directory is `MIFRINGES_PYCAL/` (IDL: `MIRCX_IDL/`).
+- Alias table is JSON (`aliases.json`) instead of `mircx_aliasfile.txt`.
+- Optional robust alias resolution with position, ambiguity and neighbour warnings.

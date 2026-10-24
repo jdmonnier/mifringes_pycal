@@ -90,3 +90,113 @@ def test_live_simbad_matches_recorded():
             continue
         live = aliases.simbad_main_id(query)
         assert (live and aliases.strcompress(live)) == ident
+
+
+# --- JSON alias database and robust resolution ------------------------------
+import warnings
+from pathlib import Path
+
+DB_PATH = Path(aliases.__file__).parent / "data" / "aliases.json"
+OLD_TXT = Path("/Users/monnier/Subversion/Users/MIRCX_files/mircx_aliasfile.txt")
+
+
+@pytest.fixture(scope="module")
+def db():
+    return aliases.load_alias_db(DB_PATH)
+
+
+def test_json_db_matches_old_text_file(db):
+    if not OLD_TXT.exists():
+        pytest.skip("IDL alias file not available")
+    index = aliases.name_index(db, implicit=False)
+    for key, alias in aliases.read_alias_table(OLD_TXT):
+        if (key, alias) in aliases.TXT_SKIP_LINES:
+            continue
+        alias = aliases.norm_name(alias)
+        want = aliases.TXT_MERGE.get(alias, alias)
+        assert index[aliases.norm_name(key)] == {want}, key
+
+
+def test_idl_method_with_json_db_reproduces_idl(idl, db):
+    recorded = json.loads((FIXTURES / "simbad_shepard.json").read_text())
+    got = aliases.resolve_aliases(strings(idl["target_string"]), aliases.alias_pairs(db),
+                                  simbad=lambda q: recorded[q])
+    assert got == strings(idl["alias_string"])
+
+
+def test_robust_method_on_shepard_no_warnings(idl, input_dir, db):
+    files = strings(idl["unmerged_files"])
+    sim = aliases.Simbad(FIXTURES / "simbad_cache_shepard.json")
+    sim.cache_path = None  # read-only: never write the fixture
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", aliases.AliasWarning)
+        got = aliases.resolve_aliases_robust(strings(idl["target_string"]), db, sim,
+                                             [inputs.target_radec(f) for f in files])
+    assert got == strings(idl["alias_string"])
+
+
+class FakeSimbad:
+    def __init__(self, info, near=()):
+        self._info, self._near = info, list(near)
+
+    def info(self, name):
+        if self._info == "down":
+            raise OSError("offline")
+        return self._info.get(name)
+
+    def neighbours(self, main_id, ra, dec, radius):
+        return self._near
+
+
+def small_db(**stars):
+    return {"format": aliases.DB_FORMAT, "version": 1,
+            "stars": {k: dict(v) for k, v in stars.items()}}
+
+
+STAR = {"main_id": "HD 1", "ids": ["HD 1", "HR 9", "* alf Foo"], "ra": 10.0, "dec": 20.0, "V": 5.0}
+
+
+def resolve(name, db, sim, radec=None, **kw):
+    with warnings.catch_warnings(record=True) as w:
+        warnings.simplefilter("always")
+        out = aliases.resolve_alias_robust(name, db, sim, radec, **kw)
+    return out, [str(x.message) for x in w]
+
+
+def test_robust_matches_secondary_simbad_id():
+    # SIMBAD renamed the main id: IDL would miss, robust finds it via another id.
+    db = small_db(**{"alf Foo": {"names": ["HR 9"]}})
+    assert resolve("HD_1", db, FakeSimbad({"HD_1": STAR}), (10.0, 20.0)) == ("alf Foo", [])
+
+
+def test_robust_canonical_matches_itself_and_internal_skips_simbad():
+    db = small_db(**{"alf Foo": {"names": []}, "STS E": {"names": ["STS E"], "internal": True}})
+    assert resolve("alf_Foo", db, FakeSimbad({}))[0] == "alf Foo"
+    assert resolve("STS_E", db, FakeSimbad("down")) == ("STS E", [])
+
+
+def test_robust_warnings():
+    db = small_db(**{"alf Foo": {"names": ["HD 1"]}, "Other": {"names": ["HR 9"]}})
+    near = [{"main_id": "HD 1", "sep": 0.0, "V": 5.0},
+            {"main_id": "Gaia faint", "sep": 2.0, "V": None},
+            {"main_id": "HD 1B", "sep": 0.8, "V": 7.0}]
+    name, msgs = resolve("HD_1", db, FakeSimbad({"HD_1": STAR}, near), (10.0, 20.01))
+    assert name == "alf Foo"  # SIMBAD main id wins
+    assert any("ambiguous" in m for m in msgs)
+    assert any("from SIMBAD" in m for m in msgs)     # 36" offset
+    assert any("HD 1B" in m for m in msgs) and not any("Gaia" in m for m in msgs)
+
+
+def test_robust_offline_and_ask():
+    db = small_db(**{"alf Foo": {"names": ["HD 1"]}})
+    name, msgs = resolve("HD 1", db, FakeSimbad("down"))
+    assert name == "alf Foo" and "SIMBAD unavailable" in msgs[0]
+    with pytest.raises(aliases.AliasError):
+        resolve("HD_2", db, FakeSimbad({}))
+    name, _ = resolve("HD_2", db, FakeSimbad({}), ask=lambda n, i: "New Star")
+    assert name == "New Star" and db["stars"]["New Star"]["names"] == ["New Star", "HD_2"]
+
+
+def test_db_rejects_name_on_two_stars():
+    with pytest.raises(aliases.AliasError):
+        aliases.check_alias_db(small_db(a={"names": ["x"]}, b={"names": ["x"]}))

@@ -11,7 +11,7 @@ corresponding step is ported.
 - Python 3 with NumPy and Astropy *(final requirements pending)*.
 - A directory of reduced MIRC-X OIFITS files (`*_oifits.fits`) for one night.
 - Support files, kept in the directory you run from:
-  - `mircx_aliasfile.txt` — canonical target names (`identifier,alias` per line);
+  - `aliases.json` — canonical target names (a starting copy ships with the package);
   - `mircx_calibrators.txt` — calibrator diameters;
   - `chara_xyz.txt` — CHARA telescope positions.
 - Internet access for SIMBAD name lookups.
@@ -35,12 +35,20 @@ cleaning steps.
 
 ### 2. Check target names
 
-Each file's target is mapped to a canonical name through SIMBAD and
-`mircx_aliasfile.txt`. If a target is not in the alias file, you are asked for a
-name: use spaces rather than underscores, and no `*`.
-Your answer is added to the alias file for future nights.
+Each file's target is mapped to a canonical name through SIMBAD and the alias
+database `aliases.json`, so the same star always gets the same name whatever the
+observer called it. If a target is unknown, you are asked for a canonical name
+(spaces rather than underscores, no `*`); it is added to the database for future nights.
+
+With robust name resolution, the pipeline warns but carries on when:
+- a name could belong to two different stars in the database;
+- the file's RA/Dec is more than 2″ from SIMBAD's position for that name (often a
+  typo in the target name);
+- a similarly bright star lies within 5″ (a close binary whose components might be confused).
+
+Internal sources (`STS`, `STS E`/`STS_E`) need no SIMBAD lookup.
 
 ## Troubleshooting
 
-- **Unexpected or duplicated target names:** check `mircx_aliasfile.txt` for the
-  object's SIMBAD main identifier; there must be exactly one matching line.
+- **Unexpected or duplicated target names:** check `aliases.json`. Each name may
+  belong to only one star; the pipeline refuses a database that breaks this.
