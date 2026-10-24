@@ -18,5 +18,13 @@ def load_dump(section):
     return {k: (v.decode() if isinstance(v, bytes) else v) for k, v in readsav(path).items()}
 
 
+def oracle_dir(section):
+    """Snapshot of the IDL output directory after `section` (idl_oracle/run_section.py)."""
+    path = REPO / "run_outputs" / "shepard" / f"l1_{section}"
+    if not path.is_dir():
+        pytest.skip(f"run: python idl_oracle/run_section.py {section}")
+    return path
+
+
 def strings(arr):
     return [s.decode() for s in arr]

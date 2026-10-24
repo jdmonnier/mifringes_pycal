@@ -24,6 +24,7 @@ STAGE = REPO / "run_outputs" / "shepard"
 INPUT = STAGE / "input"      # symlinks to the 180 root *_oifits.fits
 WORK = STAGE / "work"        # IDL cwd: copies of support files (aliascheck may append)
 DUMPS = REPO / "idl_oracle" / "dumps"
+IDL_OUT = INPUT / "MIRCX_IDL"  # where the script writes (dir_l1)
 IDL = "/usr/local/bin/idl"
 XVFB = "/opt/X11/bin/Xvfb"
 DISPLAY = ":99"
@@ -92,9 +93,15 @@ def build_program(key):
     return path, out
 
 
+def snapshot_dir(key):
+    """Copy of dir_l1 after section `key` ran: the files that section's tests compare to."""
+    return STAGE / f"l1_{key}"
+
+
 def run(key):
     stage_inputs()
     DUMPS.mkdir(parents=True, exist_ok=True)
+    shutil.rmtree(IDL_OUT, ignore_errors=True)  # every run starts from the raw inputs
     prog, out = build_program(key)
     out.unlink(missing_ok=True)
     xvfb = subprocess.Popen([XVFB, DISPLAY, "-nolisten", "tcp"],
@@ -112,7 +119,11 @@ def run(key):
         xvfb.terminate()
     if not out.exists():
         sys.exit(f"no dump written; see {log}")
-    print(f"dump: {out}\nlog:  {log}")
+    snap = snapshot_dir(key)
+    shutil.rmtree(snap, ignore_errors=True)
+    if IDL_OUT.exists():
+        shutil.copytree(IDL_OUT, snap)
+    print(f"dump: {out}\nlog:  {log}\nfiles: {snap}")
 
 
 if __name__ == "__main__":
