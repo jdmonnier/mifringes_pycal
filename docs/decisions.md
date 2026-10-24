@@ -83,6 +83,9 @@ Compared on intermediates, so these do not affect acceptance.
   group-delay slope, then circular median over channels and circular differences in time;
   differential -> circular statistics directly. (IDL takes a linear median: 382/2467 Shepard
   VIS rows span >180 deg across channels.)
+- deepclean V2 error test, fixed path: absolute `median(VIS2ERR)` instead of
+  `median(VIS2ERR/VIS2DATA)`. The ratio flips sign and blows up at low V2 (W Ser: 13 rows
+  negative, 5 with |ratio| > 1), so resolved baselines were cut and V2 biased upward.
 - Python flags instead of deleting: rows deepclean would remove keep their data with
   FLAG set on all channels, and each cut is logged with its reason in a custom table
   `NS_MI_CLEANLOG` (table, row, test, details). Option `--delete-cleaned-rows` gives the
