@@ -2,6 +2,28 @@
 
 See SCOPE.md for the 2026-10-24 scope decisions. Add quirks as they are confirmed against the IDL oracle.
 
+## Numerical precision (2026-10-24, science lead)
+
+Bit-level agreement is not attainable: transcendentals differ by libm, and IDL
+`TOTAL` (float accumulation, possibly threaded) sums in a different order than
+NumPy's pairwise sum. Policy:
+
+1. **Dtype-faithful port.** Where IDL stores float (`fltarr`, `float()`,
+   `randomn`/`randomu`), Python casts to `float32` at the same point; elsewhere `float64`.
+2. **RNG draws replayed bit-exact** from the oracle's float32 stream.
+3. **Tolerances keyed on the dtype IDL saved** (test helper reads it from the `.sav`):
+
+| IDL dtype | Check |
+|---|---|
+| double | `rtol=1e-10` |
+| float | `rtol=1e-5` plus a per-quantity `atol` floor near zero |
+| phases | circular difference, `atol` in degrees matching the above |
+| flags, row counts, removed rows | exact |
+
+4. **Breaches are investigated, never loosened.** Typical cause: threshold flips
+   (sigma clips, `deepclean` cuts) where a value sits on the cut. Document each as a
+   known boundary case here.
+
 ## Known legacy quirks to reproduce (from earlier attempt; unverified here)
 
 - `mircx_gdt.pro`: unchecked `WHERE` returning -1 zeroes the last VIS channel of unflagged rows.

@@ -53,6 +53,6 @@ Every IDL run therefore differs. Plan: patched copies of the four called routine
 `idl_oracle/patched/` (first on !path) that take draws from a seeded generator and append
 them to a binary stream; Python replays the stream. Only the RNG source changes.
 
-## Precision caveat (needs science-lead decision)
-IDL `randomn` returns float32 and many arrays are `fltarr`; bit-level agreement may require
-mimicking float32 arithmetic. Expect ~1e-7 relative where IDL computes in single precision.
+## Precision
+Decided 2026-10-24; see `docs/decisions.md` "Numerical precision". The RNG stream must
+store the raw float32 draws so the replay is bit-exact.

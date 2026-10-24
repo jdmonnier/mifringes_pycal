@@ -7,8 +7,9 @@ schemas, deep-clean notes); no code is imported from it without review.
 ## Decisions (2026-10-24, science lead)
 
 1. **Acceptance = current checked-out IDL, exactly.** Python must reproduce the
-   IDL in `/Users/monnier/Subversion` (read-only) to ~1e-10 on stage-by-stage
-   intermediates, legacy bugs included. Known bugs are reproduced by default and
+   IDL in `/Users/monnier/Subversion` (read-only) on stage-by-stage
+   intermediates, within the dtype-based tolerances in `docs/decisions.md`
+   (1e-10 for IDL double, ~1e-5 for IDL float; flags exact), legacy bugs included. Known bugs are reproduced by default and
    later fixed behind named switches (`legacy_quirks=True`). Stored 2024
    `MIRCX_IDL/` products are a sanity check, not the acceptance test.
 2. **IDL is the oracle.** Driver `.pro` files in `idl_oracle/` call the
