@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+idl_oracle/dumps/
+run_outputs/
+*.fits
+*.oifits
+*.sav
+.DS_Store

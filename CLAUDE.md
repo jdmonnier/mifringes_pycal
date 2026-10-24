@@ -1,0 +1,8 @@
+# Working notes for agents
+
+Read `SCOPE.md` first. Rules that matter:
+- Acceptance = match current IDL (`/Users/monnier/Subversion`, read-only) on dumped intermediates; reproduce legacy bugs by default.
+- Every ported function cites its IDL source file and line range.
+- Every ported function has a pytest against an IDL dump in `idl_oracle/`.
+- Never write into the IDL tree or `/Volumes/MYSTICRAID6`; never commit data or run outputs.
+- Keep docs short: `SCOPE.md`, `docs/idl_inventory.md` (status), `docs/decisions.md` (science choices + quirks).

@@ -1,0 +1,52 @@
+# MIFRINGES_PYCAL_CLAUDE — Scope of work
+
+Restart of the `mircx_cal.script` IDL → Python port. The earlier attempt in
+`../MIFRINGES_PYCAL` is reference material only (quirk analysis, `write_oidata`
+schemas, deep-clean notes); no code is imported from it without review.
+
+## Decisions (2026-10-24, science lead)
+
+1. **Acceptance = current checked-out IDL, exactly.** Python must reproduce the
+   IDL in `/Users/monnier/Subversion` (read-only) to ~1e-10 on stage-by-stage
+   intermediates, legacy bugs included. Known bugs are reproduced by default and
+   later fixed behind named switches (`legacy_quirks=True`). Stored 2024
+   `MIRCX_IDL/` products are a sanity check, not the acceptance test.
+2. **IDL is the oracle.** Driver `.pro` files in `idl_oracle/` call the
+   unmodified IDL routines in batch mode and `SAVE` inputs/outputs per stage.
+   Random draws (`RANDOMN`/`RANDOMU`) are captured or seeded and injected into
+   the Python so Monte Carlo errors are testable too.
+3. **Milestone 1 = headless 2023Jul26 Shepard night end-to-end.**
+   Corpus: `/Volumes/MYSTICRAID6/DATA/MIRCX_MYSTIC_REDUCED/MIRCX/2023Jul26/oifits_jdm_normal_2024Mar14`
+   (180 root `*_oifits.fits`; calibrators HD 189462, HD 199693, HD 225172,
+   SAO 52164; targets HD 198288, HD 218393, HIP 101341, W Ser), `auto=1`,
+   `xfer_plot=0`.
+
+## Work plan
+
+| Step | Deliverable | IDL covered |
+|---|---|---|
+| 0 | IDL batch harness runs `mircx_cal.script` auto-mode on Shepard; stage dumps (.sav) + RNG capture | — |
+| 1 | OIFITS I/O, merge, flatten (`read/write/merge_oidata`, `extract_*_fast`, aliases) | ~3.9k lines, 30 routines |
+| 2 | Conditioning (`purge_oiwavelength`, `deepclean_oifits`, `oidata_robust_smooth`, `mircx_gdt`) | ~1.2k lines |
+| 3 | Calibrator models + geometry (UD, ellipse, binary-bw; `chara_hor`; `angle_diff`, `wtd_mean`) | ~0.7k lines |
+| 4 | Transfer function (`mircx_transferfunction`, `caltables_*`, chunk averages, `smartgroups`, `calc_syserr`) | ~2.2k lines |
+| 5 | Calibrate + average (script lines ~1071–1505, `mircx_blockavg`, `mircx_complex_avg`) → SPLIT/AVG L2 + CALINFO | script + 0.2k |
+| 6 | End-to-end Shepard run matches IDL batch run; report vs stored 2024 products | — |
+
+Per routine: Python function docstring names IDL file + line range; a pytest
+loads the IDL dump and asserts agreement. `docs/idl_inventory.md` tracks status.
+
+## Deferred (explicitly out of milestone 1)
+
+- Interactive transfer-function/QC plots, BADFLAG editing, dialogs.
+- Diagnostic PDF pages (`mircx_reduce_ps`) — after numerics pass.
+- Calibrated OI_VIS (new science; `mircx_cvis_transferfunction` is an unfinished placeholder and is not ported).
+- Multi-combiner framework, archive upload, calibrator-registry governance.
+- 2021Aug08 corpus (second validation night after milestone 1).
+
+## Ground rules
+
+- IDL tree and data volumes are read-only; outputs go to an explicit directory outside the repo.
+- Phases compared circularly; flags, NaNs and removed rows kept distinct.
+- Explicit RNG passed to every Monte Carlo routine.
+- Plain functions + NumPy arrays; no framework layers.
