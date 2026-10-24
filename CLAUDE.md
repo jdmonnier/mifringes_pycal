@@ -8,3 +8,4 @@ Read `SCOPE.md` first. Rules that matter:
 - Keep docs short: `SCOPE.md`, `docs/idl_inventory.md` (status), `docs/decisions.md` (science choices + quirks).
 - Public docs, updated per script section: `docs/methods.md` (methods), `docs/user_guide.md` (HOW-TO).
 - Ask the science lead why the IDL does things as we go (intent, history, physics); record answers in `docs/methods.md` or `docs/decisions.md`.
+- Python env: `conda activate mifringes` (/usr/local/anaconda/envs/mifringes). Don't install into it without asking.
