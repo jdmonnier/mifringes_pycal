@@ -136,6 +136,12 @@ Compared on intermediates, so these do not affect acceptance.
   bars below their baseline/block neighbours (normal files +0.01; same width 1.5). So a
   dropout keeps removing the affected baselines (option a). Note the residual width of 1.5
   error bars for normal files: pipeline errors (or short-term variations) ~1.5x too small.
+- Error tests (science lead): larger errors are information, not defects (2x error = 4x less
+  weight, still useful). Fixed path removes a row only if its error exceeds 3x the local
+  running-median error (VISAMPERR, VISPHIERR, VIS2ERR, T3PHIERR; T3AMPERR -> NaN T3AMP only),
+  regardless of how unusual. Shepard now: V2 13.6% removed (flux 9.0, V2 value 2.6, GDT 1.4,
+  error 0.6), T3 17.0% (flux 10.0, bispectrum real/imag 5.9, T3PHIERR 1.2), VIS 17.6%.
+  Diagnostic: `deepclean(..., trace={})` records each test's statistic, median, scale, decision.
 - Python flags instead of deleting: rows deepclean would remove keep their data with
   FLAG set on all channels, and each cut is logged with its reason in a custom table
   `NS_MI_CLEANLOG` (table, row, test, details). Option `--delete-cleaned-rows` gives the

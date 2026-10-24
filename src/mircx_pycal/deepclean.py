@@ -13,9 +13,11 @@ from OI_VIS to OI_VIS2 (IDL: any OI_VIS failure removed the V2 row); flux dropou
 per telescope, downward only, relative to that telescope's own file-to-file scatter
 (`flux_dropouts`; IDL: two-sided 3 sigma on a 20-min running median); row summaries use
 unflagged channels only; all tests use time windows (IDL: row-index windows for error
-tests); error tests are one-sided (only unusually large errors) and use absolute errors
-(IDL: VIS2ERR/VIS2DATA and T3AMPERR/T3AMP); a T3AMP error outlier sets only T3AMP to NaN
-and keeps the closure phase (OIFITS 2 per-quantity invalidation).
+tests); error tests use absolute errors and only remove rows whose error exceeds
+ERR_FACTOR x the local running-median error, since noisier data is still useful and is
+down-weighted by its error (IDL: 3 sigma either side on VIS2ERR/VIS2DATA, T3AMPERR/T3AMP,
+VISAMPERR, VISPHIERR, T3PHIERR); a T3AMP error outlier sets only T3AMP to NaN and keeps
+the closure phase (OIFITS 2 per-quantity invalidation).
 """
 import numpy as np
 
@@ -206,9 +208,16 @@ def _clip(values, fwhm, nsig, time=None):
     return None
 
 
-def _clip_fixed(values, fwhm, nsig, time, side="both"):
-    """Fixed-path outlier test: indices whose robust residual exceeds nsig scales,
-    on both sides or only above ('high'). No IDL subscript quirks."""
+ERR_FACTOR = 3.0  # fixed path: an error test fails only above this x the local median error
+
+
+def _clip_fixed(values, fwhm, nsig, time, side="both", trace=None):
+    """Fixed-path outlier test against a robust running median.
+
+    side 'both' / 'high': residual beyond nsig robust scales (either side / above).
+    side 'factor': value above nsig x the running median (used for error columns).
+    No IDL subscript quirks. If `trace` is a list, the test's inputs and decision
+    are appended to it (for diagnostics)."""
     values = np.asarray(values, float)
     ok = np.isfinite(values)
     if ok.sum() < 3:
@@ -217,8 +226,14 @@ def _clip_fixed(values, fwhm, nsig, time, side="both"):
     result, sigma, _, _ = robust_smooth(values[ok], fwhm, time=np.asarray(time)[ok])
     with np.errstate(divide="ignore", invalid="ignore"):
         z = (values[ok] - result) / sigma
-    bad = (z > nsig) if side == "high" else (np.abs(z) > nsig)
-    return idx[bad & np.isfinite(z)]
+    if side == "factor":
+        bad = values[ok] > nsig * result
+    else:
+        bad = ((z > nsig) if side == "high" else (np.abs(z) > nsig)) & np.isfinite(z)
+    if trace is not None:
+        trace.append(dict(index=idx, time=np.asarray(time)[ok], values=values[ok],
+                          median=result, sigma=sigma, nsig=float(nsig), side=side, bad=bad))
+    return idx[bad]
 
 
 def _nan_flags(table, cols, extra=None):
@@ -240,7 +255,8 @@ def deepclean_legacy(tables, flux_rows, **kw):
     return deepclean(tables, flux_rows, legacy_quirks=True, **kw)
 
 
-def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks=False):
+def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks=False,
+              trace=None):
     """deepclean_oifits.pro lines 1-480 as called by mircx_cal.script (/survival).
 
     `tables`: merged OI_VIS, OI_VIS2, OI_T3, OI_WAVELENGTH (astropy Tables);
@@ -248,6 +264,8 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
     Returns {table: (keep_mask, flag)}, 'reasons': {table: {test: rows first removed
     by that test}}, 'hits': {table: {test: every row the test failed}} and 'nan':
     {table: {column: rows whose column (and its error) is invalidated, row kept}}.
+    `trace` (fixed path): optional dict filled with each test's statistic, running
+    median, scale and decision per baseline/triangle, for diagnostic plots.
     """
     dd, ee, ff = tables["OI_VIS"], tables["OI_VIS2"], tables["OI_T3"]
     wave = np.asarray(tables["OI_WAVELENGTH"]["EFF_WAVE"])
@@ -310,7 +328,10 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
                     continue
                 failed = idl_sub(rows, idl_sub(ingood, bad))
             else:
-                failed = rows[ingood[_clip_fixed(vals[ingood], fwhm_t, ns, times[ingood], side)]]
+                tr = None if trace is None else trace.setdefault(name, [])
+                failed = rows[ingood[_clip_fixed(vals[ingood], fwhm_t, ns, times[ingood], side, tr)]]
+                if tr:
+                    tr[-1]["rows"] = rows[ingood][tr[-1].pop("index")]
                 if not len(failed):
                     continue
             table_hits.setdefault(name, set()).update(int(r) for r in failed)
@@ -332,8 +353,9 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
             valid = np.array([(~f_dd[r]).any() and not pdd[r] for r in rows])
             med = lambda col: np.array([summary(dd, col, r, f_dd) for r in rows], F32)
             times = mjd_dd[rows]
-            run_tests(rows, valid, [("visamperr", med("VISAMPERR"), False, nsig, "high"),
-                                    ("visphierr", med("VISPHIERR"), False, nsig, "high"),
+            ef = nsig if legacy_quirks else ERR_FACTOR
+            run_tests(rows, valid, [("visamperr", med("VISAMPERR"), False, ef, "factor"),
+                                    ("visphierr", med("VISPHIERR"), False, ef, "factor"),
                                     ("gdt", gdt[rows], False, nsig * F32(1.5)),
                                     ("visamp", med("VISAMP"), True, nsig),
                                     ("visphi", med("VISPHI"), True, nsig)], pdd, rdd,
@@ -359,7 +381,7 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
                 err_test = ("vis2err_rel", err, False, nsig)
             else:
                 err = np.array([summary(ee, "VIS2ERR", r, f_ee) for r in rows], F32)
-                err_test = ("vis2err", err, True, nsig, "high")
+                err_test = ("vis2err", err, True, ERR_FACTOR, "factor")
             v2 = np.array([summary(ee, "VIS2DATA", r, f_ee) for r in rows], F32)
             times = mjd_ee[rows]
             run_tests(rows, valid, [err_test, ("vis2", v2, True, nsig)], pee, ree,
@@ -405,9 +427,10 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
                             _mark(pff, rff, "no_valid_channels", rows[k])
                     times = mjd_ff[rows]
                     amp_test = (("t3amperr_rel", aerr, False, nsig) if legacy_quirks else
-                                ("t3amperr", aerr, True, nsig, "high", "T3AMP"))
+                                ("t3amperr", aerr, True, ERR_FACTOR, "factor", "T3AMP"))
+                    ef = nsig if legacy_quirks else ERR_FACTOR
                     run_tests(rows, valid, [amp_test,
-                                            ("t3phierr", perr, False, nsig, "high"),
+                                            ("t3phierr", perr, False, ef, "factor"),
                                             ("t3_real", rp, True, nsig),
                                             ("t3_imag", ip, True, nsig)], pff, rff,
                               hits["OI_T3"])
