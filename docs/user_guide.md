@@ -33,7 +33,15 @@ averaging time), point the pipeline at the existing `MIFRINGES_PYCAL/` directory
 instead. The merged, cleaned files there are reused, which skips the slow merging and
 cleaning steps.
 
-### 2. Check target names
+### 2. Check the instrument setups
+
+The pipeline first lists the setups it found in the directory (e.g. `H_PRISM50`), with
+the number of files, targets and calibrators in each. Normally there is one. If the
+configuration changed during the night, each setup is calibrated on its own and written
+to `MIFRINGES_PYCAL_<setup>/`; use `--setup <name>` to process only one. A setup with no
+calibrators is reported and skipped.
+
+### 3. Check target names
 
 Each file's target is mapped to a canonical name through SIMBAD and the alias
 database `aliases.json`, so the same star always gets the same name whatever the

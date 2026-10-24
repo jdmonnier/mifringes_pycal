@@ -79,6 +79,14 @@ Compared on intermediates, so these do not affect acceptance.
 
 ## Legacy quirks confirmed against the IDL oracle
 
+Section B:
+- IDL L1 merge of 2026-10-24 is bit-identical to the 2024 products' pre-deepclean backups
+  (`MIRCX_IDL/ORIGINAL/temp_*`); section C later overwrites L1 files in place.
+- `mircx_mjd2sec` goes through JD (mjd + 2400000.5), losing ~1e-5 s; Python reproduces
+  the same arithmetic exactly.
+- Airpath MJD on Shepard: 0 s after MJD-OBS for each star's first file, ~15 s for most
+  others, and 0 s for 17 of 30 W Ser files (median over mostly empty rows).
+
 Section A (reproduced in Python):
 - `label` is always the output subdir name (`MIRCX_IDL`), not the night; it goes into
   L2 file names. Kept (Python: `MIFRINGES_PYCAL`).

@@ -33,7 +33,7 @@ Generated from a static call-graph scan of `/Users/monnier/Subversion/MIRCX/DRS/
 | S1 OIFITS I/O, merge, flatten | `define_visdata` | 98 | `Libraries/OI-data/define_visdata.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `extract_data_direct` | 96 | `Libraries/OI-Fitting/extract_data_direct.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `define_vis2data` | 92 | `Libraries/OI-data/define_vis2data.pro` | todo |
-| S1 OIFITS I/O, merge, flatten | `concat_oitable` | 90 | `Libraries/OI-data/concat_oitable.pro` | todo |
+| S1 OIFITS I/O, merge, flatten | `concat_oitable` | 90 | `Libraries/OI-data/concat_oitable.pro` | ported (B) |
 | S1 OIFITS I/O, merge, flatten | `define_oitarget` | 88 | `Libraries/OI-data/define_oitarget.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `define_oit3` | 88 | `Libraries/OI-data/define_oit3.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `define_oivis2` | 86 | `Libraries/OI-data/define_oivis2.pro` | todo |
@@ -42,13 +42,13 @@ Generated from a static call-graph scan of `/Users/monnier/Subversion/MIRCX/DRS/
 | S1 OIFITS I/O, merge, flatten | `define_oiwavelength` | 74 | `Libraries/OI-data/define_oiwavelength.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `esopar` | 61 | `MIRCX/DRS/esopar.pro` | ported (A) |
 | S1 OIFITS I/O, merge, flatten | `jdm_delvarx` | 51 | `Libraries/OI-data/jdm_delvarx.pro` | todo |
-| S1 OIFITS I/O, merge, flatten | `get_fluordate` | 45 | `MIRCX/DRS/get_fluordate.pro` | todo |
+| S1 OIFITS I/O, merge, flatten | `get_fluordate` | 45 | `MIRCX/DRS/get_fluordate.pro` | ported (B) |
 | S1 OIFITS I/O, merge, flatten | `ri2at` | 43 | `Libraries/OI-data/ri2at.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `appendcalinfo` | 31 | `MIRCX/DRS/appendcalinfo.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `ri2at_fast` | 22 | `Libraries/OI-Fitting/ri2at_fast.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `readcalinfo` | 22 | `MIRCX/DRS/readcalinfo.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `searchcalinfo` | 20 | `MIRCX/DRS/searchcalinfo.pro` | todo |
-| S1 OIFITS I/O, merge, flatten | `mircx_mjd2sec` | 18 | `MIRCX/DRS/mircx_mjd2sec.pro` | todo |
+| S1 OIFITS I/O, merge, flatten | `mircx_mjd2sec` | 18 | `MIRCX/DRS/mircx_mjd2sec.pro` | ported (B) |
 | S2 Conditioning | `deepclean_oifits` | 906 | `Libraries/OI-data/deepclean_oifits.pro` | todo |
 | S2 Conditioning | `purge_oiwavelength` | 152 | `Libraries/OI-Fitting/purge_oiwavelength.pro` | todo |
 | S2 Conditioning | `oidata_robust_smooth` | 95 | `Libraries/OI-data/oidata_robust_smooth.pro` | todo |

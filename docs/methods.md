@@ -12,7 +12,7 @@ Status: written section by section as the port proceeds. Sections marked
 ## Overview
 
 1. Input discovery and target identification
-2. Merging per source *(pending)*
+2. Instrument setups and merging per star
 3. Data conditioning: deep cleaning, wavelength purging *(pending)*
 4. Assembling the night's data set *(pending)*
 5. Target and calibrator selection; calibrator diameters *(pending)*
@@ -88,6 +88,38 @@ Warnings (processing continues):
 - **Neighbour:** another SIMBAD object with V no more than 5 mag fainter lies within
   5″ (e.g. components of a close binary). Faint objects without V are ignored.
 
+## 2. Instrument setups and merging per star
+
+*IDL: `mircx_cal.script` lines 198–387; `mircx_mjd2sec.pro`, `get_fluordate.pro`.*
+
+**Setups.** All input files are first surveyed and grouped by their OI_WAVELENGTH table:
+same number of channels, and EFF_WAVE and EFF_BAND equal to within 0.1% of the channel
+width. Each setup is named after the header `INSMODE` (e.g. `H_PRISM50`) and calibrated
+separately, because only data with the same wavelengths can be calibrated together. A
+setup with targets but no calibrators is reported and not calibrated.
+
+**Merging.** Within a setup, all files of one star (same canonical alias) are merged into
+one L1 file `MIRCX_L1.<YYYYMonDD>.<alias>.ALL.oifits`, the date being the UT DATE-OBS of
+the first file. OI_ARRAY, OI_TARGET (target name set to the alias) and OI_WAVELENGTH come
+from the first file; OI_VIS, OI_VIS2, OI_T3 and OI_FLUX rows are concatenated in file
+order. A telescope position (OI_ARRAY STAXYZ) differing by more than 1 cm from the first
+file is reported.
+
+**Time.** OIFITS 2 requires the TIME column to be zero; MJD (the mean time of each
+measurement, computed per baseline by the reduction pipeline) is used throughout.
+Where a step needs seconds since 0h UT, it is computed from MJD and DATE-OBS. The
+reduction pipeline gives rows without valid data MJD = `MJD-OBS` (file start) and
+INT_TIME = NaN.
+
+**Fluxes.** The per-telescope OI_FLUX table (`CALSTAT='U'`) is kept in the L1 file. Later
+steps use a per-file summary: the median MJD and each telescope's median flux over the
+channels (IDL `MEDIAN` convention: NaNs ignored, upper middle value for even counts).
+
+**Delay lines (`NS_MI_AIRPATH`).** One row per telescope per input file: TARGET_ID, MJD,
+INT_TIME = 0, STA_INDEX, CART_POS [m]. The cart positions are a snapshot from the file
+header (CHARA `CARTPOS` keywords) at the file start `MJD-OBS`. Used later for differential
+air paths in VIS calibration. Header values may be off by up to ~20 cm.
+
 ## Departures from IDL
 
 - Output is OIFITS 2 only, so target names are not limited to 16 characters
@@ -95,3 +127,9 @@ Warnings (processing continues):
 - Output directory is `MIFRINGES_PYCAL/` (IDL: `MIRCX_IDL/`).
 - Alias table is JSON (`aliases.json`) instead of `mircx_aliasfile.txt`.
 - Optional robust alias resolution with position, ambiguity and neighbour warnings.
+- Files are merged per canonical star, not per header name (IDL could overwrite an L1 file
+  when one star had two header names).
+- Several instrument setups in one night are split and calibrated separately (IDL stopped).
+- L1 files are OIFITS 2 with TIME = 0 and include OI_FLUX and `NS_MI_AIRPATH` (IDL wrote
+  separate `MIRCX_OIFLUX*` and `MIRCX_AIRPATHS` FITS files). Airpath times are `MJD-OBS`
+  for every file (IDL mixed start and mid-file times).
