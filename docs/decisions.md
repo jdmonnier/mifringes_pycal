@@ -114,6 +114,12 @@ Compared on intermediates, so these do not affect acceptance.
 - deepclean parameters become settings with IDL defaults, recorded in the file: time window
   20 min (script; routine default 60), nsig 3, GDT nsig 4.5, error-test window
   max(rows/5, 10) rows, strict T3 off. `diam` is unused in IDL.
+- deepclean fixed path, step 1 (done): only fringe-lock (GDT) OI_VIS failures remove the
+  OI_VIS2 row (IDL: any OI_VIS failure, e.g. VISAMPERR, VISPHI). Shepard V2 rows removed
+  (excluding rows already empty): 27.0% legacy -> 17.6%. T3 unchanged (22.6%).
+- Science lead: V2 is normalised by fluxes measured simultaneously, so a flux dip makes V2
+  noisier (reflected in VIS2ERR), not biased. Flux test (next step) should only catch extreme
+  dropouts (~< 25% of local median) instead of 3 sigma. Target overall removal: 1-5%.
 - Python flags instead of deleting: rows deepclean would remove keep their data with
   FLAG set on all channels, and each cut is logged with its reason in a custom table
   `NS_MI_CLEANLOG` (table, row, test, details). Option `--delete-cleaned-rows` gives the

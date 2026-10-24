@@ -3,8 +3,13 @@
 IDL: Libraries/OI-data/deepclean_oifits.pro, oidata_robust_smooth.pro,
 MIRCX/DRS/mircx_gdt.pro, Libraries/OI-Fitting/purge_oiwavelength.pro.
 
-`deepclean_legacy` reproduces the IDL exactly, including float32 intermediates and
-IDL subscript rules; every removal is attributed to the test that caused it.
+`deepclean(..., legacy_quirks=True)` (alias `deepclean_legacy`) reproduces the IDL
+exactly, including float32 intermediates and IDL subscript rules. The default path
+fixes confirmed bugs and applies the improvements agreed in docs/decisions.md. Every
+removal is attributed to the test that caused it.
+
+Fixed path so far: group-delay -1 bug fixed; only fringe-lock (GDT) failures propagate
+from OI_VIS to OI_VIS2 (IDL: any OI_VIS failure removed the V2 row).
 """
 import numpy as np
 
@@ -158,12 +163,22 @@ def _nan_flags(table, cols, extra=None):
     return flag, int(bad.sum())
 
 
-def deepclean_legacy(tables, flux_rows, dtime=20.0, nsig=3, strict=False):
+# OI_VIS failures that also remove the OI_VIS2 row in the fixed path.
+VIS_TO_VIS2 = ("gdt",)
+
+
+def deepclean_legacy(tables, flux_rows, **kw):
+    """deepclean with legacy_quirks=True: exact IDL behaviour."""
+    return deepclean(tables, flux_rows, legacy_quirks=True, **kw)
+
+
+def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks=False):
     """deepclean_oifits.pro lines 1-480 as called by mircx_cal.script (/survival).
 
     `tables`: merged OI_VIS, OI_VIS2, OI_T3, OI_WAVELENGTH (astropy Tables);
     `flux_rows`: per-file [MJD, flux S1..W2] (merge.flux_summary).
-    Returns {table: (keep_mask, flag)} plus 'reasons': {table: {test: set(rows)}}.
+    Returns {table: (keep_mask, flag)}, 'reasons': {table: {test: rows first removed
+    by that test}} and 'hits': {table: {test: every row the test failed}}.
     """
     dd, ee, ff = tables["OI_VIS"], tables["OI_VIS2"], tables["OI_T3"]
     wave = np.asarray(tables["OI_WAVELENGTH"]["EFF_WAVE"])
@@ -175,6 +190,7 @@ def deepclean_legacy(tables, flux_rows, dtime=20.0, nsig=3, strict=False):
     mjd_dd, mjd_ee, mjd_ff = (np.asarray(t["MJD"]) for t in (dd, ee, ff))
     pdd, pee, pff = (np.zeros(len(t), bool) for t in (dd, ee, ff))
     rdd, ree, rff = {}, {}, {}
+    hits = {"OI_VIS": {}, "OI_VIS2": {}, "OI_T3": {}}
     fwhm_t = F32(dtime) / F32(24.0) / F32(60.0)   # dtime/24./60. (same value as /60./24.)
 
     # A. flux dropouts per telescope (lines 75-130)
@@ -202,7 +218,7 @@ def deepclean_legacy(tables, flux_rows, dtime=20.0, nsig=3, strict=False):
                 if len(rows):
                     yield rows
 
-    def run_tests(rows, valid, tests, purge, reasons):
+    def run_tests(rows, valid, tests, purge, reasons, table_hits):
         """Apply robust-smooth tests to the valid rows of one baseline/triangle."""
         ingood = np.flatnonzero(valid)
         if len(ingood) == 0:
@@ -213,11 +229,14 @@ def deepclean_legacy(tables, flux_rows, dtime=20.0, nsig=3, strict=False):
             bad = _clip(vals[ingood], fwhm_t if timed else fwhm_i, ns,
                         time=times[ingood] if timed else None)
             if bad is not None:
-                _mark(purge, reasons, name, idl_sub(rows, idl_sub(ingood, bad)))
+                failed = idl_sub(rows, idl_sub(ingood, bad))
+                table_hits.setdefault(name, set()).update(int(r) for r in failed)
+                _mark(purge, reasons, name, failed)
 
     # B. OI_VIS per baseline (lines 133-260)
     if len(dd):
-        gdt = group_delay(np.asarray(dd["VISAMP"]), np.asarray(dd["VISPHI"]), f_dd, wave)
+        gdt = group_delay(np.asarray(dd["VISAMP"]), np.asarray(dd["VISPHI"]), f_dd, wave,
+                          legacy=legacy_quirks)
         for rows in baseline_rows(sta_dd):
             valid = np.array([(~f_dd[r]).any() and not pdd[r] for r in rows])
             med = lambda col: np.array([F32(idl_median(dd[col][r])) for r in rows], F32)
@@ -226,8 +245,13 @@ def deepclean_legacy(tables, flux_rows, dtime=20.0, nsig=3, strict=False):
                                     ("visphierr", med("VISPHIERR"), False, nsig),
                                     ("gdt", gdt[rows], False, nsig * F32(1.5)),
                                     ("visamp", med("VISAMP"), True, nsig),
-                                    ("visphi", med("VISPHI"), True, nsig)], pdd, rdd)
-        for r in np.flatnonzero(pdd):
+                                    ("visphi", med("VISPHI"), True, nsig)], pdd, rdd,
+                      hits["OI_VIS"])
+        if legacy_quirks:
+            propagate = np.flatnonzero(pdd)
+        else:
+            propagate = sorted(set().union(*(hits["OI_VIS"].get(t, set()) for t in VIS_TO_VIS2)))
+        for r in propagate:
             if not pee[r]:
                 _mark(pee, ree, "from_vis", r)
             if strict:
@@ -243,7 +267,7 @@ def deepclean_legacy(tables, flux_rows, dtime=20.0, nsig=3, strict=False):
             v2 = np.array([F32(idl_median(ee["VIS2DATA"][r])) for r in rows], F32)
             times = mjd_ee[rows]
             run_tests(rows, valid, [("vis2err_rel", rel, False, nsig),
-                                    ("vis2", v2, True, nsig)], pee, ree)
+                                    ("vis2", v2, True, nsig)], pee, ree, hits["OI_VIS2"])
         for r in np.flatnonzero(pee):
             if len(dd) and not pdd[r]:
                 _mark(pdd, rdd, "from_vis2", r)
@@ -286,7 +310,8 @@ def deepclean_legacy(tables, flux_rows, dtime=20.0, nsig=3, strict=False):
                     run_tests(rows, valid, [("t3amperr_rel", aerr, False, nsig),
                                             ("t3phierr", perr, False, nsig),
                                             ("t3_real", rp, True, nsig),
-                                            ("t3_imag", ip, True, nsig)], pff, rff)
+                                            ("t3_imag", ip, True, nsig)], pff, rff,
+                              hits["OI_T3"])
 
     # E. rows with every channel flagged (lines 425-440)
     for flag, purge, reasons in ((f_dd, pdd, rdd), (f_ee, pee, ree), (f_ff, pff, rff)):
@@ -295,7 +320,7 @@ def deepclean_legacy(tables, flux_rows, dtime=20.0, nsig=3, strict=False):
                 _mark(purge, reasons, "all_flagged", r)
 
     return {"OI_VIS": (~pdd, f_dd), "OI_VIS2": (~pee, f_ee), "OI_T3": (~pff, f_ff),
-            "reasons": {"OI_VIS": rdd, "OI_VIS2": ree, "OI_T3": rff}}
+            "reasons": {"OI_VIS": rdd, "OI_VIS2": ree, "OI_T3": rff}, "hits": hits}
 
 
 def _t3_from_baseline(sta, mjd, table, sta_ff, mjd_ff, pff, rff):
