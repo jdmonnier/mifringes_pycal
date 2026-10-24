@@ -71,6 +71,12 @@ Compared on intermediates, so these do not affect acceptance.
 - Replaces IDL's interactive stops: a wavelength mismatch now means "other setup"; an
   OI_ARRAY STAXYZ change > 1 cm within a star is a warning (IDL: stop, then merge anyway).
 
+## Section C (deepclean) design choices confirmed by the science lead
+
+- Bad VIS/VIS2 rows do not remove the closure phases on that baseline (non-`/strict`
+  default resets the T3 purge list to the flux-based one): closure phases are robust to
+  baseline-based errors. `/strict` removes them too.
+
 ## IDL bugs fixed in Python (no switch; identical results when the bug is not triggered)
 
 - Section B merges files per header name, not per alias: two header names for one star
