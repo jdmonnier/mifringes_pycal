@@ -120,6 +120,13 @@ Compared on intermediates, so these do not affect acceptance.
 - Science lead: V2 is normalised by fluxes measured simultaneously, so a flux dip makes V2
   noisier (reflected in VIS2ERR), not biased. Flux test (next step) should only catch extreme
   dropouts (~< 25% of local median) instead of 3 sigma. Target overall removal: 1-5%.
+- deepclean fixed path, flux test (done; chosen with the science lead from figures): each
+  telescope independent; log flux; blocks split at gaps > 2x the median file spacing;
+  reference = 5-min running median within the block; scatter = robust spread of
+  consecutive-file differences / sqrt(2) (floor 2%); dropout if > 5 scatters below.
+  Downward only. A dropout still removes the affected baselines/triangles (as IDL).
+  Shepard: 74 telescope-files flagged (IDL 66); V2 removed 17.6% -> 17.1%, T3 22.6% -> 21.6%.
+  Noisy telescopes (e.g. W2, 13-32% scatter) keep moderate dips (judgement call, accepted).
 - Python flags instead of deleting: rows deepclean would remove keep their data with
   FLAG set on all channels, and each cut is logged with its reason in a custom table
   `NS_MI_CLEANLOG` (table, row, test, details). Option `--delete-cleaned-rows` gives the

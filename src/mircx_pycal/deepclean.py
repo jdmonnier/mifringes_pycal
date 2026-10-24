@@ -9,7 +9,9 @@ fixes confirmed bugs and applies the improvements agreed in docs/decisions.md. E
 removal is attributed to the test that caused it.
 
 Fixed path so far: group-delay -1 bug fixed; only fringe-lock (GDT) failures propagate
-from OI_VIS to OI_VIS2 (IDL: any OI_VIS failure removed the V2 row).
+from OI_VIS to OI_VIS2 (IDL: any OI_VIS failure removed the V2 row); flux dropouts found
+per telescope, downward only, relative to that telescope's own file-to-file scatter
+(`flux_dropouts`; IDL: two-sided 3 sigma on a 20-min running median).
 """
 import numpy as np
 
@@ -135,6 +137,53 @@ def group_delay(visamp, visphi, flag, eff_wave, legacy=True):
     return out
 
 
+# --- flux dropouts (fixed path) -----------------------------------------------------
+FLUX_WINDOW_MIN = 5.0      # running-median FWHM within a block
+FLUX_NSIG = 5.0            # cut if more than this many scatters below, in log flux
+FLUX_SCATTER_FLOOR = 0.02  # minimum scatter (log flux)
+GAP_FACTOR = 2.0           # a gap longer than this x the median file spacing starts a block
+
+
+def time_blocks(mjd, gap_factor=GAP_FACTOR):
+    """Split indices of time-ordered `mjd` into blocks separated by large gaps."""
+    mjd = np.asarray(mjd)
+    if len(mjd) < 2:
+        return [np.arange(len(mjd))]
+    dt = np.diff(mjd)
+    return np.split(np.arange(len(mjd)), np.flatnonzero(dt > gap_factor * np.median(dt)) + 1)
+
+
+def flux_dropouts(mjd, flux, window_min=FLUX_WINDOW_MIN, nsig=FLUX_NSIG,
+                  floor=FLUX_SCATTER_FLOOR, gap_factor=GAP_FACTOR):
+    """Strong downward flux outliers, each telescope on its own (bool array like `flux`).
+
+    `flux` is (n_files, n_telescopes). In log flux, within each block of files
+    (split at large time gaps, so level changes between blocks are allowed), a file
+    is compared with a running median of FWHM `window_min` minutes. The telescope's
+    scatter is the robust spread of consecutive-file differences within blocks
+    divided by sqrt(2), so slow drifts do not inflate it. A file is a dropout if it
+    lies more than `nsig` scatters below its reference.
+    """
+    flux = np.asarray(flux, float)
+    fwhm = window_min / 1440.0
+    out = np.zeros(flux.shape, bool)
+    blocks = time_blocks(mjd, gap_factor)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        logf = np.log(flux)
+    for j in range(flux.shape[1]):
+        x = logf[:, j]
+        dev = np.full(len(x), np.nan)
+        diffs = []
+        for b in blocks:
+            ref = robust_smooth(x[b], fwhm, time=np.asarray(mjd)[b])[0] if len(b) > 1 else x[b]
+            dev[b] = x[b] - ref
+            diffs.extend(np.diff(x[b]))
+        scatter = max(1.4826 * np.nanmedian(np.abs(diffs)) / np.sqrt(2), floor) if diffs else floor
+        with np.errstate(invalid="ignore"):
+            out[:, j] = dev < -nsig * scatter
+    return out
+
+
 # --- deepclean ------------------------------------------------------------------
 def _mark(purge, reasons, test, rows):
     """Set purge[rows]; record `test` as the reason for rows not already purged."""
@@ -196,11 +245,14 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
     # A. flux dropouts per telescope (lines 75-130)
     oiflux = np.array(flux_rows, float)
     ftime = oiflux[:, 0]
-    for j in range(1, 7):
-        bad = _clip(oiflux[:, j], fwhm_t, nsig, time=ftime)
-        if bad is not None:
-            col = oiflux[:, j]
-            col[idl_sub(np.arange(len(col)), bad)] = 0
+    if legacy_quirks:
+        for j in range(1, 7):
+            bad = _clip(oiflux[:, j], fwhm_t, nsig, time=ftime)
+            if bad is not None:
+                col = oiflux[:, j]
+                col[idl_sub(np.arange(len(col)), bad)] = 0
+    else:
+        oiflux[:, 1:][flux_dropouts(ftime, oiflux[:, 1:])] = 0
     nearest = lambda mjd: int(np.argmin(np.abs(mjd - ftime)))
     for sta, mjd, purge, reasons in ((sta_dd, mjd_dd, pdd, rdd), (sta_ee, mjd_ee, pee, ree),
                                      (sta_ff, mjd_ff, pff, rff)):

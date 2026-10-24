@@ -73,3 +73,16 @@ def test_idl_helpers():
                                [0, 0.146446615, 0.5, 0.853553414, 1, 0.853553295, 0.5,
                                 0.146446496], atol=5e-9)
     assert deepclean._interpol(np.array([10., 20., 30.]), np.array([.6, .8, 1.]), .5) == pytest.approx(5.0)
+
+
+def test_flux_dropouts_downward_only_per_block():
+    rng = np.random.default_rng(1)
+    mjd = np.concatenate([60000 + np.arange(10) * 0.5 / 1440,          # block 1
+                          60000 + (10 + np.arange(10) * 0.5) / 1440])   # block 2 after a gap
+    flux = np.exp(rng.normal(0, 0.03, (20, 2)))
+    flux[10:, 0] *= 0.5          # level jump between blocks: not a dropout
+    flux[4, 0] *= 0.4            # strong dip: dropout
+    flux[6, 1] *= 2.5            # strong spike: never a dropout
+    bad = deepclean.flux_dropouts(mjd, flux)
+    assert bad[:, 0].tolist() == [i == 4 for i in range(20)]
+    assert not bad[:, 1].any()
