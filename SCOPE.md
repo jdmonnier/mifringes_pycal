@@ -20,7 +20,9 @@ schemas, deep-clean notes); no code is imported from it without review.
    Corpus: `/Volumes/MYSTICRAID6/DATA/MIRCX_MYSTIC_REDUCED/MIRCX/2023Jul26/oifits_jdm_normal_2024Mar14`
    (180 root `*_oifits.fits`; calibrators HD 189462, HD 199693, HD 225172,
    SAO 52164; targets HD 198288, HD 218393, HIP 101341, W Ser), `auto=1`,
-   `xfer_plot=0`.
+   `xfer_plot=1` (IDL XFER PDFs kept as visual reference; IDL windows go to Xvfb).
+4. **Auto mode is headless.** Python never opens windows in auto mode; it writes
+   PDF summary files instead. Interactive GUIs are a separate, later mode.
 
 ## Work plan
 
@@ -42,7 +44,8 @@ loads the IDL dump and asserts agreement. `docs/idl_inventory.md` tracks status.
 - Interactive transfer-function/QC plots, BADFLAG editing, dialogs. These will be
   redesigned as richer interactive Python GUIs (not 1:1 IDL copies) after design
   discussions with the science lead, who can demo the IDL GUIs.
-- Diagnostic PDF pages (`mircx_reduce_ps`) — after numerics pass.
+- PDF summaries (XFER plots, `mircx_reduce_ps` pages) — after numerics pass;
+  content compared by eye against the IDL PDFs, not pixel-matched.
 - Calibrated OI_VIS (new science; `mircx_cvis_transferfunction` is an unfinished placeholder and is not ported).
 - Multi-combiner framework, archive upload, calibrator-registry governance.
 - 2021Aug08 corpus (second validation night after milestone 1).
