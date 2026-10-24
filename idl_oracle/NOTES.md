@@ -37,9 +37,16 @@ SAO_52164 0.28174±0.00629 (all Bourges2017).
 
 Other possible prompts: `mircx_aliascheck` calls `querysimbad` and may `dialog_input`/`stop`
 for unknown aliases (all 8 targets present in alias file lines 678-690);
-`mircx_transferfunction` has cursor/dialog/read loops (lines ~360-523, ~854-1093) —
-verify they are gated by `scriptmode=auto=1`; `xfer_plot=0` suppresses XFER plot.
-`mircx_reduce_ps` opens windows 0-7 (needs a display, or redirect).
+`mircx_transferfunction` cursor/dialog/read loops are skipped when `scriptmode=auto=1`
+(script line 58): `goto,skipv2` at line 371 and `goto,skipt3` at line 879. The
+`mircx_xfer_*_figure` calls and `window,0/1/2` run *before* those skips, so auto mode still draws.
+`xfer_plot=0` only suppresses the PS/PDF (`make_plot`, line 38). Script line 953 skips the
+BADFLAG update in auto mode. CVIS calibration is skipped by `goto,skipcvis` (line 909).
+
+## Display
+IDL needs an X display even in auto mode (`window`, `wset`, `device,window_state`; `set_plot,'Z'`
+would break these). Use `/opt/X11/bin/Xvfb :99` + `DISPLAY=:99` for headless runs;
+`/usr/local/bin/idl` is installed.
 
 ## Random numbers
 `randomn/randomu(seed,...)` with an undefined *local* `seed` in:

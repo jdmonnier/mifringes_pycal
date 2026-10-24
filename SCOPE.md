@@ -39,7 +39,9 @@ loads the IDL dump and asserts agreement. `docs/idl_inventory.md` tracks status.
 
 ## Deferred (explicitly out of milestone 1)
 
-- Interactive transfer-function/QC plots, BADFLAG editing, dialogs.
+- Interactive transfer-function/QC plots, BADFLAG editing, dialogs. These will be
+  redesigned as richer interactive Python GUIs (not 1:1 IDL copies) after design
+  discussions with the science lead, who can demo the IDL GUIs.
 - Diagnostic PDF pages (`mircx_reduce_ps`) — after numerics pass.
 - Calibrated OI_VIS (new science; `mircx_cvis_transferfunction` is an unfinished placeholder and is not ported).
 - Multi-combiner framework, archive upload, calibrator-registry governance.
