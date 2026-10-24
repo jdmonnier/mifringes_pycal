@@ -13,7 +13,7 @@ Status: written section by section as the port proceeds. Sections marked
 
 1. Input discovery and target identification
 2. Instrument setups and merging per star
-3. Data conditioning: deep cleaning, wavelength purging *(pending)*
+3. Data cleaning
 4. Assembling the night's data set *(pending)*
 5. Target and calibrator selection; calibrator diameters *(pending)*
 6. Calibrator visibility models *(pending)*
@@ -120,6 +120,49 @@ INT_TIME = 0, STA_INDEX, CART_POS [m]. The cart positions are a snapshot from th
 header (CHARA `CARTPOS` keywords) at the file start `MJD-OBS`. Used later for differential
 air paths in VIS calibration. Header values may be off by up to ~20 cm.
 
+## 3. Data cleaning
+
+*IDL: `deepclean_oifits.pro`, `oidata_robust_smooth.pro`, `mircx_gdt.pro`,
+`purge_oiwavelength.pro` (`mircx_cal.script` lines 388–449).*
+
+The reduction pipeline already removes most bad data; this step catches what remains.
+It works per star, on whole rows (one baseline or triangle in one file); single spectral
+channels are never removed by these tests, to avoid a checkerboard of flags.
+
+**Running reference.** Each test compares a row with a Gaussian-weighted running median
+over time (FWHM 20 min; 5 min for fluxes), so slow changes during the night are followed.
+For phases the comparison is circular (−179° and +179° are neighbours).
+
+**Tests, in order:**
+1. **Flux dropouts.** Each telescope on its own, in log flux, within blocks of files
+   separated by gaps longer than twice the usual file spacing (so level changes between
+   blocks, e.g. clouds, are allowed). A file is a dropout if its flux lies more than 5×
+   that telescope's file-to-file scatter below its running median. All baselines and
+   triangles using that telescope in that file are removed: on Shepard their V² sits a
+   median 0.8 error bars low, so dropouts bias V², they do not only add noise.
+2. **Fringe-tracking loss.** The group delay of each OI_VIS row (FFT across channels)
+   is compared with its running median (4.5σ). A failure also removes the V² row.
+3. **Broken error bars.** A row is removed only if its error is more than 3× the local
+   median error. Larger errors are information, not defects: a 2× error simply gives
+   the point 4× less weight. A T3AMP error outlier invalidates only T3AMP (set to NaN,
+   as OIFITS 2 allows); the closure phase is kept.
+4. **Jumps in value** (V², VISAMP, VISPHI, T3AMP, T3PHI): a row is an outlier if it is
+   more than 5 × √(error² + scatter²) from its running median, where scatter is the robust
+   local scatter. A T3AMP outlier invalidates only T3AMP.
+5. Closure phases are not removed because a baseline's V² or VIS failed: they are robust
+   to baseline-based errors.
+
+Row summaries use unflagged channels only (median; circular mean for phases).
+
+**Result on 2023Jul26 (Shepard).** Rows removed, excluding rows the pipeline left empty:
+V² 11.1% (IDL 27.0%), closure phases 11.2% (IDL 22.6%). All but 1–2% are flux dropouts.
+
+**IDL behaviour (`--legacy-quirks`).** Two-sided 3σ tests on per-row medians over all
+channels; error tests on relative errors with row-count windows; the real and imaginary
+parts of the bispectrum instead of T3AMP and T3PHI (wrap-free, but mixes amplitude and
+phase problems); any OI_VIS failure also removes the V² row; rows are deleted; the first
+and last spectral channel are always removed.
+
 ## Departures from IDL
 
 - Output is OIFITS 2 only, so target names are not limited to 16 characters
@@ -127,6 +170,7 @@ air paths in VIS calibration. Header values may be off by up to ~20 cm.
 - Output directory is `MIFRINGES_PYCAL/` (IDL: `MIRCX_IDL/`).
 - Alias table is JSON (`aliases.json`) instead of `mircx_aliasfile.txt`.
 - Optional robust alias resolution with position, ambiguity and neighbour warnings.
+- Data cleaning redesigned (section 3); the IDL algorithm is kept as `--legacy-quirks`.
 - Files are merged per canonical star, not per header name (IDL could overwrite an L1 file
   when one star had two header names).
 - Several instrument setups in one night are split and calibrated separately (IDL stopped).

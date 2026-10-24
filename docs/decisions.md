@@ -142,6 +142,12 @@ Compared on intermediates, so these do not affect acceptance.
   regardless of how unusual. Shepard now: V2 13.6% removed (flux 9.0, V2 value 2.6, GDT 1.4,
   error 0.6), T3 17.0% (flux 10.0, bispectrum real/imag 5.9, T3PHIERR 1.2), VIS 17.6%.
   Diagnostic: `deepclean(..., trace={})` records each test's statistic, median, scale, decision.
+- deepclean fixed path LOCKED as v1 (2026-10-24): value tests use 5 x sqrt(err^2 + scatter^2)
+  (V2, VISAMP, VISPHI circular, T3AMP -> NaN amp, T3PHI circular); T3 tests use T3AMP/T3PHI
+  instead of IDL's bispectrum Re/Im. Shepard: V2 11.1%, T3 11.2% removed (IDL 27.0 / 22.6),
+  of which flux 9.0 / 10.0; T3AMP-only NaN 1.7%. Regression test in tests/test_section_c.py.
+  Still to implement: flag+NS_MI_CLEANLOG output, per-quantity validity rule + ## WARNING
+  log, flux-based edge-channel flags (legacy edge purge until then), VISPHI slope removal.
 - Python flags instead of deleting: rows deepclean would remove keep their data with
   FLAG set on all channels, and each cut is logged with its reason in a custom table
   `NS_MI_CLEANLOG` (table, row, test, details). Option `--delete-cleaned-rows` gives the

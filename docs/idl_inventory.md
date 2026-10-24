@@ -49,7 +49,7 @@ Generated from a static call-graph scan of `/Users/monnier/Subversion/MIRCX/DRS/
 | S1 OIFITS I/O, merge, flatten | `readcalinfo` | 22 | `MIRCX/DRS/readcalinfo.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `searchcalinfo` | 20 | `MIRCX/DRS/searchcalinfo.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `mircx_mjd2sec` | 18 | `MIRCX/DRS/mircx_mjd2sec.pro` | ported (B) |
-| S2 Conditioning | `deepclean_oifits` | 906 | `Libraries/OI-data/deepclean_oifits.pro` | ported (C, legacy) |
+| S2 Conditioning | `deepclean_oifits` | 906 | `Libraries/OI-data/deepclean_oifits.pro` | ported (C, legacy + v1) |
 | S2 Conditioning | `purge_oiwavelength` | 152 | `Libraries/OI-Fitting/purge_oiwavelength.pro` | ported (C, legacy) |
 | S2 Conditioning | `oidata_robust_smooth` | 95 | `Libraries/OI-data/oidata_robust_smooth.pro` | ported (C, legacy) |
 | S2 Conditioning | `mircx_gdt` | 50 | `MIRCX/DRS/mircx_gdt.pro` | ported (C, legacy) |

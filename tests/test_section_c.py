@@ -86,3 +86,35 @@ def test_flux_dropouts_downward_only_per_block():
     bad = deepclean.flux_dropouts(mjd, flux)
     assert bad[:, 0].tolist() == [i == 4 for i in range(20)]
     assert not bad[:, 1].any()
+
+
+def test_circular_value_test_ignores_wrap():
+    t = 60000 + np.arange(12) * 0.5 / 1440
+    phi = np.array([179., -179., 178., -178., 179.5, -179.5, 179., -179., 178.5, -178.5, 179., 90.])
+    err = np.full(12, 1.0)
+    bad = deepclean._clip_fixed(phi, 20 / 1440, 5.0, t, errors=err, circular=True)
+    assert bad.tolist() == [11]          # only the 90 deg jump; +-179 are neighbours
+
+
+def test_error_factor_rule():
+    t = 60000 + np.arange(12) * 0.5 / 1440
+    err = np.full(12, 0.01)
+    err[3], err[7] = 0.025, 0.05         # 2.5x is kept (still useful), 5x is cut
+    assert deepclean._clip_fixed(err, 20 / 1440, 3.0, t, side="factor").tolist() == [7]
+
+
+def test_fixed_path_shepard_rates(cleaned):
+    """Regression for the agreed fixed path (2026-10-24): removal rates on Shepard."""
+    idl = load_dump("A")
+    files, aliases = strings(idl["unmerged_files"]), strings(idl["alias_string"])
+    cut = {"OI_VIS2": [0, 0], "OI_T3": [0, 0]}
+    for alias in sorted(set(aliases)):
+        _, tables, flux = merge.merge_star([f for f, a in zip(files, aliases) if a == alias], alias)
+        res = deepclean.deepclean(tables, flux)
+        for ext in cut:
+            keep, flag = res[ext]
+            nonempty = ~flag.all(axis=1)
+            cut[ext][0] += int((~keep & nonempty).sum())
+            cut[ext][1] += int(nonempty.sum())
+    assert cut["OI_VIS2"][0] / cut["OI_VIS2"][1] == pytest.approx(0.111, abs=0.005)
+    assert cut["OI_T3"][0] / cut["OI_T3"][1] == pytest.approx(0.112, abs=0.005)

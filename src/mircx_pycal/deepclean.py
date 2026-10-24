@@ -208,31 +208,56 @@ def _clip(values, fwhm, nsig, time=None):
     return None
 
 
-ERR_FACTOR = 3.0  # fixed path: an error test fails only above this x the local median error
+ERR_FACTOR = 3.0   # fixed path: an error test fails only above this x the local median error
+VALUE_NSIG = 5.0   # fixed path: a value test fails beyond this x sqrt(error^2 + scatter^2)
 
 
-def _clip_fixed(values, fwhm, nsig, time, side="both", trace=None):
+def _wrap(deg):
+    """Angle difference wrapped to (-180, 180]."""
+    return -((-np.asarray(deg, float) + 180.0) % 360.0 - 180.0)
+
+
+def circ_mean(deg):
+    """Circular mean of angles in degrees (NaNs ignored)."""
+    z = np.exp(1j * np.deg2rad(np.asarray(deg, float)))
+    return float(np.rad2deg(np.angle(np.nanmean(z))))
+
+
+def _clip_fixed(values, fwhm, nsig, time, side="both", trace=None, errors=None,
+                circular=False):
     """Fixed-path outlier test against a robust running median.
 
-    side 'both' / 'high': residual beyond nsig robust scales (either side / above).
+    side 'both' / 'high': residual beyond nsig x scale, either side / above only, where
+    scale is the robust local scatter, combined in quadrature with `errors` if given.
     side 'factor': value above nsig x the running median (used for error columns).
+    circular: values are angles in degrees, compared modulo 360.
     No IDL subscript quirks. If `trace` is a list, the test's inputs and decision
     are appended to it (for diagnostics)."""
     values = np.asarray(values, float)
     ok = np.isfinite(values)
+    if errors is not None:
+        ok &= np.isfinite(errors)
     if ok.sum() < 3:
         return np.array([], int)
     idx = np.flatnonzero(ok)
-    result, sigma, _, _ = robust_smooth(values[ok], fwhm, time=np.asarray(time)[ok])
+    x = values[ok]
+    centre = 0.0
+    if circular:
+        centre = circ_mean(x)
+        x = _wrap(x - centre)
+    result, sigma, _, _ = robust_smooth(x, fwhm, time=np.asarray(time)[ok])
+    resid = _wrap(x - result) if circular else x - result
+    scale = sigma if errors is None else np.sqrt(sigma ** 2 + np.asarray(errors, float)[ok] ** 2)
     with np.errstate(divide="ignore", invalid="ignore"):
-        z = (values[ok] - result) / sigma
+        z = resid / scale
     if side == "factor":
-        bad = values[ok] > nsig * result
+        bad = x > nsig * result
     else:
         bad = ((z > nsig) if side == "high" else (np.abs(z) > nsig)) & np.isfinite(z)
     if trace is not None:
-        trace.append(dict(index=idx, time=np.asarray(time)[ok], values=values[ok],
-                          median=result, sigma=sigma, nsig=float(nsig), side=side, bad=bad))
+        trace.append(dict(index=idx, time=np.asarray(time)[ok], values=x + centre,
+                          median=result + centre, sigma=scale, nsig=float(nsig), side=side,
+                          bad=bad))
     return idx[bad]
 
 
@@ -312,15 +337,16 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
     def run_tests(rows, valid, tests, purge, reasons, table_hits):
         """Apply robust-smooth tests to the valid rows of one baseline/triangle.
 
-        Each test is (name, values, timed, nsig[, side, action]); side and action
-        ('remove' or a column to set NaN) apply to the fixed path only."""
+        Each test is (name, values, timed, nsig[, opts]); opts (fixed path only) may
+        hold side, action ('remove' or a column to set NaN), errors, circular."""
         ingood = np.flatnonzero(valid)
         if len(ingood) == 0:
             _mark(purge, reasons, "no_valid_rows", rows)
             return
         fwhm_i = max(len(ingood) // 5, 10)
         for name, vals, timed, ns, *opt in tests:
-            side, action = (opt + ["both", "remove"][len(opt):])[:2]
+            opts = opt[0] if opt else {}
+            side, action = opts.get("side", "both"), opts.get("action", "remove")
             if legacy_quirks:
                 bad = _clip(vals[ingood], fwhm_t if timed else fwhm_i, ns,
                             time=times[ingood] if timed else None)
@@ -329,7 +355,11 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
                 failed = idl_sub(rows, idl_sub(ingood, bad))
             else:
                 tr = None if trace is None else trace.setdefault(name, [])
-                failed = rows[ingood[_clip_fixed(vals[ingood], fwhm_t, ns, times[ingood], side, tr)]]
+                errs = opts.get("errors")
+                failed = rows[ingood[_clip_fixed(
+                    vals[ingood], fwhm_t, ns, times[ingood], side, tr,
+                    errors=None if errs is None else errs[ingood],
+                    circular=opts.get("circular", False))]]
                 if tr:
                     tr[-1]["rows"] = rows[ingood][tr[-1].pop("index")]
                 if not len(failed):
@@ -345,6 +375,11 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
         x = np.asarray(table[col][r], float)
         return F32(idl_median(x if legacy_quirks else x[~flag[r]]))
 
+    def phase_summary(table, col, r, flag):
+        """Fixed path: circular mean of a row's phases over unflagged channels."""
+        x = np.asarray(table[col][r], float)[~flag[r]]
+        return circ_mean(x) if np.isfinite(x).any() else np.nan
+
     # B. OI_VIS per baseline (lines 133-260)
     if len(dd):
         gdt = group_delay(np.asarray(dd["VISAMP"]), np.asarray(dd["VISPHI"]), f_dd, wave,
@@ -353,13 +388,21 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
             valid = np.array([(~f_dd[r]).any() and not pdd[r] for r in rows])
             med = lambda col: np.array([summary(dd, col, r, f_dd) for r in rows], F32)
             times = mjd_dd[rows]
-            ef = nsig if legacy_quirks else ERR_FACTOR
-            run_tests(rows, valid, [("visamperr", med("VISAMPERR"), False, ef, "factor"),
-                                    ("visphierr", med("VISPHIERR"), False, ef, "factor"),
-                                    ("gdt", gdt[rows], False, nsig * F32(1.5)),
-                                    ("visamp", med("VISAMP"), True, nsig),
-                                    ("visphi", med("VISPHI"), True, nsig)], pdd, rdd,
-                      hits["OI_VIS"])
+            if legacy_quirks:
+                tests = [("visamperr", med("VISAMPERR"), False, nsig),
+                         ("visphierr", med("VISPHIERR"), False, nsig),
+                         ("gdt", gdt[rows], False, nsig * F32(1.5)),
+                         ("visamp", med("VISAMP"), True, nsig),
+                         ("visphi", med("VISPHI"), True, nsig)]
+            else:
+                aerr, perr = med("VISAMPERR"), med("VISPHIERR")
+                phi = np.array([phase_summary(dd, "VISPHI", r, f_dd) for r in rows])
+                tests = [("visamperr", aerr, True, ERR_FACTOR, {"side": "factor"}),
+                         ("visphierr", perr, True, ERR_FACTOR, {"side": "factor"}),
+                         ("gdt", gdt[rows], True, nsig * F32(1.5)),
+                         ("visamp", med("VISAMP"), True, VALUE_NSIG, {"errors": aerr}),
+                         ("visphi", phi, True, VALUE_NSIG, {"errors": perr, "circular": True})]
+            run_tests(rows, valid, tests, pdd, rdd, hits["OI_VIS"])
         if legacy_quirks:
             propagate = np.flatnonzero(pdd)
         else:
@@ -381,11 +424,12 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
                 err_test = ("vis2err_rel", err, False, nsig)
             else:
                 err = np.array([summary(ee, "VIS2ERR", r, f_ee) for r in rows], F32)
-                err_test = ("vis2err", err, True, ERR_FACTOR, "factor")
+                err_test = ("vis2err", err, True, ERR_FACTOR, {"side": "factor"})
             v2 = np.array([summary(ee, "VIS2DATA", r, f_ee) for r in rows], F32)
+            v2_test = (("vis2", v2, True, nsig) if legacy_quirks else
+                       ("vis2", v2, True, VALUE_NSIG, {"errors": err}))
             times = mjd_ee[rows]
-            run_tests(rows, valid, [err_test, ("vis2", v2, True, nsig)], pee, ree,
-                      hits["OI_VIS2"])
+            run_tests(rows, valid, [err_test, v2_test], pee, ree, hits["OI_VIS2"])
         for r in np.flatnonzero(pee):
             if len(dd) and not pdd[r]:
                 _mark(pdd, rdd, "from_vis2", r)
@@ -408,6 +452,7 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
                         continue
                     n = len(rows)
                     rp, ip, aerr, perr = (np.zeros(n, F32) for _ in range(4))
+                    amp, phi = np.full(n, np.nan), np.full(n, np.nan)
                     valid = np.zeros(n, bool)
                     for k, r in enumerate(rows):
                         amps = np.asarray(ff["T3AMP"][r], float)
@@ -422,18 +467,26 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
                         aerr[k] = F32(idl_median((ff["T3AMPERR"][r] / amps)[good] if legacy_quirks
                                                  else np.asarray(ff["T3AMPERR"][r])[good]))
                         perr[k] = F32(idl_median(np.asarray(ff["T3PHIERR"][r])[good]))
+                        amp[k] = idl_median(amps[good])
+                        phi[k] = circ_mean(phis[good])
                     for k in np.flatnonzero(~valid):
                         if not pff[rows[k]]:
                             _mark(pff, rff, "no_valid_channels", rows[k])
                     times = mjd_ff[rows]
-                    amp_test = (("t3amperr_rel", aerr, False, nsig) if legacy_quirks else
-                                ("t3amperr", aerr, True, ERR_FACTOR, "factor", "T3AMP"))
-                    ef = nsig if legacy_quirks else ERR_FACTOR
-                    run_tests(rows, valid, [amp_test,
-                                            ("t3phierr", perr, False, ef, "factor"),
-                                            ("t3_real", rp, True, nsig),
-                                            ("t3_imag", ip, True, nsig)], pff, rff,
-                              hits["OI_T3"])
+                    if legacy_quirks:
+                        tests = [("t3amperr_rel", aerr, False, nsig),
+                                 ("t3phierr", perr, False, nsig),
+                                 ("t3_real", rp, True, nsig),
+                                 ("t3_imag", ip, True, nsig)]
+                    else:
+                        tests = [("t3amperr", aerr, True, ERR_FACTOR,
+                                  {"side": "factor", "action": "T3AMP"}),
+                                 ("t3phierr", perr, True, ERR_FACTOR, {"side": "factor"}),
+                                 ("t3amp", amp, True, VALUE_NSIG,
+                                  {"errors": aerr, "action": "T3AMP"}),
+                                 ("t3phi", phi, True, VALUE_NSIG,
+                                  {"errors": perr, "circular": True})]
+                    run_tests(rows, valid, tests, pff, rff, hits["OI_T3"])
 
     # E. rows with every channel flagged (lines 425-440)
     for flag, purge, reasons in ((f_dd, pdd, rdd), (f_ee, pee, ree), (f_ff, pff, rff)):
