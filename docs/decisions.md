@@ -96,6 +96,12 @@ Compared on intermediates, so these do not affect acceptance.
   rows 580/582/585 have T3PHIERR = 0, T3AMP ~ 6) are printed as `## WARNING` lines in the
   run log with file, table, row and channel, and summarised at the end of the run, so they
   can be reported upstream.
+- Edge channels (fixed path; replaces `purge_oiwavelength,/edge`, which deletes the first
+  and last channel regardless): data-driven per star using OI_FLUX, which does not depend on
+  baseline or resolution. A channel whose flux (summed over telescopes, median over the
+  star's files) is < 1/3 of the median channel's is flagged for that star and logged;
+  nothing deleted. Low V2 on resolved baselines therefore never removes channels.
+  Threshold tunable; per-telescope refinement possible later. Legacy path keeps the purge.
 - Python flags instead of deleting: rows deepclean would remove keep their data with
   FLAG set on all channels, and each cut is logged with its reason in a custom table
   `NS_MI_CLEANLOG` (table, row, test, details). Option `--delete-cleaned-rows` gives the
