@@ -26,15 +26,27 @@ schemas, deep-clean notes); no code is imported from it without review.
 
 ## Work plan
 
-| Step | Deliverable | IDL covered |
+Step through `mircx_cal.script` section by section, in run order. No one-shot port.
+For each section: (1) read the IDL together and flag bugs/questionable choices;
+(2) extend the IDL driver to stop at the section end and SAVE state; (3) port that
+section; (4) pytest against the dump; (5) review results with the science lead
+before moving on; (6) log improvements in `docs/decisions.md` (switches, default = IDL).
+
+| # | Script lines | Section |
 |---|---|---|
-| 0 | IDL batch harness runs `mircx_cal.script` auto-mode on Shepard; stage dumps (.sav) + RNG capture | — |
-| 1 | OIFITS I/O, merge, flatten (`read/write/merge_oidata`, `extract_*_fast`, aliases) | ~3.9k lines, 30 routines |
-| 2 | Conditioning (`purge_oiwavelength`, `deepclean_oifits`, `oidata_robust_smooth`, `mircx_gdt`) | ~1.2k lines |
-| 3 | Calibrator models + geometry (UD, ellipse, binary-bw; `chara_hor`; `angle_diff`, `wtd_mean`) | ~0.7k lines |
-| 4 | Transfer function (`mircx_transferfunction`, `caltables_*`, chunk averages, `smartgroups`, `calc_syserr`) | ~2.2k lines |
-| 5 | Calibrate + average (script lines ~1071–1505, `mircx_blockavg`, `mircx_complex_avg`) → SPLIT/AVG L2 + CALINFO | script + 0.2k |
-| 6 | End-to-end Shepard run matches IDL batch run; report vs stored 2024 products | — |
+| A | 1–~200 | Setup, file discovery, read raw OIFITS, alias check |
+| B | ~200–380 | Merge per source, write merged L1 files |
+| C | 380–449 | `deepclean_oifits`, `purge_oiwavelength` |
+| D | 451–~560 | Re-read L1, merge all, extract V2/T3 arrays + headers |
+| E | ~564–700 | Target/calibrator selection, calibrator diameters |
+| F | ~700–890 | Calibrator models, avg time, previous badflags |
+| G | 895 | `mircx_transferfunction` (split into sub-steps) |
+| H | 925 | `mircx_blockavg` |
+| I | 947–1065 | BADFLAG files (mostly skipped in auto) |
+| J | 1068–1270 | Calibrate + write SPLIT |
+| K | 1271–1539 | Calibrate + write AVG (`mircx_complex_avg`) |
+
+Then: end-to-end Shepard run vs IDL batch run; report vs stored 2024 products.
 
 Per routine: Python function docstring names IDL file + line range; a pytest
 loads the IDL dump and asserts agreement. `docs/idl_inventory.md` tracks status.
