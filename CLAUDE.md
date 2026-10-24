@@ -6,3 +6,4 @@ Read `SCOPE.md` first. Rules that matter:
 - Every ported function has a pytest against an IDL dump in `idl_oracle/`.
 - Never write into the IDL tree or `/Volumes/MYSTICRAID6`; never commit data or run outputs.
 - Keep docs short: `SCOPE.md`, `docs/idl_inventory.md` (status), `docs/decisions.md` (science choices + quirks).
+- Public docs, updated per script section: `docs/methods.md` (methods), `docs/user_guide.md` (HOW-TO).

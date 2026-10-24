@@ -31,6 +31,8 @@ For each section: (1) read the IDL together and flag bugs/questionable choices;
 (2) extend the IDL driver to stop at the section end and SAVE state; (3) port that
 section; (4) pytest against the dump; (5) review results with the science lead
 before moving on; (6) log improvements in `docs/decisions.md` (switches, default = IDL).
+(7) update `docs/methods.md` (methods reference) and `docs/user_guide.md` (HOW-TO);
+both are public-facing for the eventual GitHub release.
 
 | # | Script lines | Section |
 |---|---|---|
