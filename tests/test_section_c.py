@@ -118,5 +118,5 @@ def test_fixed_path_shepard_rates(cleaned):
             nonempty = ~flag.all(axis=1)
             cut[ext][0] += int((~keep & nonempty).sum())
             cut[ext][1] += int(nonempty.sum())
-    assert cut["OI_VIS2"][0] / cut["OI_VIS2"][1] == pytest.approx(0.108, abs=0.005)
+    assert cut["OI_VIS2"][0] / cut["OI_VIS2"][1] == pytest.approx(0.093, abs=0.005)
     assert cut["OI_T3"][0] / cut["OI_T3"][1] == pytest.approx(0.0, abs=0.005)

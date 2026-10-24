@@ -146,8 +146,10 @@ down-weights the point.
    their errors: V² −0.8, T3AMP +4.1, closure phase −0.07). So a dropout removes the V²
    and VIS rows using that telescope, but in OI_T3 only T3AMP is invalidated (set to NaN,
    as OIFITS 2 allows) and the closure phase is kept.
-2. **Fringe-tracking loss.** The group delay of each OI_VIS row (FFT across channels)
-   is compared with its running median (4.5σ). A failure also removes the V² row.
+2. **Group delay (diagnostic only).** The group delay of each OI_VIS row (FFT across
+   channels) is compared with its running median and jumps are recorded, but nothing is
+   removed: fringes may be tracked on the other combiner (MIRC-X/MYSTIC), so the group
+   delay in these data can legitimately drift.
 3. **Outliers in value** (V², VISAMP, VISPHI, T3AMP, T3PHI): a row is an outlier if it is
    more than 5 × max(error, local scatter) from its running median. The local scatter
    already contains the measurement noise, so the two are not added; the error acts as a
@@ -163,7 +165,7 @@ Row summaries use unflagged channels only: median for values, circular mean for 
 mean for errors (a median would hide a row's large errors behind its small ones).
 
 **Result on 2023Jul26 (Shepard).** Rows removed, excluding rows the pipeline left empty:
-V² 10.8% (IDL 27.0%), almost all flux dropouts; closure phases 0.0% (IDL 22.6%), with
+V² 9.3% (IDL 27.0%), almost all flux dropouts; closure phases 0.0% (IDL 22.6%), with
 T3AMP invalidated on 10.2% of rows.
 
 **IDL behaviour (`--legacy-quirks`).** Two-sided 3σ tests on per-row medians over all

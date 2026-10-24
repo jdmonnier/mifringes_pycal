@@ -158,6 +158,9 @@ Compared on intermediates, so these do not affect acceptance.
   Side findings: pipeline errors look ~1.5x too small for V2, ~2x for T3AMP, ~1.5x too
   large for T3PHI (residual widths); T3AMP jumps 2-4x in dropout files (report upstream).
   Planned outputs: FITS header totals per test + NS_MI_CLEANLOG + deepclean_summary.csv.
+- GDT test diagnostic only (science lead, 2026-10-24): fringes are sometimes tracked on the
+  other combiner, so group-delay jumps in these data need not mean bad data. No removal, no
+  VIS->V2 propagation. Shepard V2 removed: 10.8% -> 9.3%.
 - Python flags instead of deleting: rows deepclean would remove keep their data with
   FLAG set on all channels, and each cut is logged with its reason in a custom table
   `NS_MI_CLEANLOG` (table, row, test, details). Option `--delete-cleaned-rows` gives the

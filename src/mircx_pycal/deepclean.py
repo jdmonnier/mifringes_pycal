@@ -8,8 +8,9 @@ exactly, including float32 intermediates and IDL subscript rules. The default pa
 fixes confirmed bugs and applies the improvements agreed in docs/decisions.md. Every
 removal is attributed to the test that caused it.
 
-Fixed path so far: group-delay -1 bug fixed; only fringe-lock (GDT) failures propagate
-from OI_VIS to OI_VIS2 (IDL: any OI_VIS failure removed the V2 row); flux dropouts found
+Fixed path: group-delay -1 bug fixed, and the group-delay test is diagnostic only (fringes
+may be tracked on the other combiner); OI_VIS failures never remove V2 rows (IDL: any
+OI_VIS failure did); flux dropouts found
 per telescope, downward only, relative to that telescope's own file-to-file scatter
 (`flux_dropouts`; IDL: two-sided 3 sigma on a 20-min running median), and a dropout
 invalidates only T3AMP in OI_T3 (closure phases are unaffected); row summaries use
@@ -297,8 +298,10 @@ def _nan_flags(table, cols, extra=None):
     return flag, int(bad.sum())
 
 
-# OI_VIS failures that also remove the OI_VIS2 row in the fixed path.
-VIS_TO_VIS2 = ("gdt",)
+# OI_VIS failures that also remove the OI_VIS2 row in the fixed path. None: the group
+# delay test is diagnostic only, because fringes may be tracked on the other combiner
+# (MIRC-X/MYSTIC), so group-delay jumps need not mean bad data.
+VIS_TO_VIS2 = ()
 
 
 def deepclean_legacy(tables, flux_rows, **kw):
@@ -443,7 +446,7 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
                           {"side": "factor", "floor": USEFUL_ERROR["VISAMPERR"], "action": "warn"}),
                          ("visphierr", perr, True, ERR_FACTOR,
                           {"side": "factor", "floor": USEFUL_ERROR["VISPHIERR"], "action": "warn"}),
-                         ("gdt", gdt[rows], True, nsig * F32(1.5)),
+                         ("gdt", gdt[rows], True, nsig * F32(1.5), {"action": "warn"}),
                          ("visamp", med("VISAMP"), True, VALUE_NSIG, {"errors": aerr}),
                          ("visphi", phi, True, VALUE_NSIG, {"errors": perr, "circular": True})]
             run_tests(rows, valid, tests, pdd, rdd, hits["OI_VIS"])
