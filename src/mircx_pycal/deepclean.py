@@ -8,9 +8,9 @@ exactly, including float32 intermediates and IDL subscript rules. The default pa
 fixes confirmed bugs and applies the improvements agreed in docs/decisions.md. Every
 removal is attributed to the test that caused it.
 
-Fixed path: group-delay -1 bug fixed, and the group-delay test is diagnostic only (fringes
-may be tracked on the other combiner); OI_VIS failures never remove V2 rows (IDL: any
-OI_VIS failure did); flux dropouts found
+Fixed path: no group-delay test (fringe tracking is the reduction pipeline's job, and the
+tracking keyword describes only the main instrument when another one tracks); OI_VIS
+failures never remove V2 rows (IDL: any OI_VIS failure did); flux dropouts found
 per telescope, downward only, relative to that telescope's own file-to-file scatter
 (`flux_dropouts`; IDL: two-sided 3 sigma on a 20-min running median), and a dropout
 invalidates only T3AMP in OI_T3 (closure phases are unaffected); row summaries use
@@ -298,9 +298,8 @@ def _nan_flags(table, cols, extra=None):
     return flag, int(bad.sum())
 
 
-# OI_VIS failures that also remove the OI_VIS2 row in the fixed path. None: the group
-# delay test is diagnostic only, because fringes may be tracked on the other combiner
-# (MIRC-X/MYSTIC), so group-delay jumps need not mean bad data.
+# OI_VIS failures that also remove the OI_VIS2 row in the fixed path: none. The fixed
+# path has no group-delay test; fringe-tracking quality is left to the reduction pipeline.
 VIS_TO_VIS2 = ()
 
 
@@ -426,8 +425,8 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
 
     # B. OI_VIS per baseline (lines 133-260)
     if len(dd):
-        gdt = group_delay(np.asarray(dd["VISAMP"]), np.asarray(dd["VISPHI"]), f_dd, wave,
-                          legacy=legacy_quirks)
+        if legacy_quirks:
+            gdt = group_delay(np.asarray(dd["VISAMP"]), np.asarray(dd["VISPHI"]), f_dd, wave)
         for rows in baseline_rows(sta_dd):
             valid = np.array([(~f_dd[r]).any() and not pdd[r] for r in rows])
             med = lambda col: np.array([summary(dd, col, r, f_dd) for r in rows], F32)
@@ -446,7 +445,6 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
                           {"side": "factor", "floor": USEFUL_ERROR["VISAMPERR"], "action": "warn"}),
                          ("visphierr", perr, True, ERR_FACTOR,
                           {"side": "factor", "floor": USEFUL_ERROR["VISPHIERR"], "action": "warn"}),
-                         ("gdt", gdt[rows], True, nsig * F32(1.5), {"action": "warn"}),
                          ("visamp", med("VISAMP"), True, VALUE_NSIG, {"errors": aerr}),
                          ("visphi", phi, True, VALUE_NSIG, {"errors": perr, "circular": True})]
             run_tests(rows, valid, tests, pdd, rdd, hits["OI_VIS"])

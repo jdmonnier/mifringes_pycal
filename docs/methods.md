@@ -146,10 +146,9 @@ down-weights the point.
    their errors: V² −0.8, T3AMP +4.1, closure phase −0.07). So a dropout removes the V²
    and VIS rows using that telescope, but in OI_T3 only T3AMP is invalidated (set to NaN,
    as OIFITS 2 allows) and the closure phase is kept.
-2. **Group delay (diagnostic only).** The group delay of each OI_VIS row (FFT across
-   channels) is compared with its running median and jumps are recorded, but nothing is
-   removed: fringes may be tracked on the other combiner (MIRC-X/MYSTIC), so the group
-   delay in these data can legitimately drift.
+2. **No group-delay test.** Fringe-tracking quality is handled by the reduction pipeline.
+   (IDL's test, `mircx_gdt`, is kept only in the legacy path: the header's tracking
+   information describes the main instrument, while another instrument may be tracking.)
 3. **Outliers in value** (V², VISAMP, VISPHI, T3AMP, T3PHI): a row is an outlier if it is
    more than 5 × max(error, local scatter) from its running median. The local scatter
    already contains the measurement noise, so the two are not added; the error acts as a

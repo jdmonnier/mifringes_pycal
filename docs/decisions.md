@@ -158,9 +158,10 @@ Compared on intermediates, so these do not affect acceptance.
   Side findings: pipeline errors look ~1.5x too small for V2, ~2x for T3AMP, ~1.5x too
   large for T3PHI (residual widths); T3AMP jumps 2-4x in dropout files (report upstream).
   Planned outputs: FITS header totals per test + NS_MI_CLEANLOG + deepclean_summary.csv.
-- GDT test diagnostic only (science lead, 2026-10-24): fringes are sometimes tracked on the
-  other combiner, so group-delay jumps in these data need not mean bad data. No removal, no
-  VIS->V2 propagation. Shepard V2 removed: 10.8% -> 9.3%.
+- No GDT test in the fixed path (science lead, 2026-10-24): fringe tracking is the reduction
+  pipeline's job; the header tracking keyword only describes the main instrument while a
+  second instrument may do the group-delay tracking. Legacy path keeps mircx_gdt (with its
+  -1 bug). Shepard V2 removed: 10.8% -> 9.3%.
 - Python flags instead of deleting: rows deepclean would remove keep their data with
   FLAG set on all channels, and each cut is logged with its reason in a custom table
   `NS_MI_CLEANLOG` (table, row, test, details). Option `--delete-cleaned-rows` gives the
@@ -196,7 +197,7 @@ Section A (reproduced in Python):
 
 ## Known legacy quirks to reproduce (from earlier attempt; unverified here)
 
-- `mircx_gdt.pro`: unchecked `WHERE` returning -1 zeroes the last VIS channel of unflagged rows (confirmed in IDL 9.2: `a[where-empty]=0` sets the last element). Science lead: a bug. Fixed by default (zero only bad channels); `legacy_quirks=True` reproduces it. Note IDL `hanning(8)` also gives the first channel zero weight.
+- `mircx_gdt.pro`: unchecked `WHERE` returning -1 zeroes the last VIS channel of unflagged rows (confirmed in IDL 9.2: `a[where-empty]=0` sets the last element). Science lead: a bug. `group_delay(legacy=False)` zeroes only bad channels; moot for now since the fixed path no longer uses a group-delay test. Note IDL `hanning(8)` also gives the first channel zero weight.
 - `mircx_cal.script`: tautological `t3.mjd eq t3.mjd` in averaged-T3 match.
 - `mircx_v2_calchunkavg.pro`: hard-coded 20 min gap ignores `timegap` argument.
 - T3 transfer scales switch to 10 h / 90 deg when median phase error > 10 deg and the change persists across later iterations.
