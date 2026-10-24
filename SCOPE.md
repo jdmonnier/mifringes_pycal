@@ -32,7 +32,8 @@ schemas, deep-clean notes); no code is imported from it without review.
    instrument specifics (file discovery, header keywords, array geometry, cleaning
    defaults) in small per-instrument pieces; the calibration core sees generic OIFITS.
    Known per-instrument differences (design later): array geometry, OIFITS 1 vs 2 input,
-   header keywords, VIS calibration, dispersion and group-delay (GDT) corrections.
+   header keywords, VIS calibration, dispersion and group-delay (GDT) corrections,
+   phase type (PHITYP/AMPTYP; check GRAVITY and PIONIER files).
 6. **OIFITS 2 output only.** Output directory `<input>/MIFRINGES_PYCAL/` (IDL: `MIRCX_IDL/`).
 
 ## Work plan

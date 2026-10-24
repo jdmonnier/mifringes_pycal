@@ -76,6 +76,13 @@ Compared on intermediates, so these do not affect acceptance.
 - Bad VIS/VIS2 rows do not remove the closure phases on that baseline (non-`/strict`
   default resets the T3 purge list to the flux-based one): closure phases are robust to
   baseline-based errors. `/strict` removes them too.
+- Phase type: OI_VIS `PHITYP`/`AMPTYP` (OIFITS 2; default "absolute" when absent; differential
+  requires VISREFMAP) are honoured when present; otherwise the instrument piece supplies a
+  default (MIRC-X/MYSTIC: absolute; GRAVITY/PIONIER to check later). PYCAL writes both
+  keywords explicitly. deepclean VISPHI test, fixed path: absolute -> remove the row's
+  group-delay slope, then circular median over channels and circular differences in time;
+  differential -> circular statistics directly. (IDL takes a linear median: 382/2467 Shepard
+  VIS rows span >180 deg across channels.)
 - Python flags instead of deleting: rows deepclean would remove keep their data with
   FLAG set on all channels, and each cut is logged with its reason in a custom table
   `NS_MI_CLEANLOG` (table, row, test, details). Option `--delete-cleaned-rows` gives the
