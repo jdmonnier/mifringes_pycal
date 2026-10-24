@@ -1,0 +1,75 @@
+"""Section C (mircx_cal.script lines 388-449, deepclean + edge purge) against IDL."""
+from pathlib import Path
+
+import numpy as np
+import pytest
+from astropy.io import fits
+from conftest import load_dump, oracle_dir, strings
+
+from mircx_pycal import deepclean, merge
+
+COLS = {"OI_VIS": ["MJD", "STA_INDEX", "VISAMP", "VISAMPERR", "VISPHI", "VISPHIERR", "FLAG"],
+        "OI_VIS2": ["MJD", "STA_INDEX", "VIS2DATA", "VIS2ERR", "FLAG"],
+        "OI_T3": ["MJD", "STA_INDEX", "T3AMP", "T3AMPERR", "T3PHI", "T3PHIERR", "FLAG"]}
+CHANNEL_COLS = {"VISAMP", "VISAMPERR", "VISPHI", "VISPHIERR", "VIS2DATA", "VIS2ERR",
+                "T3AMP", "T3AMPERR", "T3PHI", "T3PHIERR", "FLAG"}
+
+
+@pytest.fixture(scope="module")
+def cleaned():
+    """Python legacy deepclean + edge purge for every star, keyed by L1 file name."""
+    idl = load_dump("A")
+    oracle_dir("C")
+    files = strings(idl["unmerged_files"])
+    if not Path(files[0]).exists():
+        pytest.skip("staged inputs missing")
+    aliases = strings(idl["alias_string"])
+    out = {}
+    for alias in sorted(set(aliases)):
+        star_files = [f for f, a in zip(files, aliases) if a == alias]
+        _, tables, flux = merge.merge_star(star_files, alias)
+        res = deepclean.deepclean_legacy(tables, flux)
+        name = merge.l1_name(alias, tables["OI_VIS2"].meta["DATE-OBS"])
+        out[name] = (tables, res)
+    return out
+
+
+def test_rows_values_and_flags_match_idl(cleaned):
+    l1 = oracle_dir("C")
+    for name, (tables, res) in cleaned.items():
+        with fits.open(l1 / name) as ref:
+            nw = len(tables["OI_WAVELENGTH"])
+            chans = deepclean.purge_edge_channels(nw)
+            np.testing.assert_array_equal(ref["OI_WAVELENGTH"].data["EFF_WAVE"],
+                                          np.asarray(tables["OI_WAVELENGTH"]["EFF_WAVE"])[chans])
+            for ext, cols in COLS.items():
+                keep, flag = res[ext]
+                want_rows = len(ref[ext].data)
+                assert keep.sum() == want_rows, (name, ext, int(keep.sum()), want_rows)
+                for col in cols:
+                    got = flag if col == "FLAG" else np.asarray(tables[ext][col])
+                    got = got[keep]
+                    if col in CHANNEL_COLS:
+                        got = got[:, chans]
+                    want = ref[ext].data[col]
+                    if want.dtype.kind == "f":
+                        np.testing.assert_array_equal(got, want, err_msg=f"{name} {ext}.{col}")
+                    else:
+                        assert np.array_equal(got, want), (name, ext, col)
+
+
+def test_reasons_cover_every_removed_row(cleaned):
+    for name, (_, res) in cleaned.items():
+        for ext in COLS:
+            keep, _ = res[ext]
+            logged = set().union(*res["reasons"][ext].values()) if res["reasons"][ext] else set()
+            assert logged == set(np.flatnonzero(~keep).tolist()), (name, ext)
+
+
+def test_idl_helpers():
+    assert list(deepclean.idl_sub(np.arange(4), [-1])) == [3]       # single: from end
+    assert list(deepclean.idl_sub(np.arange(4), [-1, 4, 5])) == [0, 3, 3]  # array: clipped
+    np.testing.assert_allclose(deepclean.idl_hanning(8),
+                               [0, 0.146446615, 0.5, 0.853553414, 1, 0.853553295, 0.5,
+                                0.146446496], atol=5e-9)
+    assert deepclean._interpol(np.array([10., 20., 30.]), np.array([.6, .8, 1.]), .5) == pytest.approx(5.0)
