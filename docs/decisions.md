@@ -86,6 +86,16 @@ Compared on intermediates, so these do not affect acceptance.
 - deepclean V2 error test, fixed path: absolute `median(VIS2ERR)` instead of
   `median(VIS2ERR/VIS2DATA)`. The ratio flips sign and blows up at low V2 (W Ser: 13 rows
   negative, 5 with |ratio| > 1), so resolved baselines were cut and V2 biased upward.
+- Validity rule (fixed path; OIFITS 2 sec. 6.3/6.4: FLAG covers both quantities of a pair,
+  NULL/NaN with FLAG false invalidates one): per quantity (VISAMP, VISPHI, T3AMP, T3PHI,
+  VIS2DATA), value or error NaN, or error <= 0, makes it invalid. One of a pair invalid ->
+  set it and its error to NaN, FLAG stays false; both, or V2 -> FLAG. Logged in
+  NS_MI_CLEANLOG with the original value. Later steps treat NaN as missing for that
+  quantity only. (IDL flags NaN T3 only if T3PHIERR > 1e-5 and T3AMPERR > 0.)
+- Suspected reduction-pipeline bugs (e.g. unflagged NaN, error <= 0; Shepard: W Ser OI_T3
+  rows 580/582/585 have T3PHIERR = 0, T3AMP ~ 6) are printed as `## WARNING` lines in the
+  run log with file, table, row and channel, and summarised at the end of the run, so they
+  can be reported upstream.
 - Python flags instead of deleting: rows deepclean would remove keep their data with
   FLAG set on all channels, and each cut is logged with its reason in a custom table
   `NS_MI_CLEANLOG` (table, row, test, details). Option `--delete-cleaned-rows` gives the
