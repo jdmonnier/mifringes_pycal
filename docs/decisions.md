@@ -24,11 +24,22 @@ NumPy's pairwise sum. Policy:
    (sigma clips, `deepclean` cuts) where a value sits on the cut. Document each as a
    known boundary case here.
 
+## OIFITS 2 rules we rely on (Duvert, Young & Hummel 2017, A&A 597, A8)
+
+- Custom tables are allowed; their EXTNAME must not begin with `OI_`. Non-standard
+  keywords/columns should use a prefix such as `NS_`.
+- TIME columns must be zero; time is MJD (+ DATE-OBS). IDL `mircx_mjd2sec` refills TIME
+  (seconds since 0h UT of DATE-OBS) because later steps use it; Python derives that from
+  MJD internally and writes TIME = 0.
+- OI_FLUX (rev 1) is standard: `CALSTAT='U'` requires ARRNAME and STA_INDEX, no FOV.
+
 ## Departures from IDL agreed with the science lead
 
 Compared on intermediates, so these do not affect acceptance.
 
 - Output written as OIFITS 2 only; target names not limited to 16 characters.
+- L1 files keep the OI_FLUX table and add a custom delay-line table, replacing the
+  separate `MIRCX_OIFLUX*` and `MIRCX_AIRPATHS` FITS files.
 - Output directory `MIFRINGES_PYCAL/` instead of `MIRCX_IDL/`.
 - Alias table converted to JSON `src/mircx_pycal/data/aliases.json` (fixes: header row
   and 20 duplicate lines dropped; `HR 452` -> `HD 9712`; `HD_30739` -> `HD 30739`; `STS-E` -> `STS E`; `junktest` dropped).
