@@ -45,7 +45,9 @@ loads the IDL dump and asserts agreement. `docs/idl_inventory.md` tracks status.
   redesigned as richer interactive Python GUIs (not 1:1 IDL copies) after design
   discussions with the science lead, who can demo the IDL GUIs.
 - PDF summaries (XFER plots, `mircx_reduce_ps` pages) — after numerics pass;
-  content compared by eye against the IDL PDFs, not pixel-matched.
+  content compared by eye against the IDL PDFs, not pixel-matched. Known issue to
+  revisit: XFER plots are very slow at high spectral resolution, so they may need a
+  lighter design or to be optional there.
 - Calibrated OI_VIS (new science; `mircx_cvis_transferfunction` is an unfinished placeholder and is not ported).
 - Multi-combiner framework, archive upload, calibrator-registry governance.
 - 2021Aug08 corpus (second validation night after milestone 1).
