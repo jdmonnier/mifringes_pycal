@@ -11,7 +11,11 @@ removal is attributed to the test that caused it.
 Fixed path so far: group-delay -1 bug fixed; only fringe-lock (GDT) failures propagate
 from OI_VIS to OI_VIS2 (IDL: any OI_VIS failure removed the V2 row); flux dropouts found
 per telescope, downward only, relative to that telescope's own file-to-file scatter
-(`flux_dropouts`; IDL: two-sided 3 sigma on a 20-min running median).
+(`flux_dropouts`; IDL: two-sided 3 sigma on a 20-min running median); row summaries use
+unflagged channels only; all tests use time windows (IDL: row-index windows for error
+tests); error tests are one-sided (only unusually large errors) and use absolute errors
+(IDL: VIS2ERR/VIS2DATA and T3AMPERR/T3AMP); a T3AMP error outlier sets only T3AMP to NaN
+and keeps the closure phase (OIFITS 2 per-quantity invalidation).
 """
 import numpy as np
 
@@ -202,6 +206,21 @@ def _clip(values, fwhm, nsig, time=None):
     return None
 
 
+def _clip_fixed(values, fwhm, nsig, time, side="both"):
+    """Fixed-path outlier test: indices whose robust residual exceeds nsig scales,
+    on both sides or only above ('high'). No IDL subscript quirks."""
+    values = np.asarray(values, float)
+    ok = np.isfinite(values)
+    if ok.sum() < 3:
+        return np.array([], int)
+    idx = np.flatnonzero(ok)
+    result, sigma, _, _ = robust_smooth(values[ok], fwhm, time=np.asarray(time)[ok])
+    with np.errstate(divide="ignore", invalid="ignore"):
+        z = (values[ok] - result) / sigma
+    bad = (z > nsig) if side == "high" else (np.abs(z) > nsig)
+    return idx[bad & np.isfinite(z)]
+
+
 def _nan_flags(table, cols, extra=None):
     """deepclean lines 22-63: flag unflagged NaN data (FLAG 'T')."""
     x = sum(np.asarray(table[c], float) for c in cols)
@@ -227,7 +246,8 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
     `tables`: merged OI_VIS, OI_VIS2, OI_T3, OI_WAVELENGTH (astropy Tables);
     `flux_rows`: per-file [MJD, flux S1..W2] (merge.flux_summary).
     Returns {table: (keep_mask, flag)}, 'reasons': {table: {test: rows first removed
-    by that test}} and 'hits': {table: {test: every row the test failed}}.
+    by that test}}, 'hits': {table: {test: every row the test failed}} and 'nan':
+    {table: {column: rows whose column (and its error) is invalidated, row kept}}.
     """
     dd, ee, ff = tables["OI_VIS"], tables["OI_VIS2"], tables["OI_T3"]
     wave = np.asarray(tables["OI_WAVELENGTH"]["EFF_WAVE"])
@@ -240,6 +260,7 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
     pdd, pee, pff = (np.zeros(len(t), bool) for t in (dd, ee, ff))
     rdd, ree, rff = {}, {}, {}
     hits = {"OI_VIS": {}, "OI_VIS2": {}, "OI_T3": {}}
+    nan_rows = {"OI_T3": {"T3AMP": set()}}   # fixed path: per-quantity invalidation
     fwhm_t = F32(dtime) / F32(24.0) / F32(60.0)   # dtime/24./60. (same value as /60./24.)
 
     # A. flux dropouts per telescope (lines 75-130)
@@ -271,19 +292,37 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
                     yield rows
 
     def run_tests(rows, valid, tests, purge, reasons, table_hits):
-        """Apply robust-smooth tests to the valid rows of one baseline/triangle."""
+        """Apply robust-smooth tests to the valid rows of one baseline/triangle.
+
+        Each test is (name, values, timed, nsig[, side, action]); side and action
+        ('remove' or a column to set NaN) apply to the fixed path only."""
         ingood = np.flatnonzero(valid)
         if len(ingood) == 0:
             _mark(purge, reasons, "no_valid_rows", rows)
             return
         fwhm_i = max(len(ingood) // 5, 10)
-        for name, vals, timed, ns in tests:
-            bad = _clip(vals[ingood], fwhm_t if timed else fwhm_i, ns,
-                        time=times[ingood] if timed else None)
-            if bad is not None:
+        for name, vals, timed, ns, *opt in tests:
+            side, action = (opt + ["both", "remove"][len(opt):])[:2]
+            if legacy_quirks:
+                bad = _clip(vals[ingood], fwhm_t if timed else fwhm_i, ns,
+                            time=times[ingood] if timed else None)
+                if bad is None:
+                    continue
                 failed = idl_sub(rows, idl_sub(ingood, bad))
-                table_hits.setdefault(name, set()).update(int(r) for r in failed)
+            else:
+                failed = rows[ingood[_clip_fixed(vals[ingood], fwhm_t, ns, times[ingood], side)]]
+                if not len(failed):
+                    continue
+            table_hits.setdefault(name, set()).update(int(r) for r in failed)
+            if action == "remove":
                 _mark(purge, reasons, name, failed)
+            else:
+                nan_rows["OI_T3"][action].update(int(r) for r in failed)
+
+    def summary(table, col, r, flag):
+        """Row summary: median over all channels (IDL) or unflagged channels (fixed)."""
+        x = np.asarray(table[col][r], float)
+        return F32(idl_median(x if legacy_quirks else x[~flag[r]]))
 
     # B. OI_VIS per baseline (lines 133-260)
     if len(dd):
@@ -291,10 +330,10 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
                           legacy=legacy_quirks)
         for rows in baseline_rows(sta_dd):
             valid = np.array([(~f_dd[r]).any() and not pdd[r] for r in rows])
-            med = lambda col: np.array([F32(idl_median(dd[col][r])) for r in rows], F32)
+            med = lambda col: np.array([summary(dd, col, r, f_dd) for r in rows], F32)
             times = mjd_dd[rows]
-            run_tests(rows, valid, [("visamperr", med("VISAMPERR"), False, nsig),
-                                    ("visphierr", med("VISPHIERR"), False, nsig),
+            run_tests(rows, valid, [("visamperr", med("VISAMPERR"), False, nsig, "high"),
+                                    ("visphierr", med("VISPHIERR"), False, nsig, "high"),
                                     ("gdt", gdt[rows], False, nsig * F32(1.5)),
                                     ("visamp", med("VISAMP"), True, nsig),
                                     ("visphi", med("VISPHI"), True, nsig)], pdd, rdd,
@@ -313,13 +352,18 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
     if len(ee):
         for rows in baseline_rows(sta_ee):
             valid = np.array([(~f_ee[r]).any() and not pee[r] for r in rows])
-            with np.errstate(divide="ignore", invalid="ignore"):
-                rel = np.array([F32(idl_median(ee["VIS2ERR"][r] / ee["VIS2DATA"][r]))
-                                for r in rows], F32)
-            v2 = np.array([F32(idl_median(ee["VIS2DATA"][r])) for r in rows], F32)
+            if legacy_quirks:
+                with np.errstate(divide="ignore", invalid="ignore"):
+                    err = np.array([F32(idl_median(ee["VIS2ERR"][r] / ee["VIS2DATA"][r]))
+                                    for r in rows], F32)
+                err_test = ("vis2err_rel", err, False, nsig)
+            else:
+                err = np.array([summary(ee, "VIS2ERR", r, f_ee) for r in rows], F32)
+                err_test = ("vis2err", err, True, nsig, "high")
+            v2 = np.array([summary(ee, "VIS2DATA", r, f_ee) for r in rows], F32)
             times = mjd_ee[rows]
-            run_tests(rows, valid, [("vis2err_rel", rel, False, nsig),
-                                    ("vis2", v2, True, nsig)], pee, ree, hits["OI_VIS2"])
+            run_tests(rows, valid, [err_test, ("vis2", v2, True, nsig)], pee, ree,
+                      hits["OI_VIS2"])
         for r in np.flatnonzero(pee):
             if len(dd) and not pdd[r]:
                 _mark(pdd, rdd, "from_vis2", r)
@@ -353,14 +397,17 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
                         ang = phis[good] * F32(np.pi) / F32(180.0)
                         rp[k] = F32(np.mean(amps[good] * np.cos(ang)))
                         ip[k] = F32(np.mean(amps[good] * np.sin(ang)))
-                        aerr[k] = F32(idl_median((ff["T3AMPERR"][r] / amps)[good]))
+                        aerr[k] = F32(idl_median((ff["T3AMPERR"][r] / amps)[good] if legacy_quirks
+                                                 else np.asarray(ff["T3AMPERR"][r])[good]))
                         perr[k] = F32(idl_median(np.asarray(ff["T3PHIERR"][r])[good]))
                     for k in np.flatnonzero(~valid):
                         if not pff[rows[k]]:
                             _mark(pff, rff, "no_valid_channels", rows[k])
                     times = mjd_ff[rows]
-                    run_tests(rows, valid, [("t3amperr_rel", aerr, False, nsig),
-                                            ("t3phierr", perr, False, nsig),
+                    amp_test = (("t3amperr_rel", aerr, False, nsig) if legacy_quirks else
+                                ("t3amperr", aerr, True, nsig, "high", "T3AMP"))
+                    run_tests(rows, valid, [amp_test,
+                                            ("t3phierr", perr, False, nsig, "high"),
                                             ("t3_real", rp, True, nsig),
                                             ("t3_imag", ip, True, nsig)], pff, rff,
                               hits["OI_T3"])
@@ -372,7 +419,8 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
                 _mark(purge, reasons, "all_flagged", r)
 
     return {"OI_VIS": (~pdd, f_dd), "OI_VIS2": (~pee, f_ee), "OI_T3": (~pff, f_ff),
-            "reasons": {"OI_VIS": rdd, "OI_VIS2": ree, "OI_T3": rff}, "hits": hits}
+            "reasons": {"OI_VIS": rdd, "OI_VIS2": ree, "OI_T3": rff}, "hits": hits,
+            "nan": nan_rows}
 
 
 def _t3_from_baseline(sta, mjd, table, sta_ff, mjd_ff, pff, rff):

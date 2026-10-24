@@ -127,6 +127,15 @@ Compared on intermediates, so these do not affect acceptance.
   Downward only. A dropout still removes the affected baselines/triangles (as IDL).
   Shepard: 74 telescope-files flagged (IDL 66); V2 removed 17.6% -> 17.1%, T3 22.6% -> 21.6%.
   Noisy telescopes (e.g. W2, 13-32% scatter) keep moderate dips (judgement call, accepted).
+- deepclean fixed path, step 2 (done): row summaries over unflagged channels; time windows
+  for all tests; error tests one-sided on absolute errors; T3AMP error outliers NaN T3AMP
+  only. Shepard: V2 17.8%, T3 20.7% removed (+1.5% T3 rows with T3AMP NaN). Did not reduce
+  cuts: error tests at 3 sigma of the error's own scatter cut rows whose errors are only
+  1.3-2x typical (V2: median 1.58x, 67% < 2x; T3PHI: median 1.89x). Next: factor threshold.
+- Flux dropouts do bias V2: Shepard V2 points from dropout files sit a median 0.77 error
+  bars below their baseline/block neighbours (normal files +0.01; same width 1.5). So a
+  dropout keeps removing the affected baselines (option a). Note the residual width of 1.5
+  error bars for normal files: pipeline errors (or short-term variations) ~1.5x too small.
 - Python flags instead of deleting: rows deepclean would remove keep their data with
   FLAG set on all channels, and each cut is logged with its reason in a custom table
   `NS_MI_CLEANLOG` (table, row, test, details). Option `--delete-cleaned-rows` gives the
