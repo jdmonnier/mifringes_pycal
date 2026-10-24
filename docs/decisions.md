@@ -30,6 +30,10 @@ Compared on intermediates, so these do not affect acceptance.
 
 - Output written as OIFITS 2 only; target names not limited to 16 characters.
 - Output directory `MIFRINGES_PYCAL/` instead of `MIRCX_IDL/`.
+- Target aliases (switch; default = IDL): also try the alias file directly, match any
+  SIMBAD identifier (not only the main one), cache SIMBAD answers, and warn (never stop)
+  if the file position is > 2" from SIMBAD's or the match is ambiguous (several alias
+  lines, or another SIMBAD object within a few arcsec, e.g. close binary components).
 
 ## Known legacy quirks to reproduce (from earlier attempt; unverified here)
 
