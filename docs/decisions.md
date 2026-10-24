@@ -102,6 +102,11 @@ Compared on intermediates, so these do not affect acceptance.
   star's files) is < 1/3 of the median channel's is flagged for that star and logged;
   nothing deleted. Low V2 on resolved baselines therefore never removes channels.
   Threshold tunable; per-telescope refinement possible later. Legacy path keeps the purge.
+  Revised: Shepard edge channels carry 0.45-0.70 of median flux (the reduction pipeline
+  already cuts at ~0.2), so the starting threshold is 0.3. The edge purge was a workaround
+  for the reduction pipeline keeping too many channels; the real fix belongs upstream. At
+  section G, compare per-channel calibrator scatter to decide whether edges need a
+  calibration-based test.
 - Python flags instead of deleting: rows deepclean would remove keep their data with
   FLAG set on all channels, and each cut is logged with its reason in a custom table
   `NS_MI_CLEANLOG` (table, row, test, details). Option `--delete-cleaned-rows` gives the
