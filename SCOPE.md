@@ -60,6 +60,12 @@ Then: end-to-end Shepard run vs IDL batch run; report vs stored 2024 products.
 Per routine: Python function docstring names IDL file + line range; a pytest
 loads the IDL dump and asserts agreement. `docs/idl_inventory.md` tracks status.
 
+## Roadmap (after milestone 1)
+
+- **Closure amplitudes** saved as a bespoke OIFITS 2 table (e.g. `OI_CAMP`). Starting
+  point: `Libraries/OI-Fitting/form_clamps.pro` (+ `clamp_helper.pro`), which forms them
+  from V2 for every 4-station set at matched times; not on the `mircx_cal.script` path.
+
 ## Deferred (explicitly out of milestone 1)
 
 - Interactive transfer-function/QC plots, BADFLAG editing, dialogs. These will be
