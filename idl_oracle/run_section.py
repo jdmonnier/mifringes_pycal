@@ -1,0 +1,100 @@
+"""Run mircx_cal.script up to the end of one section and SAVE its state.
+
+The IDL tree is never modified: lines 1..end of the script are copied into a
+generated main program, dialog calls are replaced by scripted answers (listed in
+SECTIONS), missing goto targets get stub labels, and a SAVE is appended. IDL runs
+under Xvfb so no window reaches the user's screen.
+
+Usage:  python idl_oracle/run_section.py A
+"""
+import os
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+SCRIPT = Path("/Users/monnier/Subversion/MIRCX/DRS/mircx_cal.script")
+SUPPORT = Path("/Users/monnier/Subversion/Users/MIRCX_files")
+SUPPORT_FILES = ["mircx_aliasfile.txt", "mircx_calibrators.txt", "chara_xyz.txt"]
+CORPUS = Path("/Volumes/MYSTICRAID6/DATA/MIRCX_MYSTIC_REDUCED/MIRCX/2023Jul26/"
+              "oifits_jdm_normal_2024Mar14")
+STAGE = REPO / "run_outputs" / "shepard"
+INPUT = STAGE / "input"      # symlinks to the 180 root *_oifits.fits
+WORK = STAGE / "work"        # IDL cwd: copies of support files (aliascheck may append)
+DUMPS = REPO / "idl_oracle" / "dumps"
+IDL = "/usr/local/bin/idl"
+XVFB = "/opt/X11/bin/Xvfb"
+DISPLAY = ":99"
+
+PICKFILE_LINE = ('DIR_mircx_oifits=dialog_pickfile(/dir,path=dir0,'
+                 'tit="Choose Directory to Process: ",get_path=get_path)')
+
+SECTIONS = {
+    "A": dict(
+        end=197,
+        subs={PICKFILE_LINE: f"DIR_mircx_oifits='{INPUT}/'"},
+        labels=["skip_merge"],
+        save=["unmerged_files", "mirc_check", "pionier_check", "dir_l1", "label",
+              "nf", "target_string", "uniq_targets", "alias_string"],
+    ),
+}
+
+
+def stage_inputs():
+    INPUT.mkdir(parents=True, exist_ok=True)
+    WORK.mkdir(parents=True, exist_ok=True)
+    files = sorted(CORPUS.glob("*_oifits.fits"))
+    assert len(files) == 180, len(files)
+    for f in files:
+        link = INPUT / f.name
+        if not link.is_symlink():
+            link.symlink_to(f)
+    for name in SUPPORT_FILES:
+        shutil.copy2(SUPPORT / name, WORK / name)  # fresh copy each run
+
+
+def build_program(key):
+    sec = SECTIONS[key]
+    lines = SCRIPT.read_text().splitlines()[: sec["end"]]
+    pending = dict(sec["subs"])
+    for i, line in enumerate(lines):
+        if line.strip() in pending:
+            lines[i] = pending.pop(line.strip()) + "  ; ORACLE SUBSTITUTION"
+    if pending:
+        sys.exit(f"substitution targets not found: {list(pending)}")
+    out = DUMPS / f"section_{key}.sav"
+    prog = (["auto=1", "xfer_plot=1"] + lines + ["; --- oracle epilogue ---"]
+            + [f"{lab}:" for lab in sec["labels"]]
+            + [f"save, {', '.join(sec['save'])}, filename='{out}'", "end"])
+    path = STAGE / f"section_{key}.pro"
+    path.write_text("\n".join(prog) + "\n")
+    return path, out
+
+
+def run(key):
+    stage_inputs()
+    DUMPS.mkdir(parents=True, exist_ok=True)
+    prog, out = build_program(key)
+    out.unlink(missing_ok=True)
+    xvfb = subprocess.Popen([XVFB, DISPLAY, "-nolisten", "tcp"],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(2)
+    env = dict(os.environ, DISPLAY=DISPLAY,
+               IDL_STARTUP=str(Path.home() / "mircx_idl_startup.pro"))
+    log = STAGE / f"section_{key}.log"
+    try:
+        with open(log, "w") as fh:
+            subprocess.run([IDL, "-quiet"], input=f".run {prog}\nexit\n", text=True,
+                           cwd=WORK, env=env, stdout=fh, stderr=subprocess.STDOUT,
+                           timeout=3600)
+    finally:
+        xvfb.terminate()
+    if not out.exists():
+        sys.exit(f"no dump written; see {log}")
+    print(f"dump: {out}\nlog:  {log}")
+
+
+if __name__ == "__main__":
+    run(sys.argv[1])
