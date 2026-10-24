@@ -45,7 +45,11 @@ verify they are gated by `scriptmode=auto=1`; `xfer_plot=0` suppresses XFER plot
 `randomn/randomu(seed,...)` with an undefined *local* `seed` in:
 `caltables_vis2_v2.pro:77,80`, `caltables_t3_v2.pro:88,90,93`,
 `mircx_calibmodels.pro:20,29,38,46-87`, `mircx_complex_avg.pro:22-23`.
-Every IDL run therefore differs. Plan: patched copies of these four routines in
+The same scan also found unseeded calls in `caltables_psnorm.pro:73-74` and
+`caltables_t3amp.pro:48-49`; neither routine is called (uncommented) from
+`mircx_cal.script` or any DRS/OI-data/OI-Fitting routine, so they are outside this path —
+patch them too if a later trace shows otherwise.
+Every IDL run therefore differs. Plan: patched copies of the four called routines in
 `idl_oracle/patched/` (first on !path) that take draws from a seeded generator and append
 them to a binary stream; Python replays the stream. Only the RNG source changes.
 
