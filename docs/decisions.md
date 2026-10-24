@@ -52,6 +52,12 @@ Compared on intermediates, so these do not affect acceptance.
   2" check tests name-vs-catalog-coordinates consistency. Possible later check: header
   az/el (real pointing) vs az/el predicted from SIMBAD + time + site, loose tolerance.
 
+## IDL bugs fixed in Python (no switch; identical results when the bug is not triggered)
+
+- Section B merges files per header name, not per alias: two header names for one star
+  on one night write the same L1 file and the second overwrites the first. Python
+  merges per alias.
+
 ## Legacy quirks confirmed against the IDL oracle
 
 Section A (reproduced in Python):
