@@ -63,3 +63,10 @@ them to a binary stream; Python replays the stream. Only the RNG source changes.
 ## Precision
 Decided 2026-10-24; see `docs/decisions.md` "Numerical precision". The RNG stream must
 store the raw float32 draws so the replay is bit-exact.
+
+## Answering dialogs (tested 2026-10-24)
+A user `dialog_pickfile.pro` first on `!path` compiles but does NOT override the IDL
+built-in: the call still opens the real dialog. So the driver runs an extracted copy of
+the script lines with each dialog call text-substituted by its scripted answer (listed in
+the driver), always under Xvfb so nothing reaches the user's screen. Library `.pro`
+routines (e.g. `dialog_checklist`, `queryvizier`) can still be shadowed via `!path`.
