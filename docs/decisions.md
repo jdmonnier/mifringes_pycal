@@ -76,6 +76,12 @@ Compared on intermediates, so these do not affect acceptance.
 - Bad VIS/VIS2 rows do not remove the closure phases on that baseline (non-`/strict`
   default resets the T3 purge list to the flux-based one): closure phases are robust to
   baseline-based errors. `/strict` removes them too.
+- Python flags instead of deleting: rows deepclean would remove keep their data with
+  FLAG set on all channels, and each cut is logged with its reason in a custom table
+  `NS_MI_CLEANLOG` (table, row, test, details). Option `--delete-cleaned-rows` gives the
+  IDL compact file. Later sections must treat a fully flagged row exactly like a removed
+  one (checked against the oracle). Enables before/after comparison, per-test toggles,
+  cut statistics, and later GUI hand-flagging as one more logged reason.
 
 ## IDL bugs fixed in Python (no switch; identical results when the bug is not triggered)
 
