@@ -39,6 +39,15 @@ SECTIONS = {
         save=["unmerged_files", "mirc_check", "pionier_check", "dir_l1", "label",
               "nf", "target_string", "uniq_targets", "alias_string"],
     ),
+    # Section B writes MIRCX_L1/AIRPATHS/OIFLUX files per target into dir_l1; those
+    # files are the oracle. The SAVE keeps the last target's in-memory state.
+    "B": dict(
+        end=386,
+        subs={PICKFILE_LINE: f"DIR_mircx_oifits='{INPUT}/'"},
+        labels=["skip_merge"],
+        save=["dir_l1", "uniq_targets", "alias_string", "target_string", "outfile",
+              "airpaths", "oiflux", "oiflux_spectra", "oi_vis2", "oi_t3", "oi_vis"],
+    ),
 }
 
 

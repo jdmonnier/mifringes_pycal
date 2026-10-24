@@ -59,6 +59,18 @@ Compared on intermediates, so these do not affect acceptance.
   2" check tests name-vs-catalog-coordinates consistency. Possible later check: header
   az/el (real pointing) vs az/el predicted from SIMBAD + time + site, loose tolerance.
 
+## Instrument setups (section B; agreed 2026-10-24)
+
+- Survey all inputs first and group files into setups by OI_WAVELENGTH: same NWAVE and
+  EFF_WAVE/EFF_BAND within 0.1% of the channel width (warn when joining files that are not
+  exactly equal; MIRC-X should not change wavelengths within a night). The merged file
+  uses the first file's table.
+- One setup: output in `MIFRINGES_PYCAL/`. Several: each setup calibrated separately in
+  `MIFRINGES_PYCAL_<INSMODE>/` (`_2`, `_3` appended if INSMODE repeats); warn and skip
+  calibration for a setup with targets but no calibrators; `--setup` selects one.
+- Replaces IDL's interactive stops: a wavelength mismatch now means "other setup"; an
+  OI_ARRAY STAXYZ change > 1 cm within a star is a warning (IDL: stop, then merge anyway).
+
 ## IDL bugs fixed in Python (no switch; identical results when the bug is not triggered)
 
 - Section B merges files per header name, not per alias: two header names for one star
