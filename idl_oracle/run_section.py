@@ -42,7 +42,7 @@ SECTIONS = {
     # Section B writes MIRCX_L1/AIRPATHS/OIFLUX files per target into dir_l1; those
     # files are the oracle. The SAVE keeps the last target's in-memory state.
     "B": dict(
-        end=386,
+        end=388,
         subs={PICKFILE_LINE: f"DIR_mircx_oifits='{INPUT}/'"},
         labels=["skip_merge"],
         save=["dir_l1", "uniq_targets", "alias_string", "target_string", "outfile",
