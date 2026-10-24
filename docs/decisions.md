@@ -34,6 +34,9 @@ Compared on intermediates, so these do not affect acceptance.
   SIMBAD identifier (not only the main one), cache SIMBAD answers, and warn (never stop)
   if the file position is > 2" from SIMBAD's or the match is ambiguous (several alias
   lines, or another SIMBAD object within a few arcsec, e.g. close binary components).
+  Header RA/Dec are catalog values (not telescope pointing; offsets can be large), so the
+  2" check tests name-vs-catalog-coordinates consistency. Possible later check: header
+  az/el (real pointing) vs az/el predicted from SIMBAD + time + site, loose tolerance.
 
 ## Known legacy quirks to reproduce (from earlier attempt; unverified here)
 
