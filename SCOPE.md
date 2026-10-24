@@ -65,6 +65,9 @@ loads the IDL dump and asserts agreement. `docs/idl_inventory.md` tracks status.
 - **Closure amplitudes** saved as a bespoke OIFITS 2 table (e.g. `OI_CAMP`). Starting
   point: `Libraries/OI-Fitting/form_clamps.pro` (+ `clamp_helper.pro`), which forms them
   from V2 for every 4-station set at matched times; not on the `mircx_cal.script` path.
+  Notes (science lead): form from calibrated data (calibrating with the internal STS
+  source instead of sky calibrators is TBD); support both V2 and VISAMP inputs when
+  available; probably store all closure amplitudes, not just an independent set (TBD).
 
 ## Deferred (explicitly out of milestone 1)
 
