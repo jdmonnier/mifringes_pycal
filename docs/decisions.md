@@ -148,6 +148,16 @@ Compared on intermediates, so these do not affect acceptance.
   of which flux 9.0 / 10.0; T3AMP-only NaN 1.7%. Regression test in tests/test_section_c.py.
   Still to implement: flag+NS_MI_CLEANLOG output, per-quantity validity rule + ## WARNING
   log, flux-based edge-channel flags (legacy edge purge until then), VISPHI slope removal.
+- deepclean v1 FINAL (2026-10-24, validated with the science lead on figures): errors never
+  remove data ("keep all good data, not only the excellent"); only value outliers
+  (5 x max(error, scatter), iterated), flux dropouts and GDT fringe-lock loss do. Flux
+  dropouts: V2/VIS removed, OI_T3 only T3AMP NaN (Shepard residuals/error: V2 -0.77,
+  T3AMP +4.12, T3PHI -0.07). Error summaries use the mean over channels. Errors > 10x
+  typical and above usefulness floors (0.1; 20 deg) are warnings only. Shepard: V2 10.8%,
+  closure phases 0.0% removed (IDL 27.0 / 22.6); T3AMP-only NaN 10.2%.
+  Side findings: pipeline errors look ~1.5x too small for V2, ~2x for T3AMP, ~1.5x too
+  large for T3PHI (residual widths); T3AMP jumps 2-4x in dropout files (report upstream).
+  Planned outputs: FITS header totals per test + NS_MI_CLEANLOG + deepclean_summary.csv.
 - Python flags instead of deleting: rows deepclean would remove keep their data with
   FLAG set on all channels, and each cut is logged with its reason in a custom table
   `NS_MI_CLEANLOG` (table, row, test, details). Option `--delete-cleaned-rows` gives the

@@ -11,12 +11,14 @@ removal is attributed to the test that caused it.
 Fixed path so far: group-delay -1 bug fixed; only fringe-lock (GDT) failures propagate
 from OI_VIS to OI_VIS2 (IDL: any OI_VIS failure removed the V2 row); flux dropouts found
 per telescope, downward only, relative to that telescope's own file-to-file scatter
-(`flux_dropouts`; IDL: two-sided 3 sigma on a 20-min running median); row summaries use
+(`flux_dropouts`; IDL: two-sided 3 sigma on a 20-min running median), and a dropout
+invalidates only T3AMP in OI_T3 (closure phases are unaffected); row summaries use
 unflagged channels only; all tests use time windows (IDL: row-index windows for error
-tests); error tests use absolute errors and only remove rows whose error exceeds
-ERR_FACTOR x the local running-median error, since noisier data is still useful and is
-down-weighted by its error (IDL: 3 sigma either side on VIS2ERR/VIS2DATA, T3AMPERR/T3AMP,
-VISAMPERR, VISPHIERR, T3PHIERR); a T3AMP error outlier sets only T3AMP to NaN and keeps
+tests); errors never remove data (noisier data is still useful and is down-weighted by
+its error); errors above ERR_FACTOR x the local median and above a usefulness floor are
+only reported (IDL: 3 sigma either side on VIS2ERR/VIS2DATA, T3AMPERR/T3AMP, VISAMPERR,
+VISPHIERR, T3PHIERR); value outliers are judged against max(error, local scatter) after
+iterating; T3AMP problems (and flux dropouts in OI_T3) set only T3AMP to NaN and keep
 the closure phase (OIFITS 2 per-quantity invalidation).
 """
 import numpy as np
@@ -208,8 +210,13 @@ def _clip(values, fwhm, nsig, time=None):
     return None
 
 
-ERR_FACTOR = 3.0   # fixed path: an error test fails only above this x the local median error
-VALUE_NSIG = 5.0   # fixed path: a value test fails beyond this x sqrt(error^2 + scatter^2)
+ERR_FACTOR = 10.0  # fixed path: errors this x the local median are reported (never cut)
+VALUE_NSIG = 5.0   # fixed path: a value test fails beyond this x max(error, scatter)
+# Fixed path: an error below its "still useful" floor never causes a cut, however unusual
+# (keep all good data, not only the excellent). Errors are absolute (V2, amplitudes) or deg.
+USEFUL_ERROR = {"VIS2ERR": 0.1, "VISAMPERR": 0.1, "T3AMPERR": 0.1,
+                "VISPHIERR": 20.0, "T3PHIERR": 20.0}
+ITERATIONS = 3     # fixed path: outlier tests re-estimate their reference without failures
 
 
 def _wrap(deg):
@@ -224,13 +231,17 @@ def circ_mean(deg):
 
 
 def _clip_fixed(values, fwhm, nsig, time, side="both", trace=None, errors=None,
-                circular=False):
+                circular=False, floor=None):
     """Fixed-path outlier test against a robust running median.
 
     side 'both' / 'high': residual beyond nsig x scale, either side / above only, where
-    scale is the robust local scatter, combined in quadrature with `errors` if given.
-    side 'factor': value above nsig x the running median (used for error columns).
+    scale is the robust local scatter, or the row's error if larger (`errors` given).
+    The scatter already contains the measurement noise, so the two are not added.
+    side 'factor': value above nsig x the running median (used for error columns), and
+    above `floor` if given.
     circular: values are angles in degrees, compared modulo 360.
+    Iterates (at most ITERATIONS passes): the reference and scale are recomputed from
+    the points not yet failed, so outliers do not bias the reference they are judged by.
     No IDL subscript quirks. If `trace` is a list, the test's inputs and decision
     are appended to it (for diagnostics)."""
     values = np.asarray(values, float)
@@ -245,15 +256,30 @@ def _clip_fixed(values, fwhm, nsig, time, side="both", trace=None, errors=None,
     if circular:
         centre = circ_mean(x)
         x = _wrap(x - centre)
-    result, sigma, _, _ = robust_smooth(x, fwhm, time=np.asarray(time)[ok])
-    resid = _wrap(x - result) if circular else x - result
-    scale = sigma if errors is None else np.sqrt(sigma ** 2 + np.asarray(errors, float)[ok] ** 2)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        z = resid / scale
-    if side == "factor":
-        bad = x > nsig * result
-    else:
-        bad = ((z > nsig) if side == "high" else (np.abs(z) > nsig)) & np.isfinite(z)
+    tt = np.asarray(time, float)[ok]
+    err = None if errors is None else np.asarray(errors, float)[ok]
+    bad = np.zeros(len(x), bool)
+    for _ in range(ITERATIONS):
+        use = ~bad
+        if use.sum() < 3:
+            break
+        res_u, sig_u, _, _ = robust_smooth(x[use], fwhm, time=tt[use])
+        order = np.argsort(tt[use])
+        result = np.interp(tt, tt[use][order], res_u[order])
+        sigma = np.interp(tt, tt[use][order], sig_u[order])
+        resid = _wrap(x - result) if circular else x - result
+        scale = sigma if err is None else np.maximum(sigma, err)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            z = resid / scale
+        if side == "factor":
+            new = x > nsig * result
+            if floor is not None:
+                new &= x > floor
+        else:
+            new = ((z > nsig) if side == "high" else (np.abs(z) > nsig)) & np.isfinite(z)
+        if np.array_equal(new, bad):
+            break
+        bad = new
     if trace is not None:
         trace.append(dict(index=idx, time=np.asarray(time)[ok], values=x + centre,
                           median=result + centre, sigma=scale, nsig=float(nsig), side=side,
@@ -323,7 +349,13 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
         for r in range(len(sta)):
             k = nearest(mjd[r])
             if np.any(oiflux[k, sta[r]] <= 0):
-                _mark(purge, reasons, "flux", r)
+                if purge is pff and not legacy_quirks:
+                    # Dropouts bias T3AMP (Shepard: +4 error bars) but not T3PHI
+                    # (-0.07): invalidate the amplitude only, keep the closure phase.
+                    nan_rows["OI_T3"]["T3AMP"].add(r)
+                    hits["OI_T3"].setdefault("flux", set()).add(r)
+                else:
+                    _mark(purge, reasons, "flux", r)
     pff0 = pff.copy()
     rff0 = {k: set(v) for k, v in rff.items()}
 
@@ -355,16 +387,19 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
                 failed = idl_sub(rows, idl_sub(ingood, bad))
             else:
                 tr = None if trace is None else trace.setdefault(name, [])
+                n_before = 0 if tr is None else len(tr)
                 errs = opts.get("errors")
                 failed = rows[ingood[_clip_fixed(
                     vals[ingood], fwhm_t, ns, times[ingood], side, tr,
                     errors=None if errs is None else errs[ingood],
-                    circular=opts.get("circular", False))]]
-                if tr:
+                    circular=opts.get("circular", False), floor=opts.get("floor"))]]
+                if tr is not None and len(tr) > n_before:
                     tr[-1]["rows"] = rows[ingood][tr[-1].pop("index")]
                 if not len(failed):
                     continue
             table_hits.setdefault(name, set()).update(int(r) for r in failed)
+            if action == "warn":
+                continue  # recorded in hits only (suspected pipeline problem)
             if action == "remove":
                 _mark(purge, reasons, name, failed)
             else:
@@ -374,6 +409,12 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
         """Row summary: median over all channels (IDL) or unflagged channels (fixed)."""
         x = np.asarray(table[col][r], float)
         return F32(idl_median(x if legacy_quirks else x[~flag[r]]))
+
+    def err_summary(table, col, r, flag):
+        """Fixed path: mean error over unflagged channels (a median would hide a row's
+        large errors behind its small ones)."""
+        x = np.asarray(table[col][r], float)[~flag[r]]
+        return F32(np.nanmean(x)) if np.isfinite(x).any() else F32(np.nan)
 
     def phase_summary(table, col, r, flag):
         """Fixed path: circular mean of a row's phases over unflagged channels."""
@@ -395,10 +436,13 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
                          ("visamp", med("VISAMP"), True, nsig),
                          ("visphi", med("VISPHI"), True, nsig)]
             else:
-                aerr, perr = med("VISAMPERR"), med("VISPHIERR")
+                aerr = np.array([err_summary(dd, "VISAMPERR", r, f_dd) for r in rows], F32)
+                perr = np.array([err_summary(dd, "VISPHIERR", r, f_dd) for r in rows], F32)
                 phi = np.array([phase_summary(dd, "VISPHI", r, f_dd) for r in rows])
-                tests = [("visamperr", aerr, True, ERR_FACTOR, {"side": "factor"}),
-                         ("visphierr", perr, True, ERR_FACTOR, {"side": "factor"}),
+                tests = [("visamperr", aerr, True, ERR_FACTOR,
+                          {"side": "factor", "floor": USEFUL_ERROR["VISAMPERR"], "action": "warn"}),
+                         ("visphierr", perr, True, ERR_FACTOR,
+                          {"side": "factor", "floor": USEFUL_ERROR["VISPHIERR"], "action": "warn"}),
                          ("gdt", gdt[rows], True, nsig * F32(1.5)),
                          ("visamp", med("VISAMP"), True, VALUE_NSIG, {"errors": aerr}),
                          ("visphi", phi, True, VALUE_NSIG, {"errors": perr, "circular": True})]
@@ -423,8 +467,9 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
                                     for r in rows], F32)
                 err_test = ("vis2err_rel", err, False, nsig)
             else:
-                err = np.array([summary(ee, "VIS2ERR", r, f_ee) for r in rows], F32)
-                err_test = ("vis2err", err, True, ERR_FACTOR, {"side": "factor"})
+                err = np.array([err_summary(ee, "VIS2ERR", r, f_ee) for r in rows], F32)
+                err_test = ("vis2err", err, True, ERR_FACTOR,
+                            {"side": "factor", "floor": USEFUL_ERROR["VIS2ERR"], "action": "warn"})
             v2 = np.array([summary(ee, "VIS2DATA", r, f_ee) for r in rows], F32)
             v2_test = (("vis2", v2, True, nsig) if legacy_quirks else
                        ("vis2", v2, True, VALUE_NSIG, {"errors": err}))
@@ -464,9 +509,12 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
                         ang = phis[good] * F32(np.pi) / F32(180.0)
                         rp[k] = F32(np.mean(amps[good] * np.cos(ang)))
                         ip[k] = F32(np.mean(amps[good] * np.sin(ang)))
-                        aerr[k] = F32(idl_median((ff["T3AMPERR"][r] / amps)[good] if legacy_quirks
-                                                 else np.asarray(ff["T3AMPERR"][r])[good]))
-                        perr[k] = F32(idl_median(np.asarray(ff["T3PHIERR"][r])[good]))
+                        if legacy_quirks:
+                            aerr[k] = F32(idl_median((ff["T3AMPERR"][r] / amps)[good]))
+                            perr[k] = F32(idl_median(np.asarray(ff["T3PHIERR"][r])[good]))
+                        else:
+                            aerr[k] = F32(np.nanmean(np.asarray(ff["T3AMPERR"][r])[good]))
+                            perr[k] = F32(np.nanmean(np.asarray(ff["T3PHIERR"][r])[good]))
                         amp[k] = idl_median(amps[good])
                         phi[k] = circ_mean(phis[good])
                     for k in np.flatnonzero(~valid):
@@ -480,8 +528,11 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
                                  ("t3_imag", ip, True, nsig)]
                     else:
                         tests = [("t3amperr", aerr, True, ERR_FACTOR,
-                                  {"side": "factor", "action": "T3AMP"}),
-                                 ("t3phierr", perr, True, ERR_FACTOR, {"side": "factor"}),
+                                  {"side": "factor", "floor": USEFUL_ERROR["T3AMPERR"],
+                                   "action": "warn"}),
+                                 ("t3phierr", perr, True, ERR_FACTOR,
+                                  {"side": "factor", "floor": USEFUL_ERROR["T3PHIERR"],
+                                   "action": "warn"}),
                                  ("t3amp", amp, True, VALUE_NSIG,
                                   {"errors": aerr, "action": "T3AMP"}),
                                  ("t3phi", phi, True, VALUE_NSIG,

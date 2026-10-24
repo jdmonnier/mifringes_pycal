@@ -133,29 +133,38 @@ channels are never removed by these tests, to avoid a checkerboard of flags.
 over time (FWHM 20 min; 5 min for fluxes), so slow changes during the night are followed.
 For phases the comparison is circular (−179° and +179° are neighbours).
 
+**Philosophy.** Keep all good data, not only the excellent. Data are removed only when
+their *values* are wrong; a larger error bar is information, not a defect, and already
+down-weights the point.
+
 **Tests, in order:**
 1. **Flux dropouts.** Each telescope on its own, in log flux, within blocks of files
    separated by gaps longer than twice the usual file spacing (so level changes between
    blocks, e.g. clouds, are allowed). A file is a dropout if its flux lies more than 5×
-   that telescope's file-to-file scatter below its running median. All baselines and
-   triangles using that telescope in that file are removed: on Shepard their V² sits a
-   median 0.8 error bars low, so dropouts bias V², they do not only add noise.
+   that telescope's file-to-file scatter below its running median. On Shepard, data from
+   dropout files are biased in amplitude but not in closure phase (residuals in units of
+   their errors: V² −0.8, T3AMP +4.1, closure phase −0.07). So a dropout removes the V²
+   and VIS rows using that telescope, but in OI_T3 only T3AMP is invalidated (set to NaN,
+   as OIFITS 2 allows) and the closure phase is kept.
 2. **Fringe-tracking loss.** The group delay of each OI_VIS row (FFT across channels)
    is compared with its running median (4.5σ). A failure also removes the V² row.
-3. **Broken error bars.** A row is removed only if its error is more than 3× the local
-   median error. Larger errors are information, not defects: a 2× error simply gives
-   the point 4× less weight. A T3AMP error outlier invalidates only T3AMP (set to NaN,
-   as OIFITS 2 allows); the closure phase is kept.
-4. **Jumps in value** (V², VISAMP, VISPHI, T3AMP, T3PHI): a row is an outlier if it is
-   more than 5 × √(error² + scatter²) from its running median, where scatter is the robust
-   local scatter. A T3AMP outlier invalidates only T3AMP.
+3. **Outliers in value** (V², VISAMP, VISPHI, T3AMP, T3PHI): a row is an outlier if it is
+   more than 5 × max(error, local scatter) from its running median. The local scatter
+   already contains the measurement noise, so the two are not added; the error acts as a
+   floor where few rows are available. Each test iterates: the reference is recomputed
+   without the rows already failed (at most 3 passes). A T3AMP outlier invalidates only T3AMP.
+4. **Errors never remove data.** Errors larger than 10× the local median and above a
+   usefulness floor (0.1 for V², VISAMP, T3AMP; 20° for phases) are reported as possible
+   reduction-pipeline problems. Invalid errors (NaN, ≤ 0) make the quantity invalid.
 5. Closure phases are not removed because a baseline's V² or VIS failed: they are robust
    to baseline-based errors.
 
-Row summaries use unflagged channels only (median; circular mean for phases).
+Row summaries use unflagged channels only: median for values, circular mean for phases,
+mean for errors (a median would hide a row's large errors behind its small ones).
 
 **Result on 2023Jul26 (Shepard).** Rows removed, excluding rows the pipeline left empty:
-V² 11.1% (IDL 27.0%), closure phases 11.2% (IDL 22.6%). All but 1–2% are flux dropouts.
+V² 10.8% (IDL 27.0%), almost all flux dropouts; closure phases 0.0% (IDL 22.6%), with
+T3AMP invalidated on 10.2% of rows.
 
 **IDL behaviour (`--legacy-quirks`).** Two-sided 3σ tests on per-row medians over all
 channels; error tests on relative errors with row-count windows; the real and imaginary

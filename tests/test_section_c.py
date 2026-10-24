@@ -96,15 +96,17 @@ def test_circular_value_test_ignores_wrap():
     assert bad.tolist() == [11]          # only the 90 deg jump; +-179 are neighbours
 
 
-def test_error_factor_rule():
+def test_error_factor_rule_with_useful_floor():
     t = 60000 + np.arange(12) * 0.5 / 1440
     err = np.full(12, 0.01)
-    err[3], err[7] = 0.025, 0.05         # 2.5x is kept (still useful), 5x is cut
-    assert deepclean._clip_fixed(err, 20 / 1440, 3.0, t, side="factor").tolist() == [7]
+    err[3], err[7], err[9] = 0.05, 0.2, 0.08   # 5x, 20x (above floor), 8x
+    assert deepclean._clip_fixed(err, 20 / 1440, 10.0, t, side="factor").tolist() == [7]
+    assert deepclean._clip_fixed(err, 20 / 1440, 10.0, t, side="factor", floor=0.3).tolist() == []
 
 
 def test_fixed_path_shepard_rates(cleaned):
-    """Regression for the agreed fixed path (2026-10-24): removal rates on Shepard."""
+    """Regression for the agreed fixed path (deepclean v1, 2026-10-24): rows removed on
+    Shepard, excluding rows already empty (closure phases: T3AMP-only NaN not counted)."""
     idl = load_dump("A")
     files, aliases = strings(idl["unmerged_files"]), strings(idl["alias_string"])
     cut = {"OI_VIS2": [0, 0], "OI_T3": [0, 0]}
@@ -116,5 +118,5 @@ def test_fixed_path_shepard_rates(cleaned):
             nonempty = ~flag.all(axis=1)
             cut[ext][0] += int((~keep & nonempty).sum())
             cut[ext][1] += int(nonempty.sum())
-    assert cut["OI_VIS2"][0] / cut["OI_VIS2"][1] == pytest.approx(0.111, abs=0.005)
-    assert cut["OI_T3"][0] / cut["OI_T3"][1] == pytest.approx(0.112, abs=0.005)
+    assert cut["OI_VIS2"][0] / cut["OI_VIS2"][1] == pytest.approx(0.108, abs=0.005)
+    assert cut["OI_T3"][0] / cut["OI_T3"][1] == pytest.approx(0.0, abs=0.005)
