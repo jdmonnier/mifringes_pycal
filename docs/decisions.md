@@ -24,6 +24,13 @@ NumPy's pairwise sum. Policy:
    (sigma clips, `deepclean` cuts) where a value sits on the cut. Document each as a
    known boundary case here.
 
+## Departures from IDL agreed with the science lead
+
+Compared on intermediates, so these do not affect acceptance.
+
+- Output written as OIFITS 2 only; target names not limited to 16 characters.
+- Output directory `MIFRINGES_PYCAL/` instead of `MIRCX_IDL/`.
+
 ## Known legacy quirks to reproduce (from earlier attempt; unverified here)
 
 - `mircx_gdt.pro`: unchecked `WHERE` returning -1 zeroes the last VIS channel of unflagged rows.

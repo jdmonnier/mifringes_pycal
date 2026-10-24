@@ -30,29 +30,41 @@ reduction pipeline (`*_oifits.fits`). Also recognised: legacy MIRC files
 (`MIRC_L1.*.oifits`) and PIONIER files (`PION*.fits`), tried in that order.
 Only the top directory is searched, not subdirectories.
 
-**Output directory.** Products go to `<input>/MIRCX_IDL/`. If the chosen directory
-is already a `MIRCX_IDL` directory, the merge step is skipped and its files are used as is.
+**Output directory.** Products go to `<input>/MIFRINGES_PYCAL/`. If the chosen directory
+is already such an output directory, the merged files in it are reused and merging and
+cleaning are skipped.
 
 **Target name per file.** Taken from the first of these that is present:
 1. FITS header keyword `HIERARCH ESO OBS TARG NAME`;
 2. FITS header keyword `OBJECT`;
 3. `TARGET` column of the file's OI_TARGET table (text before any `(`).
 
-**Canonical name (alias).** OIFITS v1 limits target names to 16 characters, and
-the same star can appear under different names. Each distinct name is resolved to
+**Canonical name (alias).**
+The same star can appear under different names. Each distinct name is resolved to
 one canonical alias:
 1. The name (spaces → underscores) is resolved with SIMBAD to its main identifier.
    If SIMBAD fails, the name is used with underscores turned back into spaces.
 2. That identifier is looked up in the alias table `mircx_aliasfile.txt`
    (lines of `identifier,alias`). A unique match gives the alias.
-3. If there is no match, the user is asked for an alias (at most 16 characters,
-   no `*`), and it is appended to the alias table.
+3. If there is no match, the user is asked for an alias (no `*`), and it is
+   appended to the alias table.
 
 Legacy MIRC files skip alias resolution (already done upstream).
+
+**Why.** Observers name the same star in many ways (HD number, Bayer name, HIP,
+common name). Output file names and the calibration database are keyed on the star
+name, so every name must map to one canonical alias; otherwise one star could be
+hidden under two names. Resolving through SIMBAD first means a new spelling of a known
+star still lands on its existing alias.
+
+The header keyword `HIERARCH ESO OBS TARG NAME` is preferred because `OBJECT` and the
+OI_TARGET name can be truncated.
 
 **Notes.** The alias depends on SIMBAD's current main identifier, so results can
 change if SIMBAD renames an object or cannot be reached.
 
 ## Departures from IDL
 
-None yet.
+- Output is OIFITS 2 only, so target names are not limited to 16 characters
+  (IDL enforces the OIFITS 1 limit).
+- Output directory is `MIFRINGES_PYCAL/` (IDL: `MIRCX_IDL/`).

@@ -23,6 +23,11 @@ schemas, deep-clean notes); no code is imported from it without review.
    `xfer_plot=1` (IDL XFER PDFs kept as visual reference; IDL windows go to Xvfb).
 4. **Auto mode is headless.** Python never opens windows in auto mode; it writes
    PDF summary files instead. Interactive GUIs are a separate, later mode.
+5. **Instrument-generic goal.** PYCAL should calibrate a list of OIFITS files from any
+   interferometric instrument. Milestone 1 validates on MIRC-X against IDL, but code keeps
+   instrument specifics (file discovery, header keywords, array geometry, cleaning
+   defaults) in small per-instrument pieces; the calibration core sees generic OIFITS.
+6. **OIFITS 2 output only.** Output directory `<input>/MIFRINGES_PYCAL/` (IDL: `MIRCX_IDL/`).
 
 ## Work plan
 
@@ -63,7 +68,7 @@ loads the IDL dump and asserts agreement. `docs/idl_inventory.md` tracks status.
   revisit: XFER plots are very slow at high spectral resolution, so they may need a
   lighter design or to be optional there.
 - Calibrated OI_VIS (new science; `mircx_cvis_transferfunction` is an unfinished placeholder and is not ported).
-- Multi-combiner framework, archive upload, calibrator-registry governance.
+- Archive upload, calibrator-registry governance.
 - 2021Aug08 corpus (second validation night after milestone 1).
 
 ## Ground rules
