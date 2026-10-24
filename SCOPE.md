@@ -62,7 +62,7 @@ loads the IDL dump and asserts agreement. `docs/idl_inventory.md` tracks status.
 
 ## Roadmap (after milestone 1)
 
-- **Closure amplitudes** saved as a bespoke OIFITS 2 table (e.g. `NS_CLAMP`; OIFITS 2 forbids
+- **Closure amplitudes** saved as a bespoke OIFITS 2 table (`NS_MI_CLAMP`; OIFITS 2 forbids
   custom EXTNAMEs starting with `OI_`). Starting
   point: `Libraries/OI-Fitting/form_clamps.pro` (+ `clamp_helper.pro`), which forms them
   from V2 for every 4-station set at matched times; not on the `mircx_cal.script` path.

@@ -40,6 +40,13 @@ Compared on intermediates, so these do not affect acceptance.
 - Output written as OIFITS 2 only; target names not limited to 16 characters.
 - L1 files keep the OI_FLUX table and add a custom delay-line table, replacing the
   separate `MIRCX_OIFLUX*` and `MIRCX_AIRPATHS` FITS files.
+- Custom tables are named `NS_MI_<NAME>` (NS = non-standard per OIFITS 2; MI = MIFRINGES).
+- `NS_MI_AIRPATH`: one row per station per input file; columns TARGET_ID, MJD, INT_TIME,
+  STA_INDEX, CART_POS [m]; keyword ARRNAME. MJD = header `MJD-OBS` with INT_TIME = 0,
+  since header cart positions are a per-file snapshot. (IDL mixed MJD-OBS for each star's
+  first file with median OI_VIS MJD for the rest; that median is the start time for files
+  whose rows are mostly empty, because the pipeline gives empty rows MJD-OBS and
+  INT_TIME = NaN.)
 - Output directory `MIFRINGES_PYCAL/` instead of `MIRCX_IDL/`.
 - Alias table converted to JSON `src/mircx_pycal/data/aliases.json` (fixes: header row
   and 20 duplicate lines dropped; `HR 452` -> `HD 9712`; `HD_30739` -> `HD 30739`; `STS-E` -> `STS E`; `junktest` dropped).
