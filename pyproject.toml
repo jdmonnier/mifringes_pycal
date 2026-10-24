@@ -1,0 +1,14 @@
+[project]
+name = "mircx_pycal"
+version = "0.0.1"
+description = "Python port of the MIRC-X IDL calibration pipeline (mircx_cal.script)"
+requires-python = ">=3.11"
+dependencies = ["numpy", "scipy", "astropy", "astroquery"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["network: needs internet (SIMBAD)"]
+addopts = "-m 'not network'"

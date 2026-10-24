@@ -38,6 +38,18 @@ Compared on intermediates, so these do not affect acceptance.
   2" check tests name-vs-catalog-coordinates consistency. Possible later check: header
   az/el (real pointing) vs az/el predicted from SIMBAD + time + site, loose tolerance.
 
+## Legacy quirks confirmed against the IDL oracle
+
+Section A (reproduced in Python):
+- `label` is always the output subdir name (`MIRCX_IDL`), not the night; it goes into
+  L2 file names. Kept (Python: `MIFRINGES_PYCAL`).
+- `mircx_aliascheck`: `str_replace` without `/global` turns only the first space into
+  `_` before the SIMBAD query; the underscore retry query is commented out.
+- `esopar` matches the keyword as a substring anywhere in a card (value/comment too);
+  on several hits it takes the earliest `=` (a card with no `=` wins).
+- `mirc_check`/`pionier_check` test the first file's full path, so a directory named
+  e.g. `.../PIONIER_tests/` would flag MIRC-X data as PIONIER.
+
 ## Known legacy quirks to reproduce (from earlier attempt; unverified here)
 
 - `mircx_gdt.pro`: unchecked `WHERE` returning -1 zeroes the last VIS channel of unflagged rows.

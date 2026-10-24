@@ -27,7 +27,7 @@ Generated from a static call-graph scan of `/Users/monnier/Subversion/MIRCX/DRS/
 | S1 OIFITS I/O, merge, flatten | `extract_visdata_fast` | 196 | `Libraries/OI-data/extract_visdata_fast.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `extract_vis2data_fast` | 193 | `Libraries/OI-data/extract_vis2data_fast.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `extract_vis2data` | 178 | `Libraries/OI-data/extract_vis2data.pro` | todo |
-| S1 OIFITS I/O, merge, flatten | `mircx_aliascheck` | 132 | `MIRCX/DRS/mircx_aliascheck.pro` | todo |
+| S1 OIFITS I/O, merge, flatten | `mircx_aliascheck` | 132 | `MIRCX/DRS/mircx_aliascheck.pro` | ported (A) |
 | S1 OIFITS I/O, merge, flatten | `define_t3data` | 104 | `Libraries/OI-data/define_t3data.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `extract_data` | 102 | `Libraries/OI-Fitting/extract_data.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `define_visdata` | 98 | `Libraries/OI-data/define_visdata.pro` | todo |
@@ -40,7 +40,7 @@ Generated from a static call-graph scan of `/Users/monnier/Subversion/MIRCX/DRS/
 | S1 OIFITS I/O, merge, flatten | `define_oivis` | 86 | `Libraries/OI-data/define_oivis.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `define_oiarray` | 76 | `Libraries/OI-data/define_oiarray.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `define_oiwavelength` | 74 | `Libraries/OI-data/define_oiwavelength.pro` | todo |
-| S1 OIFITS I/O, merge, flatten | `esopar` | 61 | `MIRCX/DRS/esopar.pro` | todo |
+| S1 OIFITS I/O, merge, flatten | `esopar` | 61 | `MIRCX/DRS/esopar.pro` | ported (A) |
 | S1 OIFITS I/O, merge, flatten | `jdm_delvarx` | 51 | `Libraries/OI-data/jdm_delvarx.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `get_fluordate` | 45 | `MIRCX/DRS/get_fluordate.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `ri2at` | 43 | `Libraries/OI-data/ri2at.pro` | todo |
@@ -85,7 +85,7 @@ Generated from a static call-graph scan of `/Users/monnier/Subversion/MIRCX/DRS/
 | S5 SPLIT/AVG calibration | `mircx_blockavg` | 125 | `MIRCX/DRS/mircx_blockavg.pro` | todo |
 | S5 SPLIT/AVG calibration | `mircx_complex_avg` | 50 | `MIRCX/DRS/mircx_complex_avg.pro` | todo |
 | S9 Utility (XC_Misc etc.; likely NumPy idiom) | `which` | 281 | `Libraries/XC_Misc/which.pro` | todo |
-| S9 Utility (XC_Misc etc.; likely NumPy idiom) | `str_replace` | 113 | `MIRCX/DRS/str_replace.pro` | todo |
+| S9 Utility (XC_Misc etc.; likely NumPy idiom) | `str_replace` | 113 | `MIRCX/DRS/str_replace.pro` | ported (A) |
 | S9 Utility (XC_Misc etc.; likely NumPy idiom) | `ellipse` | 112 | `Libraries/XC_Misc/ellipse.pro` | todo |
 | S9 Utility (XC_Misc etc.; likely NumPy idiom) | `shape_trans` | 106 | `Libraries/XC_Misc/shape_trans.pro` | todo |
 | S9 Utility (XC_Misc etc.; likely NumPy idiom) | `coo_conv` | 92 | `Libraries/XC_Misc/coo_conv.pro` | todo |
@@ -101,7 +101,7 @@ Generated from a static call-graph scan of `/Users/monnier/Subversion/MIRCX/DRS/
 | S9 Utility (XC_Misc etc.; likely NumPy idiom) | `m_abs` | 51 | `Libraries/XC_Misc/m_abs.pro` | todo |
 | S9 Utility (XC_Misc etc.; likely NumPy idiom) | `sign` | 50 | `Libraries/JDM_Misc/sign.pro` | todo |
 | S9 Utility (XC_Misc etc.; likely NumPy idiom) | `rotation` | 47 | `Libraries/XC_Misc/rotation.pro` | todo |
-| S9 Utility (XC_Misc etc.; likely NumPy idiom) | `string_vector` | 44 | `Libraries/JDM_Misc/string_vector.pro` | todo |
+| S9 Utility (XC_Misc etc.; likely NumPy idiom) | `string_vector` | 44 | `Libraries/JDM_Misc/string_vector.pro` | ported (A) |
 | S9 Utility (XC_Misc etc.; likely NumPy idiom) | `nlines` | 44 | `Libraries/JDM_Misc/nlines.pro` | todo |
 | S9 Utility (XC_Misc etc.; likely NumPy idiom) | `type` | 39 | `Libraries/XC_Misc/type.pro` | todo |
 | S9 Utility (XC_Misc etc.; likely NumPy idiom) | `constants` | 29 | `Libraries/XC_Misc/constants.pro` | todo |
