@@ -111,7 +111,7 @@ Section A (reproduced in Python):
 
 ## Known legacy quirks to reproduce (from earlier attempt; unverified here)
 
-- `mircx_gdt.pro`: unchecked `WHERE` returning -1 zeroes the last VIS channel of unflagged rows (confirmed in IDL 9.2: `a[where-empty]=0` sets the last element). Science lead: a bug. Default reproduces it; `legacy_quirks=False` zeroes only bad channels. Note IDL `hanning(8)` also gives the first channel zero weight.
+- `mircx_gdt.pro`: unchecked `WHERE` returning -1 zeroes the last VIS channel of unflagged rows (confirmed in IDL 9.2: `a[where-empty]=0` sets the last element). Science lead: a bug. Fixed by default (zero only bad channels); `legacy_quirks=True` reproduces it. Note IDL `hanning(8)` also gives the first channel zero weight.
 - `mircx_cal.script`: tautological `t3.mjd eq t3.mjd` in averaged-T3 match.
 - `mircx_v2_calchunkavg.pro`: hard-coded 20 min gap ignores `timegap` argument.
 - T3 transfer scales switch to 10 h / 90 deg when median phase error > 10 deg and the change persists across later iterations.
