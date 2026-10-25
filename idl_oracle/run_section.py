@@ -38,7 +38,7 @@ XVFB = "/opt/X11/bin/Xvfb"
 DISPLAY = ":99"
 
 # Section boundaries (last script line of each section) for IDL timing prints.
-SECTION_ENDS = {"A": 197, "B": 388, "C": 449, "D": 556, "E": 783}
+SECTION_ENDS = {"A": 197, "B": 388, "C": 449, "D": 556, "E": 783, "G": 900, "H": 925}
 STUBS = Path(__file__).resolve().parent / "stubs"  # library dialogs answered by defaults
 # Answers typed at IDL `read` prompts, per night (in order). MYSTIC 2022Aug21: JSDC returns
 # two stars near DL Cas (a cluster star first at 0.58', DL Cas second); choose DL Cas.
@@ -107,6 +107,17 @@ SECTIONS = {
         stubs=True,
         patched=True,
         save=["targets", "headers", "avg_time", "identifier", "v2", "t3", "v2_xfer", "t3_xfer"],
+    ),
+    # Sections H-K: block groups, calibrated SPLIT and AVG files (whole script, line 1544).
+    # The SPLIT/AVG OIFITS written into dir_l1 are the oracle (snapshot l1_K).
+    "K": dict(
+        end=1544,
+        subs=None,
+        labels=[],
+        stubs=True,
+        patched=True,
+        save=["targets", "headers", "avg_time", "identifier", "v2", "t3", "v2_xfer", "t3_xfer",
+              "v2_groups", "t3_groups", "oifits_files", "oifits_files_avg", "calfiles"],
     ),
 }
 
