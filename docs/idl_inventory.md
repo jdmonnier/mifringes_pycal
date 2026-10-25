@@ -4,7 +4,7 @@ Generated from a static call-graph scan of `/Users/monnier/Subversion/MIRCX/DRS/
 
 | Stage | Routine | Lines | Source | Status |
 |---|---|---:|---|---|
-| Deferred (plots/GUI/fitting/unfinished) | `mircx_reduce_ps` | 802 | `MIRCX/DRS/mircx_reduce_ps.pro` | todo |
+| Report | `mircx_reduce_ps` | 802 | `MIRCX/DRS/mircx_reduce_ps.pro` | ported (`report.py`; same pages, block titles match IDL; image-model overlays not ported) |
 | Deferred (plots/GUI/fitting/unfinished) | `ploterror` | 302 | `MIRCX/DRS/ploterror.pro` | todo |
 | Deferred (plots/GUI/fitting/unfinished) | `dialog_input` | 272 | `Libraries/JDM_Misc/dialog_input.pro` | todo |
 | Deferred (plots/GUI/fitting/unfinished) | `oploterror` | 271 | `MIRCX/DRS/oploterror.pro` | todo |

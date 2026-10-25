@@ -267,6 +267,29 @@ Fixed path:
   and for MYSTIC did not use DL Cas as calibrator (today's mircx_calibrators.txt does).
   Previous-badflag application is implemented (`calibrate.apply_previous_badflags`).
 
+## PDF summaries (`report.py`, port of `mircx_reduce_ps.pro`, 2026-10-25)
+
+- First version (one colour, small dots) rejected by the science lead as far worse than
+  IDL's. Second (IDL look: landscape, black, symbols) judged "much better"; asked for
+  better colours than IDL, better per-panel y scaling, portrait pages, and more pages
+  rather than squeezed time blocks. Now: portrait; data in a colour + symbol pair per
+  baseline/triangle (8 colour-blind-checked hues x 12 shapes, unique up to 24, then
+  open symbols), models grey/black, colour key on the (u,v) and visibility pages.
+- Y scaling departs from IDL ([min, max] of all values): each panel (or block-page row)
+  scales to its points with error <= 3x the panel's median error, plus their median
+  error and 8%; closure phase keeps 0 in view, clipped to +-180; points outside are open
+  arrows at the edge. Rows and block columns are paginated evenly (<= 15 rows, <= 5
+  blocks per page).
+- IDL rules kept: per-channel records kept only if value and error finite and unflagged
+  (lines 69-75; T3 by T3PHI); block window max(median INT_TIME/2, 45 s) from V2, reused
+  for T3 (set once, lines 346/600); block titles = mean time of kept records; y ranges
+  from data, not errors (CP +-min(1.2 max|phi|, 180), T3AMP [min, 1.2 max], per-row
+  [min, max] on block pages). Block titles match IDL's W Ser AVG PDF exactly.
+- UD fit: same model (V0 * UD)^2 and error floors (5%, 0.02) as mpfit_uniform_ellipse,
+  scipy least_squares instead of mpfit; W Ser 0.32 vs IDL 0.34 mas (flat chi2).
+- Generic: counts from the data, names from OI_ARRAY, 20 triangles per page.
+  Image-model overlays (`imfile`) not ported. ~5-10 s per file.
+
 ## Section F: run settings (agreed 2026-10-25)
 
 - Averaging time (`--avg-time`, default 10 min) and run identifier (`--id`); the XFER

@@ -111,7 +111,7 @@ loads the IDL dump and asserts agreement. `docs/idl_inventory.md` tracks status.
   UTC time, automatic flags active until cleared; non-destructive; same drawing code for
   pages and PDF. Qt adds: toolbar + shortcuts, hover tooltips, side tables, linked views,
   multi-step undo, pyqtgraph speed.
-- PDF summaries (XFER plots, `mircx_reduce_ps` pages) — after numerics pass;
+- PDF summaries: `mircx_reduce_ps` pages done (`report.py`); XFER plots still to do —
   content compared by eye against the IDL PDFs, not pixel-matched. Known issue to
   revisit: XFER plots are very slow at high spectral resolution, so they may need a
   lighter design or to be optional there.

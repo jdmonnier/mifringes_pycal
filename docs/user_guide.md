@@ -25,8 +25,9 @@ pycal /path/to/night/oifits_dir            # or: python -m mircx_pycal.cli ...
 
 Automatic mode asks no questions and opens no windows. With `--legacy-quirks` it now runs every step and writes calibrated OIFITS 2 files,
 `<INSTR>_L2.<date>.<star>.MIFRINGES_PYCAL.<id>.SPLIT.oifits` and `...AVG<n>m.oifits`, to
-`<night>/MIFRINGES_PYCAL/` (or `--out-dir`). *(The improved default path stops after
-choosing calibrators until its calibration step is finished; PDF summaries are planned.)*
+`<night>/MIFRINGES_PYCAL/` (or `--out-dir`), each with a PDF summary of the same name
+(see *Reading the PDF summaries*). *(The improved default path stops after choosing
+calibrators until its calibration step is finished.)*
 
 Useful options:
 
@@ -43,6 +44,8 @@ Useful options:
 | `--timing-json t.json` | write the time taken by each step |
 | `--out-dir DIR` | where to write the calibrated files (default `<night>/MIFRINGES_PYCAL/`) |
 | `--seed N` | random seed for the Monte-Carlo error estimates (repeatable runs) |
+| `--no-pdf` | skip the PDF summaries (about 5–10 s per file) |
+| `--rng-stream N U` | validation only: read the random draws from the IDL oracle's files |
 
 Lines starting with `## WARNING` point to suspected problems in the reduction pipeline's
 output (e.g. infinite values, error bars far larger than usual); they never stop the run.
@@ -119,6 +122,27 @@ use; each output records which version was used. To add or correct a calibrator 
 alias, propose the change as a pull request (the pipeline will be able to draft it for
 you); a maintainer reviews it before it reaches everyone. Your own local file
 (`--calibrator-db`, `--alias-db`) always takes precedence.
+
+## Reading the PDF summaries
+
+Each calibrated file `X.oifits` comes with `X.pdf`, laid out like the IDL pipeline's
+summaries (`mircx_reduce_ps`), in portrait. Each baseline or triangle has its own colour
+and symbol (keyed on the first two pages and named on every panel). Each panel is scaled
+to its well-measured points; noisier points beyond the range show as open arrows at the
+edge.
+
+1. (u,v) coverage, in metres and in millions of wavelengths, with the main axes and
+   range circles (every 50 m; a round step in Mλ);
+2. visibility against baseline, with uniform-disk curves for 1–4 mas and the best-fit
+   uniform disk (diameter and zero-baseline visibility fitted, as in IDL);
+3. V² against spatial frequency, one panel per baseline;
+4. closure phase, then T3 amplitude, against wavelength, one panel per triangle;
+5. V², closure phase and T3 amplitude against wavelength, one row per baseline or
+   triangle and one column per time block (observations within max(half the median
+   integration time, 45 s) of each other); titles give the block's mean UT.
+
+Any number of telescopes works: rows (at most 15) and time blocks (at most 5) are spread
+evenly over as many pages as needed.
 
 ## Troubleshooting
 

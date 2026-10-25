@@ -344,6 +344,17 @@ re-running with the 2024 targets, calibrators (from the CALINFO files) and hand 
 0.3–4.5% (MYSTIC), closure phases to 0.05–1.1°. The remaining differences come from IDL
 changes since 2024 (e.g. `mircx_calibmodels.pro`, September 2024).
 
+End to end, `pycal --legacy-quirks` run on the raw files of each night (with the
+oracle's random draws, `--rng-stream`) writes the same L2 files as IDL: OI_VIS, OI_VIS2,
+OI_T3, OI_WAVELENGTH, OI_ARRAY and targets agree for every SPLIT and AVG file. TIME is
+zero in our files, as OIFITS 2 requires (IDL fills it); MJD carries the time.
+
+The PDF summaries reproduce IDL's pages (`mircx_reduce_ps.pro`) and its time-block
+titles exactly (layout, colours and per-panel y scaling are our own; see
+`docs/decisions.md`); the best-fit uniform disk follows the same model and error floors but
+uses a different optimiser, so it can differ slightly where χ² is flat (W Ser: 0.32
+against IDL's 0.34 mas, Δχ² ≈ 1).
+
 ## Departures from IDL
 
 - Output is OIFITS 2 only, so target names are not limited to 16 characters

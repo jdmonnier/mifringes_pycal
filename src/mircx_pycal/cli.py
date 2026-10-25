@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import aliases, calibrate, calibrators, deepclean, flatten, inputs, merge, transfer
+from . import aliases, calibrate, calibrators, deepclean, flatten, inputs, merge, report, transfer
 from .log import get_logger, pipeline_warning, setup_logging, timed
 
 log = get_logger("cli")
@@ -45,6 +45,10 @@ def build_parser():
     p.add_argument("--timing-json", help="write per-step timings to this JSON file")
     p.add_argument("--out-dir", help="output directory (default <night_dir>/MIFRINGES_PYCAL)")
     p.add_argument("--seed", type=int, help="random seed for the Monte-Carlo errors")
+    p.add_argument("--no-pdf", action="store_true", help="do not write the PDF summaries")
+    p.add_argument("--rng-stream", nargs=2, metavar=("NORMAL", "UNIFORM"),
+                   help="validation only: read random draws from these float32 files "
+                        "(the IDL oracle's streams) instead of a generator")
     return p
 
 
@@ -187,7 +191,8 @@ def run(args):
                 d["TARGET"] = np.array([str(s).strip() for s in d["TARGET"]])
             l1_order = sorted(stars, key=lambda s: s.replace(" ", "_"))
             ids = dict(zip(l1_order, transfer.legacy_target_ids(len(l1_order))))
-            rng = (transfer.NumpyRNG(args.seed))
+            rng = (transfer.StreamRNG(*args.rng_stream) if args.rng_stream
+                   else transfer.NumpyRNG(args.seed))
             xf = transfer.transfer_function(v2, t3, headers, ids, rng, flatten.chara_hor_legacy)
         with timed(log, "H-K calibrate + average + write", timings):
             v2g, t3g = calibrate.block_groups(xf["v2"], xf["t3"], headers, args.avg_time)
@@ -215,6 +220,10 @@ def run(args):
                     calibrate.write_l2(out_dir / name, hdr, dict(common, **prod))
                     log.info("wrote %s (%d V2, %d T3 rows)", name, len(prod["OI_VIS2"]),
                              len(prod["OI_T3"]))
+                    if not args.no_pdf:
+                        tag = f"{date_tag} {kind if kind == 'SPLIT' else f'AVG{int(args.avg_time)}m'}"
+                        report.make_pdf(out_dir / name.replace(".oifits", ".pdf"),
+                                        dict(common, **prod), tag)
 
     if args.timing_json:
         Path(args.timing_json).write_text(json.dumps(timings, indent=1))
