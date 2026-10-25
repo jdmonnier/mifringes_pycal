@@ -98,7 +98,54 @@ SECTIONS = {
         stubs=True,
         save=["targets", "headers", "udh", "udh_err", "sptypes", "listnames", "v2", "t3"],
     ),
+    # Section G: transfer function (script lines 784-900, with F's settings). Random
+    # draws from the shared streams; internals saved by the patched routine.
+    "G": dict(
+        end=900,
+        subs=None,   # filled per night in build_program (f_subs)
+        labels=[],
+        stubs=True,
+        patched=True,
+        save=["targets", "headers", "avg_time", "identifier", "v2", "t3", "v2_xfer", "t3_xfer"],
+    ),
 }
+
+
+# Routines with unseeded RANDOMN/RANDOMU: patched copies read shared draw streams instead.
+RNG_ROUTINES = ["MIRCX/DRS/caltables_vis2_v2.pro", "MIRCX/DRS/caltables_t3_v2.pro",
+                "MIRCX/DRS/mircx_calibmodels.pro", "MIRCX/DRS/mircx_complex_avg.pro"]
+SVN = Path("/Users/monnier/Subversion")
+RNG_DIR = REPO / "run_outputs" / "rng"
+RNG_NORMAL, RNG_UNIFORM = RNG_DIR / "normal_f32.bin", RNG_DIR / "uniform_f32.bin"
+RNG_SIZES = (80_000_000, 30_000_000)   # draws; generous for both nights
+
+
+def make_rng_streams(seed=20261025):
+    """Float32 draw streams shared by the IDL oracle and the Python legacy replay."""
+    import numpy as np
+    RNG_DIR.mkdir(parents=True, exist_ok=True)
+    if RNG_NORMAL.exists() and RNG_UNIFORM.exists():
+        return
+    rng = np.random.default_rng(seed)
+    rng.standard_normal(RNG_SIZES[0], dtype=np.float32).astype("<f4").tofile(RNG_NORMAL)
+    rng.random(RNG_SIZES[1], dtype=np.float32).astype("<f4").tofile(RNG_UNIFORM)
+
+
+def make_patched(dest):
+    """Patched copies (never written into SVN): RNG calls read the shared streams; the
+    transfer function also saves its internal arrays to $PYCAL_XFER_SAV."""
+    dest.mkdir(parents=True, exist_ok=True)
+    for rel in RNG_ROUTINES:
+        s = (SVN / rel).read_text()
+        s = (s.replace("randomn(seed,", "pycal_randomn(").replace("randomn(seed)", "pycal_randomn()")
+              .replace("randomu(seed,", "pycal_randomu("))
+        assert "randomn(seed" not in s and "randomu(seed" not in s, rel
+        (dest / Path(rel).name).write_text(s)
+    tf = (SVN / "MIRCX/DRS/mircx_transferfunction.pro").read_text().rstrip().splitlines()
+    assert tf[-1].strip() == "end"
+    tf.insert(len(tf) - 1, "save, v2_cal, v2_sys, t3_cal, t3_sys, v2_type, t3_type, v2_xfer, t3_xfer,"
+              " v2, t3, filename=getenv('PYCAL_XFER_SAV')")
+    (dest / "mircx_transferfunction.pro").write_text("\n".join(tf) + "\n")
 
 
 def f_subs(night):
@@ -123,7 +170,10 @@ def stage_inputs():
 def build_program(key):
     sec = SECTIONS[key]
     lines = SCRIPT.read_text().splitlines()[: sec["end"]]
-    pending = dict(sec["subs"])
+    subs = sec["subs"]
+    if subs is None:   # sections after E: E's substitutions plus the night's F choices
+        subs = dict(SECTIONS["E"]["subs"], **f_subs(NIGHT))
+    pending = dict(subs)
     for i, line in enumerate(lines):
         if line.strip() in pending:
             lines[i] = pending.pop(line.strip()) + "  ; ORACLE SUBSTITUTION"
@@ -135,6 +185,9 @@ def build_program(key):
         if end <= len(lines):
             lines.insert(end, f"print,'PYCAL_TIMER {label}',systime(1),format='(a,f20.3)'")
     pre = [f"!path='{STUBS}:'+!path"] if sec.get("stubs") else []
+    if sec.get("patched"):
+        make_patched(STAGE / "patched")
+        pre = [f"!path='{STAGE / 'patched'}:'+!path"] + pre
     prog = (pre + ["auto=1", "xfer_plot=1", "print,'PYCAL_TIMER start',systime(1),format='(a,f20.3)'"]
             + lines + ["; --- oracle epilogue ---"]
             + [f"{lab}:" for lab in sec["labels"]]
@@ -158,8 +211,11 @@ def run(key):
     xvfb = subprocess.Popen([XVFB, DISPLAY, "-nolisten", "tcp"],
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(2)
+    make_rng_streams()
     env = dict(os.environ, DISPLAY=DISPLAY,
-               IDL_STARTUP=str(Path.home() / "mircx_idl_startup.pro"))
+               IDL_STARTUP=str(Path.home() / "mircx_idl_startup.pro"),
+               PYCAL_RNG_NORMAL=str(RNG_NORMAL), PYCAL_RNG_UNIFORM=str(RNG_UNIFORM),
+               PYCAL_XFER_SAV=str(DUMPS / f"xfer_internal_{key}.sav"))
     log = STAGE / f"section_{key}.log"
     try:
         with open(log, "w") as fh:

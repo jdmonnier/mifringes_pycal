@@ -219,6 +219,33 @@ Compared on intermediates, so these do not affect acceptance.
   `read` (hang in auto); unknown calibrators appended to mircx_calibrators.txt (SVN dir);
   '#' lines in that file are read as names; 37 And orbit hard-coded.
 
+## Section G: transfer function (agreed 2026-10-25)
+
+IDL method: per baseline/triangle and channel, calibrator models (UD, 100 unseeded MC
+draws for the model error), per-calibrator systematic error (chi2=1 search), calibrator
+chunks (visits split in <=3, error-weighted), transfer function at each point = weighted
+mean of chunk values (Gaussian in time, scale 2 h V2 / 3 h T3; in sky distance, 20 / 30
+deg; times 1/err^2; floor exp(-9)), error = bootstrap (20 samples in 'fast' mode,
+unseeded). Stars that are target and calibrator are recalibrated without themselves
+(2x scales). AVG products keep the full transfer-function fractional error (not
+averaged down) on top of the averaged statistical error.
+
+Fixed path:
+- Closure phases weighted by phase errors only (IDL: sqrt of T3AMP- and T3PHI-error
+  weights; possible reason: unrealistic CP errors near nulls - add a CP error floor if seen).
+- The "median CP error > 10 deg -> 10 h / 90 deg" switch is reset per triangle/channel
+  (IDL: sticks for all later ones). Roadmap: tune time/sky scales per night from the
+  calibrators (e.g. leave-one-calibrator-out prediction) instead of fixed defaults/switch.
+- T3 systematic error computed on T3AMP/model as for V2; no closure-phase systematic term.
+- mircx_calc_syserr: floored errors used consistently (IDL floors for the mean only).
+- Bootstrap: more samples with a seed (`--seed`), vectorised (R > 500 data must be fast).
+- Chunk gap honours its setting (IDL hard-codes 20 min); time scales documented in hours.
+- Calibrator (diameter/model) errors kept as a separate component: independent draws per
+  calibrator star (IDL: one draw shared by all calibrators), never averaged down; total
+  error in the OIFITS column, calibrator part also in NS_*ERR_CAL columns; OI_CORR later.
+  IDL lumps the whole transfer-function error (incl. its random part) into the
+  not-averaged term.
+
 ## Section F: run settings (agreed 2026-10-25)
 
 - Averaging time (`--avg-time`, default 10 min) and run identifier (`--id`); the XFER

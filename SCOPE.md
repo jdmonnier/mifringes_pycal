@@ -81,6 +81,9 @@ loads the IDL dump and asserts agreement. `docs/idl_inventory.md` tracks status.
   reviewed pull requests (optionally `pycal` drafts the PR/issue); releases archived on
   Zenodo for a citable DOI. Precedence: local file > shared (cached) > packaged copy.
   Files are JSON only, schema-validated, never code. Until then they ship in this repo.
+- **Automatic transfer-function tuning:** choose the time/sky smoothing scales per night
+  from the calibrators (leave-one-calibrator-out prediction), replacing fixed defaults.
+- **Internal calibration with STS** (also for closure amplitudes): explore.
 - **Performance:** profile the full pipeline after section K and optimise where time goes
   (expected: transfer function). Known: B reads each file several times; D computes alt/az
   for every record (could be per file). Fix earlier only if a night becomes slow to iterate on.
