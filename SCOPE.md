@@ -84,6 +84,10 @@ loads the IDL dump and asserts agreement. `docs/idl_inventory.md` tracks status.
 - **Automatic transfer-function tuning:** choose the time/sky smoothing scales per night
   from the calibrators (leave-one-calibrator-out prediction), replacing fixed defaults.
 - **Internal calibration with STS** (also for closure amplitudes): explore.
+- **Astropy instead of IDL astronomy ports:** after the legacy path is retired (milestone 1),
+  replace exact ports of Astrolib routines (eq2hor and its chain: precess, nutate,
+  co_aberration, co_refract, ct2lst, ...) with astropy (AltAz etc.). The fixed path
+  already uses astropy for alt/az; exact ports exist only to validate against IDL.
 - **Performance:** profile the full pipeline after section K and optimise where time goes
   (expected: transfer function). Known: B reads each file several times; D computes alt/az
   for every record (could be per file). Fix earlier only if a night becomes slow to iterate on.
