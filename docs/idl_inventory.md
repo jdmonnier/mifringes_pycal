@@ -79,10 +79,10 @@ Generated from a static call-graph scan of `/Users/monnier/Subversion/MIRCX/DRS/
 | S4 Transfer function | `caltables_t3_v2_fast` | 53 | `MIRCX/DRS/caltables_t3_v2_fast.pro` | ported (G, legacy) |
 | S4 Transfer function | `caltables_vis2_v2_fast` | 51 | `MIRCX/DRS/caltables_vis2_v2_fast.pro` | ported (G, legacy) |
 | S4 Transfer function | `mircx_calc_syserr` | 37 | `MIRCX/DRS/mircx_calc_syserr.pro` | ported (G, legacy) |
-| S4 Transfer function | `mircx_uniq_blocks` | 32 | `MIRCX/DRS/mircx_uniq_blocks.pro` | todo |
+| S4 Transfer function | `mircx_uniq_blocks` | 32 | `MIRCX/DRS/mircx_uniq_blocks.pro` | ported (H-K, legacy) |
 | S4 Transfer function | `mirc_uniq_blocks` | 32 | `MIRCX/DRS/mirc_uniq_blocks.pro` | todo |
 | S4 Transfer function | `mircxblocksplitter` | 30 | `MIRCX/DRS/mircxblocksplitter.pro` | ported (G, legacy) |
-| S5 SPLIT/AVG calibration | `mircx_blockavg` | 125 | `MIRCX/DRS/mircx_blockavg.pro` | todo |
+| S5 SPLIT/AVG calibration | `mircx_blockavg` | 125 | `MIRCX/DRS/mircx_blockavg.pro` | ported (H-K, legacy) |
 | S5 SPLIT/AVG calibration | `mircx_complex_avg` | 50 | `MIRCX/DRS/mircx_complex_avg.pro` | ported (G, legacy) |
 | S9 Utility (XC_Misc etc.; likely NumPy idiom) | `which` | 281 | `Libraries/XC_Misc/which.pro` | todo |
 | S9 Utility (XC_Misc etc.; likely NumPy idiom) | `str_replace` | 113 | `MIRCX/DRS/str_replace.pro` | ported (A) |

@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import aliases, calibrators, deepclean, flatten, inputs, merge
+from . import aliases, calibrate, calibrators, deepclean, flatten, inputs, merge, transfer
 from .log import get_logger, pipeline_warning, setup_logging, timed
 
 log = get_logger("cli")
@@ -43,6 +43,8 @@ def build_parser():
     p.add_argument("-q", "--quiet", action="store_true", help="warnings only")
     p.add_argument("--log-file", help="also write the log (at least DEBUG) to this file")
     p.add_argument("--timing-json", help="write per-step timings to this JSON file")
+    p.add_argument("--out-dir", help="output directory (default <night_dir>/MIFRINGES_PYCAL)")
+    p.add_argument("--seed", type=int, help="random seed for the Monte-Carlo errors")
     return p
 
 
@@ -126,6 +128,15 @@ def run(args):
         band = calibrators.band_of(cleaned[0]["OI_WAVELENGTH"]["EFF_WAVE"])
         if legacy:
             headers, _ = calibrators.legacy_selection(stars, args.legacy_calibrators)
+            if args.calibrators is not None:
+                chosen = {s.strip() for s in args.calibrators.split(",") if s.strip()}
+                for h in headers:
+                    if h["source"] not in chosen:
+                        h["calib"] = 0
+            if args.targets is not None:
+                chosen = {s.strip() for s in args.targets.split(",") if s.strip()}
+                for h in headers:
+                    h["target"] = int(h["source"] in chosen)
             log.info("calibrators (IDL file): %s",
                      ", ".join(h["source"] for h in headers if h["calib"]) or "none")
         else:
@@ -164,6 +175,46 @@ def run(args):
             log.info("avg_time %.1f min; identifier %s", args.avg_time, args.identifier)
             log.info("band %s; calibrators: %s", band,
                      ", ".join(r["star"] for r in rows if r["calibrator"]) or "none")
+
+    if not legacy:
+        log.warning("calibration (transfer function, SPLIT/AVG files) of the new path is not "
+                    "built yet; use --legacy-quirks for calibrated files")
+    else:
+        with timed(log, "G transfer function", timings):
+            v2 = {c: np.asarray(flat["v2"][c]) for c in flat["v2"].colnames}
+            t3 = {c: np.asarray(flat["t3"][c]) for c in flat["t3"].colnames}
+            for d in (v2, t3):
+                d["TARGET"] = np.array([str(s).strip() for s in d["TARGET"]])
+            l1_order = sorted(stars, key=lambda s: s.replace(" ", "_"))
+            ids = dict(zip(l1_order, transfer.legacy_target_ids(len(l1_order))))
+            rng = (transfer.NumpyRNG(args.seed))
+            xf = transfer.transfer_function(v2, t3, headers, ids, rng, flatten.chara_hor_legacy)
+        with timed(log, "H-K calibrate + average + write", timings):
+            v2g, t3g = calibrate.block_groups(xf["v2"], xf["t3"], headers, args.avg_time)
+            out_dir = Path(args.out_dir or Path(night_dir) / "MIFRINGES_PYCAL")
+            out_dir.mkdir(parents=True, exist_ok=True)
+            prefix = flatten.l2_prefix(cleaned[0]["OI_WAVELENGTH"]["EFF_WAVE"])
+            ident = f"{args.identifier}"
+            by_star = {str(t["OI_TARGET"]["TARGET"][0]).strip(): (t, m) for t, m in
+                       zip(cleaned, merged.values())}
+            for h in headers:
+                if h["target"] != 1:
+                    continue
+                tables, (hdr, mtab, _) = by_star[h["source"]]
+                split = calibrate.calibrate_split(tables, xf["v2"], xf["v2_xfer"], xf["t3"],
+                                                  xf["t3_xfer"])
+                avg, _ = calibrate.average(split, np.asarray(tables["OI_WAVELENGTH"]["EFF_WAVE"]),
+                                           xf["v2"], xf["v2_xfer"], xf["t3"], xf["t3_xfer"],
+                                           v2g, t3g, rng)
+                date_tag = merge.l1_name(h["source"], mtab["OI_VIS2"].meta["DATE-OBS"]).split(".")[1]
+                common = {"OI_ARRAY": mtab["OI_ARRAY"], "OI_TARGET": mtab["OI_TARGET"],
+                          "OI_WAVELENGTH": tables["OI_WAVELENGTH"], "OI_VIS": tables["OI_VIS"]}
+                for kind, prod in (("SPLIT", split), ("AVG", avg)):
+                    name = calibrate.l2_name(prefix, date_tag, h["source"], "MIFRINGES_PYCAL",
+                                             ident, kind, args.avg_time)
+                    calibrate.write_l2(out_dir / name, hdr, dict(common, **prod))
+                    log.info("wrote %s (%d V2, %d T3 rows)", name, len(prod["OI_VIS2"]),
+                             len(prod["OI_T3"]))
 
     if args.timing_json:
         Path(args.timing_json).write_text(json.dumps(timings, indent=1))

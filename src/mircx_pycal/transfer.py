@@ -261,9 +261,10 @@ def calchunkavg(recs, npts=3, kind="v2", rng=None, gap_min=20.0):
     return np.array(rep_idx, int), {k: np.array(v) for k, v in out.items()}
 
 
-def smartgroups(times, max_time):
-    """MIRCX/DRS/mircx_smartgroups.pro lines 1-110 (non-adaptive, no durations): group
-    sorted times into runs no longer than max_time, then rebalance small groups."""
+def smartgroups(times, max_time, dtimes=None):
+    """MIRCX/DRS/mircx_smartgroups.pro lines 1-110 (non-adaptive): group sorted times
+    (with optional durations `dtimes`) into runs spanning at most max_time, then
+    rebalance groups smaller than 0.4 x the median group size with their neighbour."""
     times0 = np.asarray(times, float)
     n = len(times0)
     groups = np.zeros(n, int)
@@ -271,12 +272,14 @@ def smartgroups(times, max_time):
         return groups
     insort = np.argsort(times0, kind="stable")
     t = times0[insort]
+    dt = np.zeros(n) if dtimes is None else np.asarray(dtimes, float)[insort]
+    start, end = t - dt / 2, t + dt / 2
     groups[:] = -1
     g = 0
     groups[0] = 0
     for i in range(1, n):
         first = np.flatnonzero(groups == g)[0]
-        if t[i] - t[first] <= max_time:
+        if t[i] + dt[i] / 2 - (t[first] - dt[first] / 2) <= max_time:
             groups[i] = g
         else:
             g += 1
@@ -291,7 +294,7 @@ def smartgroups(times, max_time):
         m = len(big)
         diff = np.full(m - 1, n)
         for j in range(1, m):
-            if (t[big[j - 1]] - t[big[0]] <= max_time) and (t[big[-1]] - t[big[j]] <= max_time):
+            if (end[big[j - 1]] - start[big[0]] <= max_time) and (end[big[-1]] - start[big[j]] <= max_time):
                 diff[j - 1] = abs(j - (m - j))
         if diff.min() < n:
             best = int(np.flatnonzero(diff == diff.min())[0])

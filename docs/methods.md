@@ -19,8 +19,8 @@ Status: written section by section as the port proceeds. Sections marked
 5. Target and calibrator selection; calibrator diameters
 6. Calibrator visibility models
 7. Transfer function
-8. Block averaging *(pending)*
-9. Calibration of SPLIT and AVG products *(pending)*
+8. Block averaging
+9. Calibration of SPLIT and AVG products
 
 ## 1. Input discovery and target identification
 
@@ -295,6 +295,36 @@ unfloored errors. *(Planned for the default path, see decisions.md: seeded and l
 bootstrap, phase-only weights for closure phases, per-triangle reset, T3 systematic on
 amplitude/model, separate calibrator error component, automatic per-night scale tuning.)*
 
+## 8. Block averaging groups
+
+*IDL: `mircx_blockavg.pro`, `mircx_smartgroups.pro`.*
+
+For each target and baseline (or triangle), the times of good measurements are grouped
+into blocks spanning at most the averaging time (each file counted with its integration
+time); blocks much smaller than the typical block are rebalanced with their neighbour.
+
+## 9. Calibrated products
+
+*IDL: `mircx_cal.script` lines 1068–1544.*
+
+**SPLIT** (one row per measurement): V² = V²/transfer function, closure phase = closure
+phase − transfer phase, T3 amplitude = T3 amplitude/transfer amplitude; errors combine
+the measurement and transfer-function fractional errors (phases: in quadrature). Points
+that are flagged, or that had no usable calibrator, are set to NaN and flagged; rows with
+no good channel are dropped. OI_VIS is copied uncalibrated.
+
+**AVG** (one row per block): V² is the error-weighted mean of the calibrated values
+(errors floored at their median for more than two points, inflated by √χ² when χ² > 1.25);
+closure phases and T3 amplitudes are averaged as complex numbers with Monte-Carlo errors.
+The transfer function's mean fractional error is then added in quadrature without
+averaging it down, so calibrator (diameter) uncertainties are kept. *(In IDL, also the
+random part of the transfer-function error is kept un-averaged; planned: a separate
+calibrator error component, see decisions.md.)* Coordinates and time are block means;
+the integration time spans the block. OI_VIS rows are copied unaveraged (IDL).
+
+A `CALINFO` text file per target lists the calibrators used, their mean angular distance
+on the sky and their diameters.
+
 ## Validation
 
 Each step is compared with the IDL pipeline run on the same data (`idl_oracle/`), with
@@ -305,7 +335,14 @@ tolerances in `docs/decisions.md` (sections 1–4: exactly, except single-precis
 baseline lengths and the refraction-free altitude, see section 4). For the Monte-Carlo
 steps (sections 6–7) the IDL run reads its random numbers from a shared file, so the
 Python reproduces the same draws: transfer functions and their bootstrap errors agree to
-10⁻⁵ (closure phases to 10⁻⁵ degree).
+10⁻⁵ (closure phases to 10⁻⁵ degree), and every calibrated SPLIT and AVG file agrees
+with IDL's (AVG closure phases to 10⁻⁴ degree, single-precision averaging).
+
+Against the stored 2024 products (made with older IDL code and interactive choices),
+re-running with the 2024 targets, calibrators (from the CALINFO files) and hand flags
+(BADFLAG files) gives identical rows; values agree to 0.01–1.5% (median V², MIRC-X) and
+0.3–4.5% (MYSTIC), closure phases to 0.05–1.1°. The remaining differences come from IDL
+changes since 2024 (e.g. `mircx_calibmodels.pro`, September 2024).
 
 ## Departures from IDL
 

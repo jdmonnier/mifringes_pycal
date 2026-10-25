@@ -256,6 +256,17 @@ Fixed path:
   caltables uses TARGET_ID renumbered by merge_oidata (1, 0, 2, 3, ...), which sets the
   order of random draws. Legacy alt/az uses the exact eq2hor port (astrolib.py).
 
+## Sections H-K: block averaging and calibrated products (legacy port done 2026-10-25)
+
+- IDL quirks reproduced: AVG T3 rows matched by u/v only (tautological `t3.mjd eq t3.mjd`);
+  OI_VIS copied uncalibrated and unaveraged into SPLIT and AVG (despite the comment about
+  t3_groups); one AVG row per group via a used-points mask; MAX/MIN over INT_TIME with NaN
+  (nanmax/nanmin in Python). BADFLAG files (section I) are not written in auto mode.
+- The 2024 Shepard/MYSTIC runs calibrated only the science targets (calibrators were not
+  targets, so no leave-one-out pass), were interactive (hand flags in BADFLAG_L1 files),
+  and for MYSTIC did not use DL Cas as calibrator (today's mircx_calibrators.txt does).
+  Previous-badflag application is implemented (`calibrate.apply_previous_badflags`).
+
 ## Section F: run settings (agreed 2026-10-25)
 
 - Averaging time (`--avg-time`, default 10 min) and run identifier (`--id`); the XFER

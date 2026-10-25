@@ -23,9 +23,10 @@ corresponding step is ported.
 pycal /path/to/night/oifits_dir            # or: python -m mircx_pycal.cli ...
 ```
 
-Automatic mode asks no questions and opens no windows. *(So far it runs the steps up to
-assembling the night's data and reports what it did; writing calibrated OIFITS and PDF
-summaries to `<night>/MIFRINGES_PYCAL/` comes with the remaining steps.)*
+Automatic mode asks no questions and opens no windows. With `--legacy-quirks` it now runs every step and writes calibrated OIFITS 2 files,
+`<INSTR>_L2.<date>.<star>.MIFRINGES_PYCAL.<id>.SPLIT.oifits` and `...AVG<n>m.oifits`, to
+`<night>/MIFRINGES_PYCAL/` (or `--out-dir`). *(The improved default path stops after
+choosing calibrators until its calibration step is finished; PDF summaries are planned.)*
 
 Useful options:
 
@@ -40,6 +41,8 @@ Useful options:
 | `--alias-db mifringes_aliases.json` | use your own alias database |
 | `--legacy-quirks` | reproduce the IDL pipeline exactly, known bugs included |
 | `--timing-json t.json` | write the time taken by each step |
+| `--out-dir DIR` | where to write the calibrated files (default `<night>/MIFRINGES_PYCAL/`) |
+| `--seed N` | random seed for the Monte-Carlo error estimates (repeatable runs) |
 
 Lines starting with `## WARNING` point to suspected problems in the reduction pipeline's
 output (e.g. infinite values, error bars far larger than usual); they never stop the run.
