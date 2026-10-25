@@ -48,7 +48,7 @@ Compared on intermediates, so these do not affect acceptance.
   whose rows are mostly empty, because the pipeline gives empty rows MJD-OBS and
   INT_TIME = NaN.)
 - Output directory `MIFRINGES_PYCAL/` instead of `MIRCX_IDL/`.
-- Alias table converted to JSON `src/mircx_pycal/data/aliases.json` (fixes: header row
+- Alias table converted to JSON `src/mircx_pycal/data/mifringes_aliases.json` (fixes: header row
   and 20 duplicate lines dropped; `HR 452` -> `HD 9712`; `HD_30739` -> `HD 30739`; `STS-E` -> `STS E`; `junktest` dropped).
   The IDL lookup run on the JSON still reproduces the Shepard IDL aliases.
 - Target aliases (switch; default = IDL; implemented in `aliases.resolve_alias_robust`): also try the alias file directly, match any

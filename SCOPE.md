@@ -75,6 +75,12 @@ loads the IDL dump and asserts agreement. `docs/idl_inventory.md` tracks status.
   source instead of sky calibrators is TBD); support both V2 and VISAMP inputs when
   available; probably store all closure amplitudes, not just an independent set (TBD).
 
+- **Shared alias and calibrator files:** a public GitHub data repository holding
+  `mifringes_aliases.json` and `mifringes_calibrators.json`; the pipeline reads it over
+  HTTPS with a local cache and records the version (commit) used; changes only via
+  reviewed pull requests (optionally `pycal` drafts the PR/issue); releases archived on
+  Zenodo for a citable DOI. Precedence: local file > shared (cached) > packaged copy.
+  Files are JSON only, schema-validated, never code. Until then they ship in this repo.
 - **Performance:** profile the full pipeline after section K and optimise where time goes
   (expected: transfer function). Known: B reads each file several times; D computes alt/az
   for every record (could be per file). Fix earlier only if a night becomes slow to iterate on.

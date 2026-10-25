@@ -98,7 +98,7 @@ def test_live_simbad_matches_recorded():
 import warnings
 from pathlib import Path
 
-DB_PATH = Path(aliases.__file__).parent / "data" / "aliases.json"
+DB_PATH = Path(aliases.__file__).parent / "data" / "mifringes_aliases.json"
 OLD_TXT = Path("/Users/monnier/Subversion/Users/MIRCX_files/mircx_aliasfile.txt")
 
 

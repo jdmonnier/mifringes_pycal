@@ -1,0 +1,6 @@
+{
+ "format": "mifringes-calibrators",
+ "version": 1,
+ "stars": {},
+ "description": "MIFRINGES calibrator models: per star, any number of entries, each for one band with a model (ud, ellipse, binary, ...), parameters and errors (mas, deg), source (user, chara, merand, jsdc) and reference. Catalogues (JSDC, Merand) are used when a star has no entry here."
+}

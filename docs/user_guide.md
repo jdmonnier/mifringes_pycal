@@ -11,8 +11,10 @@ corresponding step is ported.
 - Python ≥ 3.11 with NumPy, SciPy, Astropy and astroquery (e.g. the `mifringes` conda
   environment), and the package installed: `pip install -e .` in the repository.
 - A directory of reduced MIRC-X or MYSTIC OIFITS files (`*_oifits.fits`) for one night.
-- The alias database `aliases.json` (a copy ships with the package; `--alias-db` to use
-  your own). *(Pending: the calibrator diameter database, with section 5.)*
+- The alias database `mifringes_aliases.json` and the calibrator database
+  `mifringes_calibrators.json` (both ship with the package; `--alias-db` and
+  `--calibrator-db` to use your own). The calibrator database starts empty: catalogue
+  diameters (Mérand, JSDC) are used for stars not in it.
 - Internet access for SIMBAD name lookups, or a filled `--simbad-cache` file.
 
 ## Quick start (automatic mode)
@@ -35,7 +37,7 @@ Useful options:
 | `-vv` | everything, including per-row detail |
 | `--log-file run.log` | also write the log (at least `-v` detail) to a file |
 | `--simbad-cache cache.json` | keep SIMBAD answers, so re-runs work offline and are repeatable |
-| `--alias-db aliases.json` | use your own alias database |
+| `--alias-db mifringes_aliases.json` | use your own alias database |
 | `--legacy-quirks` | reproduce the IDL pipeline exactly, known bugs included |
 | `--timing-json t.json` | write the time taken by each step |
 
@@ -65,7 +67,7 @@ calibrators is reported and skipped.
 ### 3. Check target names
 
 Each file's target is mapped to a canonical name through SIMBAD and the alias
-database `aliases.json`, so the same star always gets the same name whatever the
+database `mifringes_aliases.json`, so the same star always gets the same name whatever the
 observer called it. If a target is unknown, you are asked for a canonical name
 (spaces rather than underscores, no `*`); it is added to the database for future nights.
 
@@ -102,7 +104,16 @@ as a target. Options:
 
 Check the Kervella column: a large value (> 3) suggests an unseen companion.
 
+### Sharing alias and calibrator databases *(planned)*
+
+The databases will be shared through a public GitHub repository: the pipeline downloads
+the current version automatically (no account needed) and keeps a local copy for offline
+use; each output records which version was used. To add or correct a calibrator or an
+alias, propose the change as a pull request (the pipeline will be able to draft it for
+you); a maintainer reviews it before it reaches everyone. Your own local file
+(`--calibrator-db`, `--alias-db`) always takes precedence.
+
 ## Troubleshooting
 
-- **Unexpected or duplicated target names:** check `aliases.json`. Each name may
+- **Unexpected or duplicated target names:** check `mifringes_aliases.json`. Each name may
   belong to only one star; the pipeline refuses a database that breaks this.

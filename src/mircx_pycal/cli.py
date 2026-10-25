@@ -14,7 +14,8 @@ from . import aliases, calibrators, deepclean, flatten, inputs, merge
 from .log import get_logger, pipeline_warning, setup_logging, timed
 
 log = get_logger("cli")
-DEFAULT_ALIAS_DB = Path(__file__).parent / "data" / "aliases.json"
+DEFAULT_ALIAS_DB = Path(__file__).parent / "data" / "mifringes_aliases.json"
+DEFAULT_CAL_DB = Path(__file__).parent / "data" / "mifringes_calibrators.json"
 
 
 def build_parser():
@@ -22,7 +23,8 @@ def build_parser():
     p.add_argument("night_dir", help="directory with the night's *_oifits.fits")
     p.add_argument("--alias-db", default=str(DEFAULT_ALIAS_DB), help="alias database (JSON)")
     p.add_argument("--simbad-cache", help="JSON cache for SIMBAD answers (offline re-runs)")
-    p.add_argument("--calibrator-db", help="calibrator database (JSON); catalogues used otherwise")
+    p.add_argument("--calibrator-db", default=str(DEFAULT_CAL_DB),
+                   help="calibrator database (JSON); catalogues fill in stars not in it")
     p.add_argument("--catalog-cache", help="JSON cache for VizieR catalogue answers")
     p.add_argument("--legacy-calibrators", default="/Users/monnier/Subversion/Users/MIRCX_files/"
                    "mircx_calibrators.txt", help="IDL calibrator file (legacy path only)")

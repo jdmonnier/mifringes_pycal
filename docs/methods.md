@@ -46,7 +46,7 @@ one canonical alias:
 1. The name (spaces → underscores) is resolved with SIMBAD to its main identifier.
    If SIMBAD fails, the name is used with underscores turned back into spaces.
 2. That identifier is looked up in the alias database (IDL: `mircx_aliasfile.txt`,
-   lines of `identifier,alias`; Python: `aliases.json`, see below). A unique match
+   lines of `identifier,alias`; Python: `mifringes_aliases.json`, see below). A unique match
    gives the alias.
 3. If there is no match, the user is asked for an alias (no `*`), and it is
    appended to the alias table.
@@ -65,7 +65,7 @@ OI_TARGET name can be truncated.
 **Notes.** The alias depends on SIMBAD's current main identifier, so results can
 change if SIMBAD renames an object or cannot be reached.
 
-**Alias database.** `aliases.json` lists each canonical star with every name known to
+**Alias database.** `mifringes_aliases.json` lists each canonical star with every name known to
 map to it. Internal light sources (`STS`, `STS E` with the etalon) are marked
 `internal`. It was converted from `mircx_aliasfile.txt` (2026-10-24): duplicate
 lines and a header row were dropped, names trimmed, and two inconsistencies merged
@@ -230,12 +230,18 @@ default); `--auto` accepts it, `--calibrators`/`--targets` override it. All star
 calibrators included, are calibrated as targets; each calibrator is calibrated by the
 *other* calibrators to check the assumed diameters *(planned, with the calibration steps)*.
 
-**Calibrator models.** The calibrator database (JSON) holds any number of entries per
+**Calibrator models.** The calibrator database (`mifringes_calibrators.json`, JSON) holds any number of entries per
 star, each for one band, with a model (`ud`; *planned:* `ellipse`, `binary`, …), its
 parameters and errors, a source and a reference. The entry used is chosen by source —
 user > CHARA catalogue (future) > Mérand > JSDC — then newest, for the band of the data
 (H for MIRC-X, K for MYSTIC). Error of a JSDC UD diameter: the UD diameter times the
 fractional error of the limb-darkened diameter.
+
+**Shared databases** *(planned)*. The alias and calibrator databases will live in a public
+GitHub data repository, read by the pipeline over HTTPS with a local cache; the version
+(commit) used is recorded in every output, changes are made through reviewed pull
+requests, and releases are archived on Zenodo with a DOI. Precedence: the user's local
+file, then the shared file, then the copy shipped with the package.
 
 **Results.** 2023Jul26: the guess selects HD 189462, HD 199693, HD 225172, SAO 52164,
 as used in the IDL reduction. MYSTIC 2022Aug21: HD 236430, HD 333533, TIC 216880966,
@@ -259,7 +265,7 @@ baseline lengths and the refraction-free altitude, see section 4).
 - Output is OIFITS 2 only, so target names are not limited to 16 characters
   (IDL enforces the OIFITS 1 limit).
 - Output directory is `MIFRINGES_PYCAL/` (IDL: `MIRCX_IDL/`).
-- Alias table is JSON (`aliases.json`) instead of `mircx_aliasfile.txt`.
+- Alias table is JSON (`mifringes_aliases.json`) instead of `mircx_aliasfile.txt`.
 - Robust alias resolution by default, with position, ambiguity and neighbour warnings.
 - L1/L2 file names use the instrument (`MYSTIC_L1`, …); IDL named MYSTIC L1 files `MIRCX_L1`.
 - Calibrators: catalogue-based guess, JSON database with per-band models and sources,
