@@ -185,6 +185,25 @@ Compared on intermediates, so these do not affect acceptance.
   computed (only needed for VIS calibration, skipped). merge_oidata: `oit3.extver` update
   should be `oit30` (harmless); renames INSNAME per merged file (MIRCX, MIRCX_v1, ...).
 
+## Section E: targets, calibrators, diameters (agreed 2026-10-25)
+
+- Calibrators are also calibrated as targets, each by the *other* calibrators
+  (leave-one-out), to check the database (out-of-date diameters, binaries, variables).
+  Done in the calibration steps (G-J).
+- Selection is interactive by default (judging calibrators needs a human): the pipeline
+  pre-fills its guess from the catalogues (JMMC diameter, Kervella binarity flag, presence
+  in the calibrator database); `--auto` accepts the guess. Until a GUI exists, a terminal
+  checklist is used. Kervella et al. 2021 binarity indicator kept as a warning.
+- New calibrator database (JSON), built fresh; `mircx_calibrators.txt` is read only by
+  the legacy path for IDL validation. Several entries per star, each with band, model
+  (ud, ellipse, binary, ...; any parameters with errors), reference/source, date.
+  Models are per band. Entry choice: user choice > CHARA catalogue (future) > Merand >
+  JSDC; within a source, matching band, then newest. Choice recorded in the output.
+- IDL quirks: second SIMBAD alias pass per L1 file (redundant); JSDC UDDH used even for
+  MYSTIC (K band); multiple catalogue matches and the alternative-model question stop at
+  `read` (hang in auto); unknown calibrators appended to mircx_calibrators.txt (SVN dir);
+  '#' lines in that file are read as names; 37 And orbit hard-coded.
+
 ## Output naming (agreed 2026-10-24)
 
 IDL names grew piecemeal: MYSTIC nights get `MIRCX_L1`, `MIRCX_AIRPATHS`, `MIRCX_OIFLUX`
