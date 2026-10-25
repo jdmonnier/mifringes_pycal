@@ -199,6 +199,14 @@ Compared on intermediates, so these do not affect acceptance.
   (ud, ellipse, binary, ...; any parameters with errors), reference/source, date.
   Models are per band. Entry choice: user choice > CHARA catalogue (future) > Merand >
   JSDC; within a source, matching band, then newest. Choice recorded in the output.
+- Merand et al. 2005 (A&A 433, 1155; VizieR J/A+A/433/1155/calib): 948 bright stars
+  (K 2.0-4.8, UD 0.5-1.8 mas) with UD per band J/H/Ks + error, var/mult flags. Saved
+  unchanged in src/mircx_pycal/data/catalogs/merand2005_calib.csv (published reference
+  table, not observing data). None of the Shepard/MYSTIC-2022Aug21 stars are in it.
+- JSDC v2 (II/346/jsdc_v2): UDDH/UDDK/... per band and CalFlag (0 = no known problem).
+  mircx_calibrators.txt values equal JSDC UDDH (e.g. HD 189462 0.385), i.e. H band.
+  Pre-filled calibrator guess: in the DB, or JSDC CalFlag = 0 and not a Kervella binary
+  candidate and SIMBAD type not variable/binary/emission-line.
 - IDL quirks: second SIMBAD alias pass per L1 file (redundant); JSDC UDDH used even for
   MYSTIC (K band); multiple catalogue matches and the alternative-model question stop at
   `read` (hang in auto); unknown calibrators appended to mircx_calibrators.txt (SVN dir);
