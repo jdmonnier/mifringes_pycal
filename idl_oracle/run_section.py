@@ -59,6 +59,16 @@ SECTIONS = {
         labels=[],  # skip_merge: is line 449
         save=["dir_l1", "all_files"],
     ),
+    # Section D: flat per-channel arrays of the whole night (after deepclean + purge).
+    "D": dict(
+        end=556,
+        subs={PICKFILE_LINE: f"DIR_mircx_oifits='{INPUT}/'",
+              "read,ans_deepclean": "ans_deepclean='y'",
+              "read,ans_purge": "ans_purge='y'"},
+        labels=[],
+        save=["all_files", "prefix_l2", "target_string", "airpaths", "v2", "t3", "vis",
+              "tel_alt", "tel_az", "tel_ha"],
+    ),
 }
 
 

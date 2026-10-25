@@ -169,6 +169,21 @@ Compared on intermediates, so these do not affect acceptance.
   one (checked against the oracle). Enables before/after comparison, per-test toggles,
   cut statistics, and later GUI hand-flagging as one more logged reason.
 
+## Section D (assembling the night's data)
+
+- MYSTIC vs MIRC-X: MYSTIC files carry INSTRUME='MIRCX' and INSNAME='MIRCX' (checked on
+  MYSTIC/2021Nov14), so only the band tells them apart. Instrument piece: MYSTIC if median
+  EFF_WAVE > 1.9 um (as IDL), cross-checked with INSMODE (K_* vs H_*), warn on disagreement.
+  Upstream fix: the reduction pipeline should write INSTRUME='MYSTIC'.
+- Telescope alt/az (`chara_hor` -> Astrolib eq2hor) only feeds plots and the sky-distance
+  weighting of the transfer function, so precision is not critical (science lead). Fixed
+  path uses astropy AltAz; legacy comparison with a loose tolerance.
+- Flat per-channel tables (IDL extract_*_fast) are built in memory (IDL writes .temp.oifits
+  into the current directory, i.e. the SVN MIRCX_files dir); cleaned rows stay in, flagged.
+- Dead code: lines 535-549 test an undefined `dd`, so differential air paths are never
+  computed (only needed for VIS calibration, skipped). merge_oidata: `oit3.extver` update
+  should be `oit30` (harmless); renames INSNAME per merged file (MIRCX, MIRCX_v1, ...).
+
 ## IDL bugs fixed in Python (no switch; identical results when the bug is not triggered)
 
 - Section B merges files per header name, not per alias: two header names for one star
