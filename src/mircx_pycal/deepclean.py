@@ -568,3 +568,35 @@ def _t3_from_baseline(sta, mjd, table, sta_ff, mjd_ff, pff, rff):
 def purge_edge_channels(n):
     """purge_oiwavelength.pro /edge (lines 50-53): keep channels 1..n-2."""
     return np.arange(1, n - 1)
+
+
+def apply_clean(tables, result, legacy_quirks=False):
+    """Return copies of OI_VIS/OI_VIS2/OI_T3/OI_WAVELENGTH with `result` applied.
+
+    legacy_quirks=True: removed rows are deleted and the first/last channel purged
+    (deepclean + purge_oiwavelength,/edge, as IDL). Fixed path: rows are kept with
+    FLAG set on every channel, T3AMP/T3AMPERR set to NaN where invalidated, and all
+    channels kept (edge channels are judged later from the flux).
+    """
+    out = {}
+    wave = tables["OI_WAVELENGTH"]
+    chans = purge_edge_channels(len(wave)) if legacy_quirks else np.arange(len(wave))
+    out["OI_WAVELENGTH"] = wave[chans]
+    for ext in ("OI_VIS", "OI_VIS2", "OI_T3"):
+        keep, flag = result[ext]
+        tab = tables[ext].copy()
+        tab["FLAG"] = flag
+        if legacy_quirks:
+            tab = tab[keep]
+        else:
+            tab["FLAG"][~keep] = True
+            if ext == "OI_T3":
+                for r in result["nan"]["OI_T3"]["T3AMP"]:
+                    tab["T3AMP"][r] = np.nan
+                    tab["T3AMPERR"][r] = np.nan
+        for col in tab.colnames:
+            if tab[col].ndim == 2 and tab[col].shape[1] == len(wave):
+                tab[col] = tab[col][:, chans]
+        tab.meta = dict(tables[ext].meta)
+        out[ext] = tab
+    return out

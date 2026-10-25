@@ -21,18 +21,18 @@ Generated from a static call-graph scan of `/Users/monnier/Subversion/MIRCX/DRS/
 | Not ported (unfinished IDL placeholder) | `mircx_cvis_transferfunction` | 1057 | `MIRCX/DRS/mircx_cvis_transferfunction.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `write_oidata` | 552 | `Libraries/OI-data/write_oidata.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `read_oidata` | 544 | `Libraries/OI-data/read_oidata.pro` | todo |
-| S1 OIFITS I/O, merge, flatten | `merge_oidata` | 309 | `Libraries/OI-data/merge_oidata.pro` | todo |
-| S1 OIFITS I/O, merge, flatten | `extract_t3data_fast` | 209 | `Libraries/OI-data/extract_t3data_fast.pro` | todo |
+| S1 OIFITS I/O, merge, flatten | `merge_oidata` | 309 | `Libraries/OI-data/merge_oidata.pro` | ported (D) |
+| S1 OIFITS I/O, merge, flatten | `extract_t3data_fast` | 209 | `Libraries/OI-data/extract_t3data_fast.pro` | ported (D) |
 | S1 OIFITS I/O, merge, flatten | `extract_t3data` | 197 | `Libraries/OI-data/extract_t3data.pro` | todo |
-| S1 OIFITS I/O, merge, flatten | `extract_visdata_fast` | 196 | `Libraries/OI-data/extract_visdata_fast.pro` | todo |
-| S1 OIFITS I/O, merge, flatten | `extract_vis2data_fast` | 193 | `Libraries/OI-data/extract_vis2data_fast.pro` | todo |
+| S1 OIFITS I/O, merge, flatten | `extract_visdata_fast` | 196 | `Libraries/OI-data/extract_visdata_fast.pro` | ported (D) |
+| S1 OIFITS I/O, merge, flatten | `extract_vis2data_fast` | 193 | `Libraries/OI-data/extract_vis2data_fast.pro` | ported (D) |
 | S1 OIFITS I/O, merge, flatten | `extract_vis2data` | 178 | `Libraries/OI-data/extract_vis2data.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `mircx_aliascheck` | 132 | `MIRCX/DRS/mircx_aliascheck.pro` | ported (A) |
-| S1 OIFITS I/O, merge, flatten | `define_t3data` | 104 | `Libraries/OI-data/define_t3data.pro` | todo |
+| S1 OIFITS I/O, merge, flatten | `define_t3data` | 104 | `Libraries/OI-data/define_t3data.pro` | ported (D) |
 | S1 OIFITS I/O, merge, flatten | `extract_data` | 102 | `Libraries/OI-Fitting/extract_data.pro` | todo |
-| S1 OIFITS I/O, merge, flatten | `define_visdata` | 98 | `Libraries/OI-data/define_visdata.pro` | todo |
+| S1 OIFITS I/O, merge, flatten | `define_visdata` | 98 | `Libraries/OI-data/define_visdata.pro` | ported (D) |
 | S1 OIFITS I/O, merge, flatten | `extract_data_direct` | 96 | `Libraries/OI-Fitting/extract_data_direct.pro` | todo |
-| S1 OIFITS I/O, merge, flatten | `define_vis2data` | 92 | `Libraries/OI-data/define_vis2data.pro` | todo |
+| S1 OIFITS I/O, merge, flatten | `define_vis2data` | 92 | `Libraries/OI-data/define_vis2data.pro` | ported (D) |
 | S1 OIFITS I/O, merge, flatten | `concat_oitable` | 90 | `Libraries/OI-data/concat_oitable.pro` | ported (B) |
 | S1 OIFITS I/O, merge, flatten | `define_oitarget` | 88 | `Libraries/OI-data/define_oitarget.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `define_oit3` | 88 | `Libraries/OI-data/define_oit3.pro` | todo |
@@ -43,7 +43,7 @@ Generated from a static call-graph scan of `/Users/monnier/Subversion/MIRCX/DRS/
 | S1 OIFITS I/O, merge, flatten | `esopar` | 61 | `MIRCX/DRS/esopar.pro` | ported (A) |
 | S1 OIFITS I/O, merge, flatten | `jdm_delvarx` | 51 | `Libraries/OI-data/jdm_delvarx.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `get_fluordate` | 45 | `MIRCX/DRS/get_fluordate.pro` | ported (B) |
-| S1 OIFITS I/O, merge, flatten | `ri2at` | 43 | `Libraries/OI-data/ri2at.pro` | todo |
+| S1 OIFITS I/O, merge, flatten | `ri2at` | 43 | `Libraries/OI-data/ri2at.pro` | ported (D) |
 | S1 OIFITS I/O, merge, flatten | `appendcalinfo` | 31 | `MIRCX/DRS/appendcalinfo.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `ri2at_fast` | 22 | `Libraries/OI-Fitting/ri2at_fast.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `readcalinfo` | 22 | `MIRCX/DRS/readcalinfo.pro` | todo |
@@ -62,7 +62,7 @@ Generated from a static call-graph scan of `/Users/monnier/Subversion/MIRCX/DRS/
 | S3 Models, geometry, math helpers | `uniform_ellipse_t3data` | 42 | `Libraries/OI-Fitting/uniform_ellipse_t3data.pro` | todo |
 | S3 Models, geometry, math helpers | `vlti_hor` | 41 | `MIRCX/DRS/vlti_hor.pro` | todo |
 | S3 Models, geometry, math helpers | `uniform_disk` | 41 | `Libraries/OI-Fitting/uniform_disk.pro` | todo |
-| S3 Models, geometry, math helpers | `chara_hor` | 38 | `MIRCX/DRS/chara_hor.pro` | todo |
+| S3 Models, geometry, math helpers | `chara_hor` | 38 | `MIRCX/DRS/chara_hor.pro` | ported (D) |
 | S3 Models, geometry, math helpers | `uniform_ellipse_vis2data` | 37 | `Libraries/OI-Fitting/uniform_ellipse_vis2data.pro` | todo |
 | S3 Models, geometry, math helpers | `binary_bw_vis2data` | 35 | `Libraries/OI-Fitting/binary_bw_vis2data.pro` | todo |
 | S3 Models, geometry, math helpers | `binary_bw_cvis` | 32 | `Libraries/OI-Fitting/binary_bw_cvis.pro` | todo |

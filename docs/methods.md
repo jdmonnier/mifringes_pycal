@@ -14,7 +14,7 @@ Status: written section by section as the port proceeds. Sections marked
 1. Input discovery and target identification
 2. Instrument setups and merging per star
 3. Data cleaning
-4. Assembling the night's data set *(pending)*
+4. Assembling the night's data set
 5. Target and calibrator selection; calibrator diameters *(pending)*
 6. Calibrator visibility models *(pending)*
 7. Transfer function *(pending)*
@@ -172,6 +172,28 @@ channels; error tests on relative errors with row-count windows; the real and im
 parts of the bispectrum instead of T3AMP and T3PHI (wrap-free, but mixes amplitude and
 phase problems); any OI_VIS failure also removes the V² row; rows are deleted; the first
 and last spectral channel are always removed.
+
+## 4. Assembling the night's data set
+
+*IDL: `mircx_cal.script` lines 449–556; `extract_vis2data_fast.pro`,
+`extract_t3data_fast.pro`, `extract_visdata_fast.pro`, `ri2at.pro`, `chara_hor.pro`.*
+
+The cleaned data of all stars of a setup are combined into flat tables with one record
+per measurement and spectral channel (V², closure phase/T3 amplitude, VIS), sorted by
+time. Each record carries the target, its catalog position, MJD, seconds since 0h UT,
+integration time, wavelength and bandwidth, (u, v) in metres and in units of the
+wavelength, projected baseline length and position angle (east of north), the data,
+errors and flag. Cleaned data stay in the tables, flagged.
+
+Telescope altitude, azimuth and hour angle are computed for each record at the CHARA
+position (apparent place, no refraction); they are only used to measure sky distances
+when weighting calibrators, so arcminute precision is ample (IDL's Astrolib `eq2hor`
+includes refraction; the two agree to 0.03° on Shepard).
+
+**Instrument.** For MIRC-X/MYSTIC the header keyword `BEAMCOMB` (`MIRC` or `MYSTIC`)
+identifies the combiner (`INSTRUME` reads `MIRCX` for both), cross-checked with the
+band; this sets the L2 file prefix (`MIRCX_L2.` or `MYSTIC_L2.`). Header conventions
+differ between instruments and are handled per instrument.
 
 ## Departures from IDL
 
