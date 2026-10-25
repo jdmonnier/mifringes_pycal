@@ -171,10 +171,11 @@ Compared on intermediates, so these do not affect acceptance.
 
 ## Section D (assembling the night's data)
 
-- MYSTIC vs MIRC-X: MYSTIC files carry INSTRUME='MIRCX' and INSNAME='MIRCX' (checked on
-  MYSTIC/2021Nov14), so only the band tells them apart. Instrument piece: MYSTIC if median
-  EFF_WAVE > 1.9 um (as IDL), cross-checked with INSMODE (K_* vs H_*), warn on disagreement.
-  Upstream fix: the reduction pipeline should write INSTRUME='MYSTIC'.
+- MYSTIC vs MIRC-X: INSTRUME='MIRCX' and INSNAME='MIRCX' in both, but BEAMCOMB='MYSTIC'
+  vs 'MIRC' tells them apart (checked MYSTIC/2021Nov14 and MIRCX/2023Jul26). Instrument
+  piece: BEAMCOMB first, cross-checked with the band (median EFF_WAVE > 1.9 um as IDL;
+  INSMODE K_* vs H_*); warn on disagreement. `HIERARCH MIRC MIRC-X-AND-MYSTIC` flags
+  simultaneous observing. Upstream suggestion: also set INSTRUME/INSNAME to MYSTIC.
 - Telescope alt/az (`chara_hor` -> Astrolib eq2hor) only feeds plots and the sky-distance
   weighting of the transfer function, so precision is not critical (science lead). Fixed
   path uses astropy AltAz; legacy comparison with a loose tolerance.
