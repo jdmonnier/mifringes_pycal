@@ -279,13 +279,29 @@ def format_table(rows, band):
     return "\n".join(lines)
 
 
-def choose_interactively(rows, band, input_fn=input, print_fn=print):
-    """Terminal checklist (until a GUI exists): toggle calibrators by number; Enter accepts."""
+def choose_interactively(rows, band, settings=None, input_fn=input, print_fn=print):
+    """One setup form for all questions (terminal version until a GUI exists).
+
+    Shows the run settings and the star table together. Edit with 'avg 15', 'id JDM',
+    'prevflags yes' or calibrator numbers to toggle ('2 5'); Enter accepts everything.
+    Returns (rows, settings).
+    """
+    settings = dict(settings or {})
     while True:
+        print_fn("Settings: " + ", ".join(f"{k}={v}" for k, v in settings.items()))
         print_fn(format_table(rows, band))
-        ans = input_fn("Toggle calibrator numbers (e.g. '2 5'), or Enter to accept: ").strip()
+        ans = input_fn("Edit (e.g. 'avg 15', 'id JDM', '2 5' toggles calibrators), "
+                       "Enter to accept: ").strip()
         if not ans:
-            return rows
-        for tok in ans.replace(",", " ").split():
-            if tok.isdigit() and int(tok) < len(rows):
-                rows[int(tok)]["calibrator"] = not rows[int(tok)]["calibrator"]
+            return rows, settings
+        key, _, val = ans.partition(" ")
+        if key in ("avg", "avg_time"):
+            settings["avg_time"] = float(val)
+        elif key == "id":
+            settings["identifier"] = val.strip()
+        elif key in ("prevflags", "previous_flags"):
+            settings["previous_flags"] = val.strip().lower() in ("y", "yes", "1", "true")
+        else:
+            for tok in ans.replace(",", " ").split():
+                if tok.isdigit() and int(tok) < len(rows):
+                    rows[int(tok)]["calibrator"] = not rows[int(tok)]["calibrator"]

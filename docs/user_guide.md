@@ -91,12 +91,16 @@ shows a table:
   1  HD 198288        [ ]       0.415±0.011  jsdc    A3Ibep           12.9  JSDC CalFlag=6
 ```
 
-Type the numbers of stars to toggle, then Enter to accept. Every star is also calibrated
-as a target. Options:
+All questions are asked together in one form: the run settings (averaging time,
+identifier, re-use of earlier hand flags) above the star table. Type `avg 15`, `id JDM`,
+or the numbers of stars to toggle as calibrators, then Enter to accept everything. Every
+star is also calibrated as a target. Options:
 
 | Option | Effect |
 |---|---|
-| `--auto` | accept the proposed calibrators without asking |
+| `--auto` | accept the proposed calibrators and settings without asking |
+| `--avg-time 15` | maximum averaging time of the averaged (AVG) products, minutes (default 10) |
+| `--id JDM` | identifier of this calibration run (appears in output names) |
 | `--calibrators "HD 189462,SAO 52164"` | use exactly these calibrators |
 | `--targets "W Ser,HIP 101341"` | calibrate only these targets |
 | `--calibrator-db mycals.json` | your calibrator database (several models per star and band) |

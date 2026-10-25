@@ -72,7 +72,9 @@ def test_interactive_toggle():
              "sptype": None, "kervella_snr": None},
             {"star": "B", "calibrator": False, "target": True, "why": "", "entry": None,
              "sptype": None, "kervella_snr": None}]
-    answers = iter(["0 1", ""])
-    out = calibrators.choose_interactively(rows, "H", input_fn=lambda _: next(answers),
-                                           print_fn=lambda *_: None)
+    answers = iter(["0 1", "avg 15", "id JDM", ""])
+    out, settings = calibrators.choose_interactively(
+        rows, "H", {"avg_time": 10.0, "identifier": "XYZ"},
+        input_fn=lambda _: next(answers), print_fn=lambda *_: None)
     assert [r["calibrator"] for r in out] == [False, True]
+    assert settings == {"avg_time": 15.0, "identifier": "JDM"}

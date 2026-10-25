@@ -28,6 +28,10 @@ def build_parser():
     p.add_argument("--catalog-cache", help="JSON cache for VizieR catalogue answers")
     p.add_argument("--legacy-calibrators", default="/Users/monnier/Subversion/Users/MIRCX_files/"
                    "mircx_calibrators.txt", help="IDL calibrator file (legacy path only)")
+    p.add_argument("--avg-time", type=float, default=10.0,
+                   help="maximum averaging time for the AVG products (minutes)")
+    p.add_argument("--id", default="XYZ", dest="identifier",
+                   help="identifier for this calibration run (e.g. JDM)")
     p.add_argument("--auto", action="store_true",
                    help="accept the pre-filled target/calibrator guess without asking")
     p.add_argument("--calibrators", help="comma-separated calibrators (overrides the guess)")
@@ -144,7 +148,10 @@ def run(args):
                 for r in rows:
                     r["calibrator"] = r["star"] in chosen
             elif not args.auto:
-                rows = calibrators.choose_interactively(rows, band)
+                rows, chosen_settings = calibrators.choose_interactively(
+                    rows, band, {"avg_time": args.avg_time, "identifier": args.identifier})
+                args.avg_time = chosen_settings["avg_time"]
+                args.identifier = chosen_settings["identifier"]
             if args.targets is not None:
                 chosen = {s.strip() for s in args.targets.split(",") if s.strip()}
                 for r in rows:
@@ -154,6 +161,7 @@ def run(args):
             for r in rows:
                 if r["calibrator"] and r["entry"] is None:
                     log.warning("%s chosen as calibrator but has no %s-band model", r["star"], band)
+            log.info("avg_time %.1f min; identifier %s", args.avg_time, args.identifier)
             log.info("band %s; calibrators: %s", band,
                      ", ".join(r["star"] for r in rows if r["calibrator"]) or "none")
 

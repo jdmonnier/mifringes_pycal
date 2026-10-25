@@ -219,6 +219,17 @@ Compared on intermediates, so these do not affect acceptance.
   `read` (hang in auto); unknown calibrators appended to mircx_calibrators.txt (SVN dir);
   '#' lines in that file are read as names; 37 And orbit hard-coded.
 
+## Section F: run settings (agreed 2026-10-25)
+
+- Averaging time (`--avg-time`, default 10 min) and run identifier (`--id`); the XFER
+  name `<id>_<processing date>` stays as a run identifier (UT date is already in names).
+- Previous bad flags: re-applied only within the same reduction directory, so exact
+  matching (MJD, wavelength, u, v) as in IDL is fine. In Python they come from the
+  NS_MI_CLEANLOG hand-flag entries of an earlier run (planned, with the output step).
+- Interactive mode shows ONE setup form for all questions (settings + star table) instead
+  of successive prompts; terminal version now, first screen of the future GUI.
+- Oracle uses the stored runs' choices: Shepard 15 min/JDM, MYSTIC 2022Aug21 5 min/JDM.
+
 ## Output naming (agreed 2026-10-24)
 
 IDL names grew piecemeal: MYSTIC nights get `MIRCX_L1`, `MIRCX_AIRPATHS`, `MIRCX_OIFLUX`

@@ -42,6 +42,8 @@ SECTION_ENDS = {"A": 197, "B": 388, "C": 449, "D": 556, "E": 783}
 STUBS = Path(__file__).resolve().parent / "stubs"  # library dialogs answered by defaults
 # Answers typed at IDL `read` prompts, per night (in order). MYSTIC 2022Aug21: JSDC returns
 # two stars near DL Cas (a cluster star first at 0.58', DL Cas second); choose DL Cas.
+# Section F answers as used for the stored 2024 products (averaging time, identifier).
+F_ANSWERS = {"shepard": (15.0, "JDM"), "mystic_2022aug21": (5.0, "JDM")}
 READ_ANSWERS = {"mystic_2022aug21": ["1", "1"]}   # DL Cas, sao 68616: real star listed second
 
 PICKFILE_LINE = ('DIR_mircx_oifits=dialog_pickfile(/dir,path=dir0,'
@@ -97,6 +99,12 @@ SECTIONS = {
         save=["targets", "headers", "udh", "udh_err", "sptypes", "listnames", "v2", "t3"],
     ),
 }
+
+
+def f_subs(night):
+    """Section F defaults replaced by the night's real choices (dialog stubs return them)."""
+    avg, ident = F_ANSWERS[night]
+    return {"avg_time=10.; minutes": f"avg_time={avg}", "identifier = 'XYZ'": f"identifier = '{ident}'"}
 
 
 def stage_inputs():
