@@ -103,6 +103,14 @@ loads the IDL dump and asserts agreement. `docs/idl_inventory.md` tracks status.
   stay matplotlib. Known Qt limitation: slow over ssh -X.
   First views: one setup form; V2/T3 transfer function per baseline/triangle with
   click-to-flag; cut points with reasons on hover; calibrator leave-one-out checks.
+  Inherit the science lead's MIFRINGES-style reviewer patterns
+  (~/PYTHON/MIRCX_JDM_DEVELOP/mircx_pipeline/bin/mircx_beamcheck_mifringes.py): stacked
+  panels with shared time axis and PREV/NEXT pages; MARK vs HIDE modes, point vs range
+  selection, ALL-panels toggle; undo, reset view, per-page remembered zoom, scroll-zoom,
+  drag-pan; SAVE+CLOSE vs CLOSE NO SAVE; decisions stored as overrides with reason and
+  UTC time, automatic flags active until cleared; non-destructive; same drawing code for
+  pages and PDF. Qt adds: toolbar + shortcuts, hover tooltips, side tables, linked views,
+  multi-step undo, pyqtgraph speed.
 - PDF summaries (XFER plots, `mircx_reduce_ps` pages) — after numerics pass;
   content compared by eye against the IDL PDFs, not pixel-matched. Known issue to
   revisit: XFER plots are very slow at high spectral resolution, so they may need a
