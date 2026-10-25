@@ -8,13 +8,12 @@ corresponding step is ported.
 
 ## What you need
 
-- Python 3 with NumPy and Astropy *(final requirements pending)*.
-- A directory of reduced MIRC-X OIFITS files (`*_oifits.fits`) for one night.
-- Support files, kept in the directory you run from:
-  - `aliases.json` — canonical target names (a starting copy ships with the package);
-  - `mircx_calibrators.txt` — calibrator diameters;
-  - `chara_xyz.txt` — CHARA telescope positions.
-- Internet access for SIMBAD name lookups.
+- Python ≥ 3.11 with NumPy, SciPy, Astropy and astroquery (e.g. the `mifringes` conda
+  environment), and the package installed: `pip install -e .` in the repository.
+- A directory of reduced MIRC-X or MYSTIC OIFITS files (`*_oifits.fits`) for one night.
+- The alias database `aliases.json` (a copy ships with the package; `--alias-db` to use
+  your own). *(Pending: the calibrator diameter database, with section 5.)*
+- Internet access for SIMBAD name lookups, or a filled `--simbad-cache` file.
 
 ## Quick start (automatic mode)
 

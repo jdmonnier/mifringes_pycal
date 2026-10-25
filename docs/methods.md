@@ -4,10 +4,11 @@ How `mircx_pycal` calibrates MIRC-X/MYSTIC OIFITS data: squared visibilities (V2
 and closure phases/amplitudes (T3). The method follows the IDL pipeline
 `mircx_cal.script` (J. Monnier and collaborators, 2012 onward). Each section names
 the IDL routines it reproduces. Where Python deliberately differs from IDL, the
-difference sits behind a named option and is listed under *Departures from IDL*.
+difference is listed under *Departures from IDL*; the IDL behaviour stays available
+with `--legacy-quirks` (until the port is validated end to end).
 
 Status: written section by section as the port proceeds. Sections marked
-*(pending)* are not yet ported.
+*(pending)* are not yet ported; items marked *(planned)* are agreed but not yet coded.
 
 ## Overview
 
@@ -71,7 +72,8 @@ lines and a header row were dropped, names trimmed, and two inconsistencies merg
 (`HR 452` into `HD 9712`; `HD_30739` into `HD 30739`; `STS-E` into `STS E`); the
 `junktest` entry was removed.
 
-**Robust resolution (option).** More tolerant of SIMBAD changes and observer typos:
+**Robust resolution (default; `--legacy-quirks` uses the IDL lookup above).** More
+tolerant of SIMBAD changes and observer typos:
 1. The observer's name (also with `_` read as space) is matched directly; each
    canonical name also matches itself.
 2. Every SIMBAD identifier of the object is matched, not only the main one, so a
@@ -99,8 +101,8 @@ separately, because only data with the same wavelengths can be calibrated togeth
 setup with targets but no calibrators is reported and not calibrated.
 
 **Merging.** Within a setup, all files of one star (same canonical alias) are merged into
-one L1 file `MIRCX_L1.<YYYYMonDD>.<alias>.ALL.oifits`, the date being the UT DATE-OBS of
-the first file. OI_ARRAY, OI_TARGET (target name set to the alias) and OI_WAVELENGTH come
+one L1 file `<INSTR>_L1.<YYYYMonDD>.<alias>.ALL.oifits` (INSTR = `MIRCX`, `MYSTIC`, …;
+IDL always wrote `MIRCX_L1`), the date being the UT DATE-OBS of the first file. OI_ARRAY, OI_TARGET (target name set to the alias) and OI_WAVELENGTH come
 from the first file; OI_VIS, OI_VIS2, OI_T3 and OI_FLUX rows are concatenated in file
 order. A telescope position (OI_ARRAY STAXYZ) differing by more than 1 cm from the first
 file is reported.
@@ -163,6 +165,16 @@ down-weights the point.
 Row summaries use unflagged channels only: median for values, circular mean for phases,
 mean for errors (a median would hide a row's large errors behind its small ones).
 
+**Spectral channels.** No channel is removed by default (IDL always deleted the first
+and last). *(Planned)* channels whose flux is below 0.3 of the median channel are
+flagged per star.
+
+**Output.** *(Planned)* nothing is deleted: removed rows are flagged, invalidated
+quantities set to NaN, and every change recorded with its reason in a table
+`NS_MI_CLEANLOG` inside the L1 file, with per-test totals in the header and a night
+summary `deepclean_summary.csv`. The per-quantity validity rule (invalid errors) and
+the `## WARNING` report of suspected pipeline problems are also planned.
+
 **Result on 2023Jul26 (Shepard).** Rows removed, excluding rows the pipeline left empty:
 V² 9.3% (IDL 27.0%), almost all flux dropouts; closure phases 0.0% (IDL 22.6%), with
 T3AMP invalidated on 10.2% of rows.
@@ -192,8 +204,17 @@ includes refraction; the two agree to 0.03° on Shepard).
 
 **Instrument.** For MIRC-X/MYSTIC the header keyword `BEAMCOMB` (`MIRC` or `MYSTIC`)
 identifies the combiner (`INSTRUME` reads `MIRCX` for both), cross-checked with the
-band; this sets the L2 file prefix (`MIRCX_L2.` or `MYSTIC_L2.`). Header conventions
-differ between instruments and are handled per instrument.
+band; this sets the file prefixes (`MIRCX_L1/L2.` or `MYSTIC_L1/L2.`). Header
+conventions differ between instruments and are handled per instrument.
+
+## Validation
+
+Each step is compared with the IDL pipeline run on the same data (`idl_oracle/`), with
+`--legacy-quirks`, on two nights: MIRC-X 2023Jul26 (H band, 8 channels, 180 files)
+and MYSTIC 2022Aug21 (K band, 10 channels, 243 files). For both nights the IDL run
+reproduces the stored 2024 products bit for bit; Python matches the IDL to the
+tolerances in `docs/decisions.md` (sections 1–4: exactly, except single-precision
+baseline lengths and the refraction-free altitude, see section 4).
 
 ## Departures from IDL
 
@@ -201,7 +222,8 @@ differ between instruments and are handled per instrument.
   (IDL enforces the OIFITS 1 limit).
 - Output directory is `MIFRINGES_PYCAL/` (IDL: `MIRCX_IDL/`).
 - Alias table is JSON (`aliases.json`) instead of `mircx_aliasfile.txt`.
-- Optional robust alias resolution with position, ambiguity and neighbour warnings.
+- Robust alias resolution by default, with position, ambiguity and neighbour warnings.
+- L1/L2 file names use the instrument (`MYSTIC_L1`, …); IDL named MYSTIC L1 files `MIRCX_L1`.
 - Data cleaning redesigned (section 3); the IDL algorithm is kept as `--legacy-quirks`.
 - Files are merged per canonical star, not per header name (IDL could overwrite an L1 file
   when one star had two header names).
