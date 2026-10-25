@@ -75,6 +75,10 @@ loads the IDL dump and asserts agreement. `docs/idl_inventory.md` tracks status.
   source instead of sky calibrators is TBD); support both V2 and VISAMP inputs when
   available; probably store all closure amplitudes, not just an independent set (TBD).
 
+- **Performance:** profile the full pipeline after section K and optimise where time goes
+  (expected: transfer function). Known: B reads each file several times; D computes alt/az
+  for every record (could be per file). Fix earlier only if a night becomes slow to iterate on.
+
 ## Deferred (explicitly out of milestone 1)
 
 - Interactive transfer-function/QC plots, BADFLAG editing, dialogs. These will be
