@@ -185,6 +185,14 @@ Compared on intermediates, so these do not affect acceptance.
   computed (only needed for VIS calibration, skipped). merge_oidata: `oit3.extver` update
   should be `oit30` (harmless); renames INSNAME per merged file (MIRCX, MIRCX_v1, ...).
 
+## Output naming (agreed 2026-10-24)
+
+IDL names grew piecemeal: MYSTIC nights get `MIRCX_L1`, `MIRCX_AIRPATHS`, `MIRCX_OIFLUX`
+but `MYSTIC_L2` (checked MYSTIC/2022Aug21). Python: both prefixes from the instrument piece,
+`<INSTR>_L1.<date>.<star>.ALL.oifits` and `<INSTR>_L2.<date>.<star>.<label>.<id>.<SPLIT|AVGnnm>.oifits`
+with INSTR in MIRCX, MYSTIC, PIONIER, GRAVITY...; label `MIFRINGES_PYCAL`; no separate
+AIRPATHS/OIFLUX files (both inside L1).
+
 ## IDL bugs fixed in Python (no switch; identical results when the bug is not triggered)
 
 - Section B merges files per header name, not per alias: two header names for one star
