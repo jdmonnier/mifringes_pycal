@@ -96,7 +96,13 @@ loads the IDL dump and asserts agreement. `docs/idl_inventory.md` tracks status.
 
 - Interactive transfer-function/QC plots, BADFLAG editing, dialogs. These will be
   redesigned as richer interactive Python GUIs (not 1:1 IDL copies) after design
-  discussions with the science lead, who can demo the IDL GUIs.
+  discussions with the science lead, who can demo the IDL GUIs. Toolkit (2026-10-25):
+  Qt desktop app (PySide6 + pyqtgraph), one window - science lead finds browser GUIs
+  fussy (many tabs). GUI only calls pipeline functions (set calibrators, flag points,
+  each logged with a reason), so auto mode and GUI share code. Auto-mode PDF summaries
+  stay matplotlib. Known Qt limitation: slow over ssh -X.
+  First views: one setup form; V2/T3 transfer function per baseline/triangle with
+  click-to-flag; cut points with reasons on hover; calibrator leave-one-out checks.
 - PDF summaries (XFER plots, `mircx_reduce_ps` pages) — after numerics pass;
   content compared by eye against the IDL PDFs, not pixel-matched. Known issue to
   revisit: XFER plots are very slow at high spectral resolution, so they may need a

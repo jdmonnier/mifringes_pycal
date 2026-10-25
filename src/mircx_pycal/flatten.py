@@ -158,3 +158,20 @@ def chara_hor(ra, dec, mjd):
     ra_date = c.transform_to(TETE(obstime=t)).ra.deg   # RA of date, as eq2hor precesses
     ha = np.mod(lst - ra_date, 360.0)
     return aa.alt.deg, 270.0 - aa.az.deg, ha
+
+
+# chara_hor.pro lines 25-26: 33.3065 and 25.6858 are IDL FLOAT literals (float32-rounded
+# before promotion to double).
+CHARA_LAT_LEGACY = 34.0 + 13.0 / 60 + float(F32(33.3065)) / 3600
+CHARA_LONG_LEGACY = 118.0 + 3.0 / 60 + float(F32(25.6858)) / 3600   # deg W
+
+
+def chara_hor_legacy(ra, dec, mjd):
+    """MIRCX/DRS/chara_hor.pro lines 1-34, exactly: Astrolib eq2hor (precession,
+    nutation, aberration, refraction at altitude 0) at the CHARA position; returns
+    (tel_alt, tel_az = 270 - az, tel_ha) in degrees. ra, dec in degrees (J2000)."""
+    from .astrolib import eq2hor
+
+    jd = np.asarray(mjd, dtype=np.float64) + 2400000.5
+    alt, az, ha = eq2hor(ra, dec, jd, lat=CHARA_LAT_LEGACY, lon=-1.0 * CHARA_LONG_LEGACY)
+    return alt, 270.0 - az, ha

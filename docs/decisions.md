@@ -178,7 +178,10 @@ Compared on intermediates, so these do not affect acceptance.
   simultaneous observing. Upstream suggestion: also set INSTRUME/INSNAME to MYSTIC.
 - Telescope alt/az (`chara_hor` -> Astrolib eq2hor) only feeds plots and the sky-distance
   weighting of the transfer function, so precision is not critical (science lead). Fixed
-  path uses astropy AltAz; legacy comparison with a loose tolerance.
+  path uses astropy AltAz. Legacy path `flatten.chara_hor_legacy` uses `astrolib.py`, a
+  port of the Astrolib eq2hor chain (precess, nutate, aberration, ct2lst, refraction),
+  matching IDL to ~2e-13 deg; this needs IDL's FLOAT literals (e.g. 23.4392911, k=20.49552,
+  refraction constants, chara_hor's 33.3065/25.6858) rounded to float32 (~1e-9 deg if not).
 - Flat per-channel tables (IDL extract_*_fast) are built in memory (IDL writes .temp.oifits
   into the current directory, i.e. the SVN MIRCX_files dir); cleaned rows stay in, flagged.
 - Dead code: lines 535-549 test an undefined `dd`, so differential air paths are never

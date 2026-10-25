@@ -62,7 +62,7 @@ Generated from a static call-graph scan of `/Users/monnier/Subversion/MIRCX/DRS/
 | S3 Models, geometry, math helpers | `uniform_ellipse_t3data` | 42 | `Libraries/OI-Fitting/uniform_ellipse_t3data.pro` | todo |
 | S3 Models, geometry, math helpers | `vlti_hor` | 41 | `MIRCX/DRS/vlti_hor.pro` | todo |
 | S3 Models, geometry, math helpers | `uniform_disk` | 41 | `Libraries/OI-Fitting/uniform_disk.pro` | todo |
-| S3 Models, geometry, math helpers | `chara_hor` | 38 | `MIRCX/DRS/chara_hor.pro` | ported (D) |
+| S3 Models, geometry, math helpers | `chara_hor` | 38 | `MIRCX/DRS/chara_hor.pro` | ported (D; legacy via `astrolib.py` eq2hor chain) |
 | S3 Models, geometry, math helpers | `uniform_ellipse_vis2data` | 37 | `Libraries/OI-Fitting/uniform_ellipse_vis2data.pro` | todo |
 | S3 Models, geometry, math helpers | `binary_bw_vis2data` | 35 | `Libraries/OI-Fitting/binary_bw_vis2data.pro` | todo |
 | S3 Models, geometry, math helpers | `binary_bw_cvis` | 32 | `Libraries/OI-Fitting/binary_bw_cvis.pro` | todo |
