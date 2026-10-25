@@ -8,6 +8,9 @@ import warnings
 from datetime import date
 
 from .idlstr import strcompress, string_vector
+from .log import get_logger
+
+log = get_logger(__name__)
 
 
 class AliasError(RuntimeError):
@@ -193,6 +196,8 @@ class Simbad:
 
     def info(self, name):
         """{'main_id', 'ids', 'ra', 'dec', 'V'} for `name`, or None if unknown."""
+        if "info:" + name not in self.cache:
+            log.debug("SIMBAD query: %s", name)
         return self._cached("info:" + name, lambda: _simbad_info(name))
 
     def neighbours(self, main_id, ra, dec, radius):

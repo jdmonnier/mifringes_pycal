@@ -201,6 +201,20 @@ Found by this night only: IDL MEDIAN ignores NaN but not Inf (sorted as huge); t
 pipeline writes flagged +inf VISAMP (e.g. TIC 216880966 OI_VIS row 223) - fixed in
 `merge.idl_median`; +inf in data is a candidate `## WARNING` (pipeline output).
 
+## Timing, sections A-D (2026-10-24, wall clock, same machine; seconds)
+
+| Step | Shepard IDL | Py legacy | Py fixed (cached SIMBAD) | MYSTIC IDL | Py legacy | Py fixed (cached) |
+|---|---:|---:|---:|---:|---:|---:|
+| A names (SIMBAD) | 15.8 | 3.8 | 3.3 (21.2 uncached) | 11.4 | 6.4 | 4.4 (21.6) |
+| B merge | 3.8 | 7.0 | 7.1 | 5.0 | 10.8 | 9.3 |
+| C clean | 3.5 | 0.9 | 1.1 | 3.9 | 1.1 | 1.2 |
+| D flatten | 1.6 | 1.6 | 3.0 | 1.7 | 2.5 | 4.7 |
+
+IDL B and C include writing files; Python does not write yet. Python B reads each file
+several times (survey, headers, tables): candidate optimisation. Fixed-path D is larger
+(rows kept flagged, all channels) and includes astropy alt/az. Uncached fixed-path A runs
+the robust SIMBAD checks (identifiers + neighbours) live.
+
 ## IDL bugs fixed in Python (no switch; identical results when the bug is not triggered)
 
 - Section B merges files per header name, not per alias: two header names for one star

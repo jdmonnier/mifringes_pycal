@@ -1,0 +1,123 @@
+"""`pycal` command line: run the calibration steps on one night's directory.
+
+So far covers mircx_cal.script sections A-D (discovery, names, merge, cleaning,
+flattening) in memory; output writing comes with the later sections.
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+from . import aliases, deepclean, flatten, inputs, merge
+from .log import get_logger, pipeline_warning, setup_logging, timed
+
+log = get_logger("cli")
+DEFAULT_ALIAS_DB = Path(__file__).parent / "data" / "aliases.json"
+
+
+def build_parser():
+    p = argparse.ArgumentParser(prog="pycal", description=__doc__)
+    p.add_argument("night_dir", help="directory with the night's *_oifits.fits")
+    p.add_argument("--alias-db", default=str(DEFAULT_ALIAS_DB), help="alias database (JSON)")
+    p.add_argument("--simbad-cache", help="JSON cache for SIMBAD answers (offline re-runs)")
+    p.add_argument("--legacy-quirks", action="store_true",
+                   help="reproduce the IDL pipeline exactly, bugs included")
+    p.add_argument("-v", "--verbose", action="count", default=0,
+                   help="more detail (-v debug, -vv trace)")
+    p.add_argument("-q", "--quiet", action="store_true", help="warnings only")
+    p.add_argument("--log-file", help="also write the log (at least DEBUG) to this file")
+    p.add_argument("--timing-json", help="write per-step timings to this JSON file")
+    return p
+
+
+def run(args):
+    timings = {}
+    night_dir = str(Path(args.night_dir).resolve()) + "/"
+    legacy = args.legacy_quirks
+    log.info("night %s (%s path)", night_dir, "legacy IDL" if legacy else "fixed")
+
+    with timed(log, "A discovery+names", timings):
+        files, mirc_check, pionier_check = inputs.find_input_files(night_dir)
+        if not files:
+            log.error("no input files in %s", night_dir)
+            return 1
+        names = [inputs.target_name(f) for f in files]
+        db = aliases.load_alias_db(args.alias_db)
+        if legacy:
+            star_of = aliases.resolve_aliases(names, aliases.alias_pairs(db))
+        else:
+            sim = aliases.Simbad(args.simbad_cache)
+            star_of = aliases.resolve_aliases_robust(names, db, sim,
+                                                    [inputs.target_radec(f) for f in files])
+        log.info("%d files, %d header names -> %d stars", len(files), len(set(names)),
+                 len(set(star_of)))
+        for n in sorted(set(names)):
+            log.debug("  %-24s -> %s", n, star_of[names.index(n)])
+
+    with timed(log, "B setups+merge", timings):
+        setups = merge.survey_setups(files)
+        for s in setups:
+            log.info("setup %s: %d files, %d channels", s["name"], len(s["files"]),
+                     len(s["wavelength"]))
+        merged = {}
+        for setup in setups:
+            sfiles = set(setup["files"])
+            for star in sorted(set(star_of)):
+                star_files = [f for f, a in zip(files, star_of) if a == star and f in sfiles]
+                if star_files:
+                    merged[(setup["name"], star)] = merge.merge_star(star_files, star)
+                    log.debug("  merged %s / %s: %d files", setup["name"], star, len(star_files))
+
+    with timed(log, "C deepclean", timings):
+        cleaned = []
+        for (setup, star), (_, tables, flux) in merged.items():
+            res = deepclean.deepclean(tables, flux, legacy_quirks=legacy)
+            for ext in ("OI_VIS2", "OI_T3"):
+                keep, flag = res[ext]
+                nonempty = ~flag.all(axis=1)
+                counts = {k: sum(1 for r in v if nonempty[r]) for k, v in res["reasons"][ext].items()}
+                tests = ", ".join(f"{k} {n}" for k, n in sorted(counts.items()) if n)
+                log.info("  %-14s %-7s removed %3d/%3d (%4.1f%%)%s", star, ext,
+                         int((~keep & nonempty).sum()), int(nonempty.sum()),
+                         100 * (~keep & nonempty).sum() / max(nonempty.sum(), 1),
+                         f": {tests}" if tests else "")
+            nan_amp = len(res["nan"]["OI_T3"]["T3AMP"])
+            if nan_amp:
+                log.debug("  %-14s OI_T3   T3AMP set to NaN on %d rows", star, nan_amp)
+            for ext, hits in res["hits"].items():
+                for test in ("visamperr", "visphierr", "vis2err", "t3amperr", "t3phierr"):
+                    if test in hits and not legacy:
+                        pipeline_warning(log, "%s %s: %d rows with %s > %gx typical",
+                                         star, ext, len(hits[test]), test, deepclean.ERR_FACTOR)
+            for ext in ("OI_VIS", "OI_VIS2", "OI_T3"):
+                n_inf = int(sum(np.isinf(np.asarray(tables[ext][c], float)).sum()
+                                for c in tables[ext].colnames
+                                if tables[ext][c].dtype.kind == "f" and tables[ext][c].ndim == 2))
+                if n_inf:
+                    pipeline_warning(log, "%s %s contains %d infinite values", star, ext, n_inf)
+            out = deepclean.apply_clean(tables, res, legacy_quirks=legacy)
+            out["OI_TARGET"] = tables["OI_TARGET"]
+            cleaned.append(out)
+
+    with timed(log, "D flatten", timings):
+        flat = flatten.flatten_night(cleaned, legacy_quirks=legacy)
+        alt, az, ha = flatten.chara_hor(flat["v2"]["RA"], flat["v2"]["DEC"], flat["v2"]["MJD"])
+        log.info("flat tables: %d V2, %d T3, %d VIS records", len(flat["v2"]), len(flat["t3"]),
+                 len(flat["vis"]))
+
+    if args.timing_json:
+        Path(args.timing_json).write_text(json.dumps(timings, indent=1))
+    log.info("total %.2f s", sum(timings.values()))
+    return 0
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+    setup_logging(-1 if args.quiet else args.verbose, args.log_file)
+    return run(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

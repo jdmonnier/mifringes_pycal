@@ -204,3 +204,17 @@ def test_robust_offline_and_ask():
 def test_db_rejects_name_on_two_stars():
     with pytest.raises(aliases.AliasError):
         aliases.check_alias_db(small_db(a={"names": ["x"]}, b={"names": ["x"]}))
+
+
+def test_logging_levels(capsys):
+    import logging
+    from mircx_pycal.log import TRACE, get_logger, pipeline_warning, setup_logging
+    lg = get_logger("test")
+    for verbosity, expect in ((-1, logging.WARNING), (0, logging.INFO), (1, logging.DEBUG),
+                              (2, TRACE)):
+        assert setup_logging(verbosity).level == expect
+    setup_logging(0)
+    lg.debug("hidden")
+    pipeline_warning(lg, "odd %s", "thing")
+    err = capsys.readouterr().err
+    assert "hidden" not in err and "## WARNING odd thing" in err

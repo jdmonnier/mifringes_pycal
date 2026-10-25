@@ -37,6 +37,9 @@ IDL = "/usr/local/bin/idl"
 XVFB = "/opt/X11/bin/Xvfb"
 DISPLAY = ":99"
 
+# Section boundaries (last script line of each section) for IDL timing prints.
+SECTION_ENDS = {"A": 197, "B": 388, "C": 449, "D": 556}
+
 PICKFILE_LINE = ('DIR_mircx_oifits=dialog_pickfile(/dir,path=dir0,'
                  'tit="Choose Directory to Process: ",get_path=get_path)')
 
@@ -103,7 +106,12 @@ def build_program(key):
     if pending:
         sys.exit(f"substitution targets not found: {list(pending)}")
     out = DUMPS / f"section_{key}.sav"
-    prog = (["auto=1", "xfer_plot=1"] + lines + ["; --- oracle epilogue ---"]
+    # timing prints after each section boundary (inserted from the end so indices hold)
+    for label, end in sorted(SECTION_ENDS.items(), key=lambda kv: -kv[1]):
+        if end <= len(lines):
+            lines.insert(end, f"print,'PYCAL_TIMER {label}',systime(1),format='(a,f20.3)'")
+    prog = (["auto=1", "xfer_plot=1", "print,'PYCAL_TIMER start',systime(1),format='(a,f20.3)'"]
+            + lines + ["; --- oracle epilogue ---"]
             + [f"{lab}:" for lab in sec["labels"]]
             + [f"save, {', '.join(sec['save'])}, filename='{out}'", "end"])
     path = STAGE / f"section_{key}.pro"
@@ -142,6 +150,9 @@ def run(key):
     if IDL_OUT.exists():
         shutil.copytree(IDL_OUT, snap)
     print(f"dump: {out}\nlog:  {log}\nfiles: {snap}")
+    stamps = [l.split()[1:] for l in log.read_text().splitlines() if l.startswith("PYCAL_TIMER")]
+    for (a, ta), (b, tb) in zip(stamps, stamps[1:]):
+        print(f"IDL time section {b}: {float(tb) - float(ta):8.2f} s")
 
 
 if __name__ == "__main__":

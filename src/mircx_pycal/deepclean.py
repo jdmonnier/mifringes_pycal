@@ -24,7 +24,10 @@ the closure phase (OIFITS 2 per-quantity invalidation).
 """
 import numpy as np
 
+from .log import TRACE, get_logger
 from .merge import idl_median
+
+log = get_logger(__name__)
 
 F32 = np.float32
 _FWHM_TO_SIGMA = F32(2.0) * np.sqrt(F32(2.0) * np.log(F32(2.0)))  # float32, as IDL
@@ -400,6 +403,9 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
                 if not len(failed):
                     continue
             table_hits.setdefault(name, set()).update(int(r) for r in failed)
+            log.debug("test %-10s rows %s: %d fail (%s)", name, rows[:1].tolist(), len(failed),
+                      action)
+            log.log(TRACE, "test %s failed rows %s", name, np.asarray(failed).tolist())
             if action == "warn":
                 continue  # recorded in hits only (suspected pipeline problem)
             if action == "remove":

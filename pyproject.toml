@@ -5,6 +5,9 @@ description = "Python port of the MIRC-X IDL calibration pipeline (mircx_cal.scr
 requires-python = ">=3.11"
 dependencies = ["numpy", "scipy", "astropy", "astroquery"]
 
+[project.scripts]
+pycal = "mircx_pycal.cli:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 

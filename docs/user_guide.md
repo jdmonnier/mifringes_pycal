@@ -18,8 +18,30 @@ corresponding step is ported.
 
 ## Quick start (automatic mode)
 
-*(pending)* Automatic mode asks no questions and opens no windows. It writes
-calibrated OIFITS files and PDF summary plots to `<night>/MIFRINGES_PYCAL/`.
+```
+pycal /path/to/night/oifits_dir            # or: python -m mircx_pycal.cli ...
+```
+
+Automatic mode asks no questions and opens no windows. *(So far it runs the steps up to
+assembling the night's data and reports what it did; writing calibrated OIFITS and PDF
+summaries to `<night>/MIFRINGES_PYCAL/` comes with the remaining steps.)*
+
+Useful options:
+
+| Option | Effect |
+|---|---|
+| `-q` | warnings only |
+| *(default)* | one line per step and star (files, setups, rows removed by each test, timing) |
+| `-v` | details of each test and decision |
+| `-vv` | everything, including per-row detail |
+| `--log-file run.log` | also write the log (at least `-v` detail) to a file |
+| `--simbad-cache cache.json` | keep SIMBAD answers, so re-runs work offline and are repeatable |
+| `--alias-db aliases.json` | use your own alias database |
+| `--legacy-quirks` | reproduce the IDL pipeline exactly, known bugs included |
+| `--timing-json t.json` | write the time taken by each step |
+
+Lines starting with `## WARNING` point to suspected problems in the reduction pipeline's
+output (e.g. infinite values, error bars far larger than usual); they never stop the run.
 
 ## Step by step
 
