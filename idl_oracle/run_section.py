@@ -38,7 +38,8 @@ XVFB = "/opt/X11/bin/Xvfb"
 DISPLAY = ":99"
 
 # Section boundaries (last script line of each section) for IDL timing prints.
-SECTION_ENDS = {"A": 197, "B": 388, "C": 449, "D": 556}
+SECTION_ENDS = {"A": 197, "B": 388, "C": 449, "D": 556, "E": 783}
+STUBS = Path(__file__).resolve().parent / "stubs"  # library dialogs answered by defaults
 
 PICKFILE_LINE = ('DIR_mircx_oifits=dialog_pickfile(/dir,path=dir0,'
                  'tit="Choose Directory to Process: ",get_path=get_path)')
@@ -80,6 +81,18 @@ SECTIONS = {
         save=["all_files", "prefix_l2", "target_string", "airpaths", "v2", "t3", "vis",
               "tel_alt", "tel_az", "tel_ha"],
     ),
+    # Section E: dialogs return their defaults (stubs/): all stars as targets, known
+    # calibrators as calibrators; no alternative models. VizieR queried live.
+    "E": dict(
+        end=783,
+        subs={PICKFILE_LINE: f"DIR_mircx_oifits='{INPUT}/'",
+              "read,ans_deepclean": "ans_deepclean='y'",
+              "read,ans_purge": "ans_purge='y'",
+              "read,'Y or <N> : ',dummy": "dummy='N'"},
+        labels=[],
+        stubs=True,
+        save=["targets", "headers", "udh", "udh_err", "sptypes", "listnames", "v2", "t3"],
+    ),
 }
 
 
@@ -110,7 +123,8 @@ def build_program(key):
     for label, end in sorted(SECTION_ENDS.items(), key=lambda kv: -kv[1]):
         if end <= len(lines):
             lines.insert(end, f"print,'PYCAL_TIMER {label}',systime(1),format='(a,f20.3)'")
-    prog = (["auto=1", "xfer_plot=1", "print,'PYCAL_TIMER start',systime(1),format='(a,f20.3)'"]
+    pre = [f"!path='{STUBS}:'+!path"] if sec.get("stubs") else []
+    prog = (pre + ["auto=1", "xfer_plot=1", "print,'PYCAL_TIMER start',systime(1),format='(a,f20.3)'"]
             + lines + ["; --- oracle epilogue ---"]
             + [f"{lab}:" for lab in sec["labels"]]
             + [f"save, {', '.join(sec['save'])}, filename='{out}'", "end"])
