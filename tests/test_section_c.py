@@ -80,6 +80,8 @@ def test_idl_helpers():
                                [0, 0.146446615, 0.5, 0.853553414, 1, 0.853553295, 0.5,
                                 0.146446496], atol=5e-9)
     assert deepclean._interpol(np.array([10., 20., 30.]), np.array([.6, .8, 1.]), .5) == pytest.approx(5.0)
+    # decreasing x (calc_syserr's chi2 curve)
+    assert deepclean._interpol(np.array([0., 1., 2.]), np.array([3., 2., 0.5]), 1.0) == pytest.approx(5 / 3)
 
 
 def test_flux_dropouts_downward_only_per_block():

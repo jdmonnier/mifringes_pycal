@@ -249,6 +249,13 @@ Fixed path:
   IDL lumps the whole transfer-function error (incl. its random part) into the
   not-averaged term.
 
+- Validation notes (G): IDL stores plot scale factors (1, 1/2, 1/3...) in v2_cal/t3_cal of
+  target-only stars - cosmetic for the clicking GUI (science lead); excluded from checks,
+  idea kept for the new GUI. IDL INTERPOL on the decreasing chi2 curve in calc_syserr
+  works via VALUE_LOCATE on decreasing vectors (now in deepclean._interpol). Grouping in
+  caltables uses TARGET_ID renumbered by merge_oidata (1, 0, 2, 3, ...), which sets the
+  order of random draws. Legacy alt/az uses the exact eq2hor port (astrolib.py).
+
 ## Section F: run settings (agreed 2026-10-25)
 
 - Averaging time (`--avg-time`, default 10 min) and run identifier (`--id`); the XFER

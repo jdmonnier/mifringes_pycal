@@ -17,8 +17,8 @@ Status: written section by section as the port proceeds. Sections marked
 3. Data cleaning
 4. Assembling the night's data set
 5. Target and calibrator selection; calibrator diameters
-6. Calibrator visibility models *(pending)*
-7. Transfer function *(pending)*
+6. Calibrator visibility models
+7. Transfer function
 8. Block averaging *(pending)*
 9. Calibration of SPLIT and AVG products *(pending)*
 
@@ -251,6 +251,50 @@ sao 11438, sao 68616; the IDL calibrator file additionally made the Cepheid DL C
 **IDL behaviour (`--legacy-quirks`).** Diameters from `mircx_calibrators.txt` (H-band UD,
 one per star, also for K-band data); catalogue lookups by name within 1′.
 
+## 6. Calibrator visibility models
+
+*IDL: `mircx_calibmodels.pro`, `uv_uniform_ellipse.pro`, `uniform_ellipse_*data.pro`.*
+
+Each calibrator's expected V², closure phase and T3 amplitude are computed from its model
+(so far a uniform disk) at the (u, v) of every measurement. The model uncertainty is the
+standard deviation over 100 draws of the model parameters within their errors (draw 0 is
+the nominal model); for closure phases, of the angular differences from the nominal value.
+
+## 7. Transfer function
+
+*IDL: `mircx_transferfunction.pro` with `mircx_calc_syserr`, `mircx_v2_calchunkavg`,
+`mircx_t3_calchunkavg`, `mircxblocksplitter`, `caltables_vis2_v2(_fast)`,
+`caltables_t3_v2(_fast)`, `mircx_smartgroups`, `mircx_complex_avg`.*
+
+Done separately for each baseline (V²) or triangle (closure phase, T3 amplitude) and each
+spectral channel.
+
+1. **Systematic error per calibrator:** the extra error (searched on a grid of 0–200% of
+   the weighted mean, interpolated) that brings that calibrator's measured/model values to
+   a reduced χ² of 1.
+2. **Calibrator chunks:** each calibrator visit (new visit after a 20-minute gap or a change
+   of star) is split into at most three pieces, each averaged with error weights (complex
+   averaging with Monte-Carlo errors for T3).
+3. **Transfer function at each measurement:** a weighted mean of the chunks' measured/model
+   values (complex for T3). Weights: Gaussian in time (scale 2 h for V², 3 h for T3),
+   Gaussian in angular distance on the sky computed from altitude/azimuth (20°, 30°), and
+   1/error² (error floors 0.025 in V², 0.05 in T3 amplitude); no weight below e⁻⁹.
+   Targets are evaluated in groups of up to 15 minutes.
+4. **Uncertainty:** bootstrap over the calibrator chunks, each draw also perturbing the
+   values by their measurement, model and systematic errors.
+5. **Stars that are both target and calibrator** are recalibrated without themselves
+   (leave-one-out), with doubled scales; with no other calibrator their errors are set to
+   zero (marking them unusable).
+6. Points of a baseline/triangle and channel without any calibrator are flagged.
+
+*IDL behaviour (`--legacy-quirks`, reproduced exactly):* 20 bootstrap draws; one diameter
+draw shared by all calibrators; closure phases weighted also by T3-amplitude errors; when
+the median closure-phase error exceeds 10°, scales switch to 10 h / 90° for all later
+triangles and channels; T3 systematic computed on raw T3 amplitudes; the χ² search uses
+unfloored errors. *(Planned for the default path, see decisions.md: seeded and larger
+bootstrap, phase-only weights for closure phases, per-triangle reset, T3 systematic on
+amplitude/model, separate calibrator error component, automatic per-night scale tuning.)*
+
 ## Validation
 
 Each step is compared with the IDL pipeline run on the same data (`idl_oracle/`), with
@@ -258,7 +302,10 @@ Each step is compared with the IDL pipeline run on the same data (`idl_oracle/`)
 and MYSTIC 2022Aug21 (K band, 10 channels, 243 files). For both nights the IDL run
 reproduces the stored 2024 products bit for bit; Python matches the IDL to the
 tolerances in `docs/decisions.md` (sections 1–4: exactly, except single-precision
-baseline lengths and the refraction-free altitude, see section 4).
+baseline lengths and the refraction-free altitude, see section 4). For the Monte-Carlo
+steps (sections 6–7) the IDL run reads its random numbers from a shared file, so the
+Python reproduces the same draws: transfer functions and their bootstrap errors agree to
+10⁻⁵ (closure phases to 10⁻⁵ degree).
 
 ## Departures from IDL
 

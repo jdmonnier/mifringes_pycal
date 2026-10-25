@@ -53,37 +53,37 @@ Generated from a static call-graph scan of `/Users/monnier/Subversion/MIRCX/DRS/
 | S2 Conditioning | `purge_oiwavelength` | 152 | `Libraries/OI-Fitting/purge_oiwavelength.pro` | ported (C, legacy) |
 | S2 Conditioning | `oidata_robust_smooth` | 95 | `Libraries/OI-data/oidata_robust_smooth.pro` | ported (C, legacy) |
 | S2 Conditioning | `mircx_gdt` | 50 | `MIRCX/DRS/mircx_gdt.pro` | ported (C, legacy) |
-| S3 Models, geometry, math helpers | `mircx_calibmodels` | 117 | `MIRCX/DRS/mircx_calibmodels.pro` | todo |
+| S3 Models, geometry, math helpers | `mircx_calibmodels` | 117 | `MIRCX/DRS/mircx_calibmodels.pro` | ported (G, legacy) |
 | S3 Models, geometry, math helpers | `image_t3data` | 74 | `Libraries/OI-Fitting/image_t3data.pro` | todo |
-| S3 Models, geometry, math helpers | `uv_uniform_ellipse` | 62 | `Libraries/OI-Fitting/uv_uniform_ellipse.pro` | todo |
+| S3 Models, geometry, math helpers | `uv_uniform_ellipse` | 62 | `Libraries/OI-Fitting/uv_uniform_ellipse.pro` | ported (G, legacy) |
 | S3 Models, geometry, math helpers | `image_vis2data` | 51 | `Libraries/OI-Fitting/image_vis2data.pro` | todo |
 | S3 Models, geometry, math helpers | `binary_bw_t3data` | 48 | `Libraries/OI-Fitting/binary_bw_t3data.pro` | todo |
-| S3 Models, geometry, math helpers | `angle_diff` | 44 | `Libraries/OI-data/angle_diff.pro` | todo |
-| S3 Models, geometry, math helpers | `uniform_ellipse_t3data` | 42 | `Libraries/OI-Fitting/uniform_ellipse_t3data.pro` | todo |
+| S3 Models, geometry, math helpers | `angle_diff` | 44 | `Libraries/OI-data/angle_diff.pro` | ported (G, legacy) |
+| S3 Models, geometry, math helpers | `uniform_ellipse_t3data` | 42 | `Libraries/OI-Fitting/uniform_ellipse_t3data.pro` | ported (G, legacy) |
 | S3 Models, geometry, math helpers | `vlti_hor` | 41 | `MIRCX/DRS/vlti_hor.pro` | todo |
 | S3 Models, geometry, math helpers | `uniform_disk` | 41 | `Libraries/OI-Fitting/uniform_disk.pro` | todo |
 | S3 Models, geometry, math helpers | `chara_hor` | 38 | `MIRCX/DRS/chara_hor.pro` | ported (D; legacy via `astrolib.py` eq2hor chain) |
-| S3 Models, geometry, math helpers | `uniform_ellipse_vis2data` | 37 | `Libraries/OI-Fitting/uniform_ellipse_vis2data.pro` | todo |
+| S3 Models, geometry, math helpers | `uniform_ellipse_vis2data` | 37 | `Libraries/OI-Fitting/uniform_ellipse_vis2data.pro` | ported (G, legacy) |
 | S3 Models, geometry, math helpers | `binary_bw_vis2data` | 35 | `Libraries/OI-Fitting/binary_bw_vis2data.pro` | todo |
 | S3 Models, geometry, math helpers | `binary_bw_cvis` | 32 | `Libraries/OI-Fitting/binary_bw_cvis.pro` | todo |
-| S3 Models, geometry, math helpers | `wtd_mean` | 27 | `Libraries/OI-data/wtd_mean.pro` | todo |
+| S3 Models, geometry, math helpers | `wtd_mean` | 27 | `Libraries/OI-data/wtd_mean.pro` | ported (G, legacy) |
 | S3 Models, geometry, math helpers | `rad2mas` | 10 | `Libraries/JDM_Misc/rad2mas.pro` | todo |
-| S3 Models, geometry, math helpers | `mod360` | 10 | `Libraries/JDM_Misc/mod360.pro` | todo |
-| S3 Models, geometry, math helpers | `mas2rad` | 10 | `Libraries/JDM_Misc/mas2rad.pro` | todo |
-| S4 Transfer function | `mircx_transferfunction` | 1338 | `MIRCX/DRS/mircx_transferfunction.pro` | todo |
-| S4 Transfer function | `mircx_smartgroups` | 156 | `MIRCX/DRS/mircx_smartgroups.pro` | todo |
-| S4 Transfer function | `caltables_t3_v2` | 147 | `MIRCX/DRS/caltables_t3_v2.pro` | todo |
-| S4 Transfer function | `caltables_vis2_v2` | 129 | `MIRCX/DRS/caltables_vis2_v2.pro` | todo |
-| S4 Transfer function | `mircx_t3_calchunkavg` | 89 | `MIRCX/DRS/mircx_t3_calchunkavg.pro` | todo |
-| S4 Transfer function | `mircx_v2_calchunkavg` | 76 | `MIRCX/DRS/mircx_v2_calchunkavg.pro` | todo |
-| S4 Transfer function | `caltables_t3_v2_fast` | 53 | `MIRCX/DRS/caltables_t3_v2_fast.pro` | todo |
-| S4 Transfer function | `caltables_vis2_v2_fast` | 51 | `MIRCX/DRS/caltables_vis2_v2_fast.pro` | todo |
-| S4 Transfer function | `mircx_calc_syserr` | 37 | `MIRCX/DRS/mircx_calc_syserr.pro` | todo |
+| S3 Models, geometry, math helpers | `mod360` | 10 | `Libraries/JDM_Misc/mod360.pro` | ported (G, legacy) |
+| S3 Models, geometry, math helpers | `mas2rad` | 10 | `Libraries/JDM_Misc/mas2rad.pro` | ported (G, legacy) |
+| S4 Transfer function | `mircx_transferfunction` | 1338 | `MIRCX/DRS/mircx_transferfunction.pro` | ported (G, legacy) |
+| S4 Transfer function | `mircx_smartgroups` | 156 | `MIRCX/DRS/mircx_smartgroups.pro` | ported (G, legacy) |
+| S4 Transfer function | `caltables_t3_v2` | 147 | `MIRCX/DRS/caltables_t3_v2.pro` | ported (G, legacy) |
+| S4 Transfer function | `caltables_vis2_v2` | 129 | `MIRCX/DRS/caltables_vis2_v2.pro` | ported (G, legacy) |
+| S4 Transfer function | `mircx_t3_calchunkavg` | 89 | `MIRCX/DRS/mircx_t3_calchunkavg.pro` | ported (G, legacy) |
+| S4 Transfer function | `mircx_v2_calchunkavg` | 76 | `MIRCX/DRS/mircx_v2_calchunkavg.pro` | ported (G, legacy) |
+| S4 Transfer function | `caltables_t3_v2_fast` | 53 | `MIRCX/DRS/caltables_t3_v2_fast.pro` | ported (G, legacy) |
+| S4 Transfer function | `caltables_vis2_v2_fast` | 51 | `MIRCX/DRS/caltables_vis2_v2_fast.pro` | ported (G, legacy) |
+| S4 Transfer function | `mircx_calc_syserr` | 37 | `MIRCX/DRS/mircx_calc_syserr.pro` | ported (G, legacy) |
 | S4 Transfer function | `mircx_uniq_blocks` | 32 | `MIRCX/DRS/mircx_uniq_blocks.pro` | todo |
 | S4 Transfer function | `mirc_uniq_blocks` | 32 | `MIRCX/DRS/mirc_uniq_blocks.pro` | todo |
-| S4 Transfer function | `mircxblocksplitter` | 30 | `MIRCX/DRS/mircxblocksplitter.pro` | todo |
+| S4 Transfer function | `mircxblocksplitter` | 30 | `MIRCX/DRS/mircxblocksplitter.pro` | ported (G, legacy) |
 | S5 SPLIT/AVG calibration | `mircx_blockavg` | 125 | `MIRCX/DRS/mircx_blockavg.pro` | todo |
-| S5 SPLIT/AVG calibration | `mircx_complex_avg` | 50 | `MIRCX/DRS/mircx_complex_avg.pro` | todo |
+| S5 SPLIT/AVG calibration | `mircx_complex_avg` | 50 | `MIRCX/DRS/mircx_complex_avg.pro` | ported (G, legacy) |
 | S9 Utility (XC_Misc etc.; likely NumPy idiom) | `which` | 281 | `Libraries/XC_Misc/which.pro` | todo |
 | S9 Utility (XC_Misc etc.; likely NumPy idiom) | `str_replace` | 113 | `MIRCX/DRS/str_replace.pro` | ported (A) |
 | S9 Utility (XC_Misc etc.; likely NumPy idiom) | `ellipse` | 112 | `Libraries/XC_Misc/ellipse.pro` | todo |

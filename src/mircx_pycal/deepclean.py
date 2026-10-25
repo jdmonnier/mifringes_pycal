@@ -55,11 +55,16 @@ def idl_sub(a, idx):
 
 
 def _interpol(v, x, u):
-    """IDL INTERPOL(v, x, u), linear, scalar u: extrapolates from the end intervals."""
+    """IDL INTERPOL(v, x, u), linear, scalar u: extrapolates from the end intervals.
+    x may be increasing or decreasing (IDL VALUE_LOCATE handles both)."""
     m = len(x)
     if m < 2:
         return np.nan
-    s = min(max(np.searchsorted(x, u, side="right") - 1, 0), m - 2)
+    if x[-1] < x[0]:   # VALUE_LOCATE on a decreasing vector: x[s] >= u > x[s+1]
+        s = int(np.sum(np.asarray(x) >= u)) - 1
+    else:
+        s = int(np.searchsorted(x, u, side="right")) - 1
+    s = min(max(s, 0), m - 2)
     diff = v[s + 1] - v[s]
     with np.errstate(divide="ignore", invalid="ignore"):
         return (u - x[s]) * diff / (x[s + 1] - x[s]) + v[s]
