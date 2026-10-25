@@ -5,7 +5,7 @@ generated main program, dialog calls are replaced by scripted answers (listed in
 SECTIONS), missing goto targets get stub labels, and a SAVE is appended. IDL runs
 under Xvfb so no window reaches the user's screen.
 
-Usage:  python idl_oracle/run_section.py A
+Usage:  python idl_oracle/run_section.py A [--night mystic_2022aug21]
 """
 import os
 import shutil
@@ -18,12 +18,20 @@ REPO = Path(__file__).resolve().parents[1]
 SCRIPT = Path("/Users/monnier/Subversion/MIRCX/DRS/mircx_cal.script")
 SUPPORT = Path("/Users/monnier/Subversion/Users/MIRCX_files")
 SUPPORT_FILES = ["mircx_aliasfile.txt", "mircx_calibrators.txt", "chara_xyz.txt"]
-CORPUS = Path("/Volumes/MYSTICRAID6/DATA/MIRCX_MYSTIC_REDUCED/MIRCX/2023Jul26/"
-              "oifits_jdm_normal_2024Mar14")
-STAGE = REPO / "run_outputs" / "shepard"
-INPUT = STAGE / "input"      # symlinks to the 180 root *_oifits.fits
+RAID = Path("/Volumes/MYSTICRAID6/DATA/MIRCX_MYSTIC_REDUCED")
+NIGHTS = {  # name -> directory of pipeline *_oifits.fits (read-only)
+    "shepard": RAID / "MIRCX/2023Jul26/oifits_jdm_normal_2024Mar14",
+    "mystic_2022aug21": RAID / "MYSTIC/2022Aug21/oifits_jdm_normal_2024Apr02_coh15",
+}
+NIGHT = "shepard"
+for _i, _a in enumerate(sys.argv):
+    if _a == "--night":
+        NIGHT = sys.argv[_i + 1]
+CORPUS = NIGHTS[NIGHT]
+STAGE = REPO / "run_outputs" / NIGHT
+INPUT = STAGE / "input"      # symlinks to the root *_oifits.fits
 WORK = STAGE / "work"        # IDL cwd: copies of support files (aliascheck may append)
-DUMPS = REPO / "idl_oracle" / "dumps"
+DUMPS = REPO / "idl_oracle" / "dumps" / NIGHT
 IDL_OUT = INPUT / "MIRCX_IDL"  # where the script writes (dir_l1)
 IDL = "/usr/local/bin/idl"
 XVFB = "/opt/X11/bin/Xvfb"
@@ -76,7 +84,7 @@ def stage_inputs():
     INPUT.mkdir(parents=True, exist_ok=True)
     WORK.mkdir(parents=True, exist_ok=True)
     files = sorted(CORPUS.glob("*_oifits.fits"))
-    assert len(files) == 180, len(files)
+    assert files, f"no *_oifits.fits in {CORPUS}"
     for f in files:
         link = INPUT / f.name
         if not link.is_symlink():

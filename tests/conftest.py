@@ -10,19 +10,19 @@ DUMPS = REPO / "idl_oracle" / "dumps"
 FIXTURES = REPO / "tests" / "fixtures"
 
 
-def load_dump(section):
-    """Load idl_oracle/dumps/section_<X>.sav; skip if the oracle has not been run."""
-    path = DUMPS / f"section_{section}.sav"
+def load_dump(section, night="shepard"):
+    """Load idl_oracle/dumps/<night>/section_<X>.sav; skip if the oracle has not been run."""
+    path = DUMPS / night / f"section_{section}.sav"
     if not path.exists():
-        pytest.skip(f"run: python idl_oracle/run_section.py {section}")
+        pytest.skip(f"run: python idl_oracle/run_section.py {section} --night {night}")
     return {k: (v.decode() if isinstance(v, bytes) else v) for k, v in readsav(path).items()}
 
 
-def oracle_dir(section):
+def oracle_dir(section, night="shepard"):
     """Snapshot of the IDL output directory after `section` (idl_oracle/run_section.py)."""
-    path = REPO / "run_outputs" / "shepard" / f"l1_{section}"
+    path = REPO / "run_outputs" / night / f"l1_{section}"
     if not path.is_dir():
-        pytest.skip(f"run: python idl_oracle/run_section.py {section}")
+        pytest.skip(f"run: python idl_oracle/run_section.py {section} --night {night}")
     return path
 
 
