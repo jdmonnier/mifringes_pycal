@@ -10,8 +10,10 @@ from mircx_pycal.idlstr import string_vector
 
 
 @pytest.fixture(scope="module")
-def idl():
-    return load_dump("A")
+def idl(night):
+    d = load_dump("A", night)
+    d["night"] = night
+    return d
 
 
 @pytest.fixture(scope="module")
@@ -47,7 +49,7 @@ def test_target_names(idl, input_dir):
 
 
 def test_aliases(idl, input_dir):
-    recorded = json.loads((FIXTURES / "simbad_shepard.json").read_text())
+    recorded = json.loads((FIXTURES / f"simbad_{idl['night']}.json").read_text())
     table = aliases.read_alias_table(os.path.join(input_dir, "..", "work", "mircx_aliasfile.txt"))
     got = aliases.resolve_aliases(strings(idl["target_string"]), table,
                                   simbad=lambda q: recorded[q])
@@ -118,13 +120,15 @@ def test_json_db_matches_old_text_file(db):
 
 
 def test_idl_method_with_json_db_reproduces_idl(idl, db):
-    recorded = json.loads((FIXTURES / "simbad_shepard.json").read_text())
+    recorded = json.loads((FIXTURES / f"simbad_{idl['night']}.json").read_text())
     got = aliases.resolve_aliases(strings(idl["target_string"]), aliases.alias_pairs(db),
                                   simbad=lambda q: recorded[q])
     assert got == strings(idl["alias_string"])
 
 
 def test_robust_method_on_shepard_no_warnings(idl, input_dir, db):
+    if idl["night"] != "shepard":
+        pytest.skip("SIMBAD cache recorded for Shepard only")
     files = strings(idl["unmerged_files"])
     sim = aliases.Simbad(FIXTURES / "simbad_cache_shepard.json")
     sim.cache_path = None  # read-only: never write the fixture

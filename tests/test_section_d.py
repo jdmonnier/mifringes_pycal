@@ -19,8 +19,8 @@ COLS = {
 
 
 @pytest.fixture(scope="module")
-def night():
-    a = load_dump("A")
+def flat(night):
+    a = load_dump("A", night)
     files, aliases = strings(a["unmerged_files"]), strings(a["alias_string"])
     stars = []
     for alias in sorted(set(aliases), key=lambda s: s.replace(" ", "_")):
@@ -29,7 +29,7 @@ def night():
         cleaned = deepclean.apply_clean(tables, res, legacy_quirks=True)
         cleaned["OI_TARGET"] = tables["OI_TARGET"]
         stars.append(cleaned)
-    return stars, flatten.flatten_night(stars, legacy_quirks=True)
+    return stars, flatten.flatten_night(stars, legacy_quirks=True), night
 
 
 def _sta(arr):
@@ -44,9 +44,9 @@ def _sorted(arr, names):
 
 
 @pytest.mark.parametrize("kind", ["v2", "t3", "vis"])
-def test_flat_records_match_idl(night, kind):
-    idl = load_dump("D")[kind]
-    py = night[1][kind]
+def test_flat_records_match_idl(flat, kind):
+    idl = load_dump("D", flat[2])[kind]
+    py = flat[1][kind]
     assert len(py) == len(idl)
     oi, op = _sorted(idl, KEYS), _sorted(py, KEYS)
     for col in COLS[kind]:
@@ -65,18 +65,18 @@ def test_flat_records_match_idl(night, kind):
     assert targets == sorted({str(s).strip() for s in py["TARGET"]})
 
 
-def test_labels_and_prefix(night):
-    d = load_dump("D")
-    stars = night[0]
+def test_labels_and_prefix(flat):
+    d = load_dump("D", flat[2])
+    stars = flat[0]
     assert flatten.target_labels(stars) == strings(d["target_string"])
-    assert flatten.l2_prefix(stars[0]["OI_WAVELENGTH"]["EFF_WAVE"]) == d["prefix_l2"]
+    assert flatten.l2_prefix(stars[0]["OI_WAVELENGTH"]["EFF_WAVE"]) == d["prefix_l2"].strip()
     assert flatten.l2_prefix([2.2e-6], beamcomb="MYSTIC") == "MYSTIC_L2."
     with pytest.raises(ValueError):
         flatten.l2_prefix([2.2e-6], beamcomb="MIRC")
 
 
-def test_alt_az_close_to_idl(night):
-    d = load_dump("D")
+def test_alt_az_close_to_idl(flat):
+    d = load_dump("D", flat[2])
     v2 = d["v2"]
     alt, az, ha = flatten.chara_hor(v2["RA"], v2["DEC"], v2["MJD"])
     assert np.max(np.abs(alt - d["tel_alt"])) < 0.2

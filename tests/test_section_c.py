@@ -16,10 +16,10 @@ CHANNEL_COLS = {"VISAMP", "VISAMPERR", "VISPHI", "VISPHIERR", "VIS2DATA", "VIS2E
 
 
 @pytest.fixture(scope="module")
-def cleaned():
+def cleaned(night):
     """Python legacy deepclean + edge purge for every star, keyed by L1 file name."""
-    idl = load_dump("A")
-    oracle_dir("C")
+    idl = load_dump("A", night)
+    oracle_dir("C", night)
     files = strings(idl["unmerged_files"])
     if not Path(files[0]).exists():
         pytest.skip("staged inputs missing")
@@ -31,12 +31,16 @@ def cleaned():
         res = deepclean.deepclean_legacy(tables, flux)
         name = merge.l1_name(alias, tables["OI_VIS2"].meta["DATE-OBS"])
         out[name] = (tables, res)
+    out["_night"] = night
     return out
 
 
 def test_rows_values_and_flags_match_idl(cleaned):
-    l1 = oracle_dir("C")
-    for name, (tables, res) in cleaned.items():
+    l1 = oracle_dir("C", cleaned["_night"])
+    for name, value in cleaned.items():
+        if name.startswith("_"):
+            continue
+        tables, res = value
         with fits.open(l1 / name) as ref:
             nw = len(tables["OI_WAVELENGTH"])
             chans = deepclean.purge_edge_channels(nw)
@@ -59,7 +63,10 @@ def test_rows_values_and_flags_match_idl(cleaned):
 
 
 def test_reasons_cover_every_removed_row(cleaned):
-    for name, (_, res) in cleaned.items():
+    for name, value in cleaned.items():
+        if name.startswith("_"):
+            continue
+        _, res = value
         for ext in COLS:
             keep, _ = res[ext]
             logged = set().union(*res["reasons"][ext].values()) if res["reasons"][ext] else set()
@@ -107,6 +114,8 @@ def test_error_factor_rule_with_useful_floor():
 def test_fixed_path_shepard_rates(cleaned):
     """Regression for the agreed fixed path (deepclean v1, 2026-10-24): rows removed on
     Shepard, excluding rows already empty (closure phases: T3AMP-only NaN not counted)."""
+    if cleaned["_night"] != "shepard":
+        pytest.skip("rates recorded for Shepard")
     idl = load_dump("A")
     files, aliases = strings(idl["unmerged_files"]), strings(idl["alias_string"])
     cut = {"OI_VIS2": [0, 0], "OI_T3": [0, 0]}

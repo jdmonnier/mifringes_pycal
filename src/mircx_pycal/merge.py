@@ -80,8 +80,10 @@ def survey_setups(files, tol=WAVE_TOL):
 
 # --- per-file products --------------------------------------------------------
 def idl_median(values):
-    """IDL MEDIAN without /EVEN: NaNs ignored; for even counts the upper middle value."""
-    v = np.sort(np.asarray(values, float)[np.isfinite(values)])
+    """IDL MEDIAN without /EVEN: NaNs ignored (Inf kept, sorted as huge); for even counts
+    the upper middle value."""
+    values = np.asarray(values, float)
+    v = np.sort(values[~np.isnan(values)])
     return v[len(v) // 2] if len(v) else np.nan
 
 

@@ -22,9 +22,9 @@ COMPARE = {  # columns IDL writes, compared exactly (TIME separately)
 
 
 @pytest.fixture(scope="module")
-def idl():
-    d = load_dump("B")
-    d["l1"] = oracle_dir("B")
+def idl(night):
+    d = load_dump("B", night)
+    d["l1"] = oracle_dir("B", night)
     return d
 
 
@@ -37,7 +37,7 @@ def merged(idl):
     aliases = strings(idl["alias_string"])
     assert names == [inputs.target_name(f) for f in files]
     (setup,) = merge.survey_setups(files)
-    assert setup["name"] == "H_PRISM50" and setup["files"] == files
+    assert setup["files"] == files
     out = {}
     for alias in sorted(set(aliases)):
         star_files = [f for f, a in zip(files, aliases) if a == alias]
@@ -83,7 +83,8 @@ def test_time_seconds_since_0h(idl, merged):
 def test_flux_summary_matches_idl(idl, merged):
     for name, (_, _, flux, _) in merged.items():
         star = name.split(".")[2]
-        ref = fits.getdata(idl["l1"] / f"MIRCX_OIFLUX.2023Jul26.{star}.ALL.fits")
+        date = name.split(".")[1]
+        ref = fits.getdata(idl["l1"] / f"MIRCX_OIFLUX.{date}.{star}.ALL.fits")
         np.testing.assert_array_equal(flux, ref, err_msg=name)  # IDL (7,n) reads as (n,7)
 
 
@@ -91,7 +92,8 @@ def test_airpath_positions_match_idl(idl, merged):
     # Cart positions agree; MJD is MJD-OBS for every file by design (IDL mixed definitions).
     for name, (_, tables, _, files) in merged.items():
         star = name.split(".")[2]
-        ref = fits.getdata(idl["l1"] / f"MIRCX_AIRPATHS.2023Jul26.{star}.ALL.fits")
+        date = name.split(".")[1]
+        ref = fits.getdata(idl["l1"] / f"MIRCX_AIRPATHS.{date}.{star}.ALL.fits")
         ap = tables["NS_MI_AIRPATH"]
         pos = np.asarray(ap["CART_POS"]).reshape(len(files), 6)
         np.testing.assert_array_equal(pos, ref[:, 1:], err_msg=name)
@@ -122,3 +124,5 @@ def test_survey_splits_setups(tmp_path):
 def test_idl_median_even_takes_upper_middle():
     assert merge.idl_median([4.0, 1.0, 3.0, 2.0]) == 3.0
     assert merge.idl_median([1.0, np.nan, 2.0]) == 2.0
+    # Inf is not ignored (MYSTIC 2022Aug21 has flagged +inf VISAMP): sorted as huge
+    assert merge.idl_median([1.0, 2.0, 3.0, np.inf, np.inf, 0.5]) == 3.0

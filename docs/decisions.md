@@ -193,6 +193,14 @@ but `MYSTIC_L2` (checked MYSTIC/2022Aug21). Python: both prefixes from the instr
 with INSTR in MIRCX, MYSTIC, PIONIER, GRAVITY...; label `MIFRINGES_PYCAL`; no separate
 AIRPATHS/OIFLUX files (both inside L1).
 
+## Second oracle night: MYSTIC 2022Aug21 (oifits_jdm_normal_2024Apr02_coh15)
+
+243 files, K_PRISM49, 10 channels, BEAMCOMB='MYSTIC'. Today's IDL L1 (merged and cleaned)
+is bit-identical to the stored 2024 products. Sections A-D pass on both nights.
+Found by this night only: IDL MEDIAN ignores NaN but not Inf (sorted as huge); the
+pipeline writes flagged +inf VISAMP (e.g. TIC 216880966 OI_VIS row 223) - fixed in
+`merge.idl_median`; +inf in data is a candidate `## WARNING` (pipeline output).
+
 ## IDL bugs fixed in Python (no switch; identical results when the bug is not triggered)
 
 - Section B merges files per header name, not per alias: two header names for one star

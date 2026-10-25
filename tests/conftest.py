@@ -8,6 +8,13 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 DUMPS = REPO / "idl_oracle" / "dumps"
 FIXTURES = REPO / "tests" / "fixtures"
+NIGHTS = ["shepard", "mystic_2022aug21"]   # see idl_oracle/run_section.py NIGHTS
+
+
+@pytest.fixture(scope="module", params=NIGHTS)
+def night(request):
+    """Every IDL comparison runs once per oracle night."""
+    return request.param
 
 
 def load_dump(section, night="shepard"):
