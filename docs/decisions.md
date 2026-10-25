@@ -207,6 +207,13 @@ Compared on intermediates, so these do not affect acceptance.
   mircx_calibrators.txt values equal JSDC UDDH (e.g. HD 189462 0.385), i.e. H band.
   Pre-filled calibrator guess: in the DB, or JSDC CalFlag = 0 and not a Kervella binary
   candidate and SIMBAD type not variable/binary/emission-line.
+- Found while validating E: IDL's JSDC/Kervella lookups are by name within 1'. On MYSTIC
+  2022Aug21 JSDC returned two stars for DL Cas and sao 68616 with the *wrong* (neighbour)
+  star listed first at IDL's `read` prompt (oracle answers '1'); for SU Cyg (not in JSDC)
+  IDL took an A0 neighbour's 0.028 mas. Python: by position within 5", nearest, retry once.
+  IDL's name-based Kervella queries found nothing on either night; by position several
+  stars have entries. mircx_calibrators.txt contains the Cepheid DL Cas (CalFlag=4) and
+  sao 11350 (Kervella 10.3), so IDL's default made them calibrators.
 - IDL quirks: second SIMBAD alias pass per L1 file (redundant); JSDC UDDH used even for
   MYSTIC (K band); multiple catalogue matches and the alternative-model question stop at
   `read` (hang in auto); unknown calibrators appended to mircx_calibrators.txt (SVN dir);

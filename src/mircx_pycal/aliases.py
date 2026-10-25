@@ -215,7 +215,7 @@ def _simbad_info(name):
     from astroquery.simbad import Simbad as Q
 
     q = Q()
-    q.add_votable_fields("V")
+    q.add_votable_fields("V", "otype")
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         r = q.query_object(name)
@@ -225,7 +225,7 @@ def _simbad_info(name):
     return {"main_id": norm_name(str(r["main_id"][0])),
             "ids": [norm_name(str(i)) for i in ids["id"]],
             "ra": float(r["ra"][0]), "dec": float(r["dec"][0]),
-            "V": _masked_float(r["V"][0])}
+            "V": _masked_float(r["V"][0]), "otype": str(r["otype"][0])}
 
 
 def _simbad_neighbours(ra, dec, radius):
@@ -325,6 +325,21 @@ def _check_neighbours(name, info, simbad):
             warnings.warn(f"{name}: {n['main_id']} (V={n['V']:.1f}) lies {n['sep']:.1f}\" "
                           f"from {info['main_id']} (V={v0}); possible confusion",
                           AliasWarning)
+
+
+def star_simbad_info(star, db, simbad):
+    """SIMBAD info for a canonical star (via its names), or None (internal/unknown)."""
+    entry = db["stars"].get(star, {})
+    if entry.get("internal"):
+        return None
+    for name in [star] + entry.get("names", []):
+        try:
+            info = simbad.info(name)
+        except Exception:  # network down
+            return None
+        if info:
+            return info
+    return None
 
 
 def resolve_aliases_robust(names, db, simbad, radecs=None, ask=None):

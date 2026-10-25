@@ -40,6 +40,9 @@ DISPLAY = ":99"
 # Section boundaries (last script line of each section) for IDL timing prints.
 SECTION_ENDS = {"A": 197, "B": 388, "C": 449, "D": 556, "E": 783}
 STUBS = Path(__file__).resolve().parent / "stubs"  # library dialogs answered by defaults
+# Answers typed at IDL `read` prompts, per night (in order). MYSTIC 2022Aug21: JSDC returns
+# two stars near DL Cas (a cluster star first at 0.58', DL Cas second); choose DL Cas.
+READ_ANSWERS = {"mystic_2022aug21": ["1", "1"]}   # DL Cas, sao 68616: real star listed second
 
 PICKFILE_LINE = ('DIR_mircx_oifits=dialog_pickfile(/dir,path=dir0,'
                  'tit="Choose Directory to Process: ",get_path=get_path)')
@@ -152,7 +155,8 @@ def run(key):
     log = STAGE / f"section_{key}.log"
     try:
         with open(log, "w") as fh:
-            subprocess.run([IDL, "-quiet"], input=f".run {prog}\nexit\n", text=True,
+            answers = "".join(a + "\n" for a in READ_ANSWERS.get(NIGHT, []))
+            subprocess.run([IDL, "-quiet"], input=f".run {prog}\n{answers}exit\n", text=True,
                            cwd=WORK, env=env, stdout=fh, stderr=subprocess.STDOUT,
                            timeout=3600)
     finally:

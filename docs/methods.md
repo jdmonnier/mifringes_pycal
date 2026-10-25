@@ -16,7 +16,7 @@ Status: written section by section as the port proceeds. Sections marked
 2. Instrument setups and merging per star
 3. Data cleaning
 4. Assembling the night's data set
-5. Target and calibrator selection; calibrator diameters *(pending)*
+5. Target and calibrator selection; calibrator diameters
 6. Calibrator visibility models *(pending)*
 7. Transfer function *(pending)*
 8. Block averaging *(pending)*
@@ -207,6 +207,44 @@ identifies the combiner (`INSTRUME` reads `MIRCX` for both), cross-checked with 
 band; this sets the file prefixes (`MIRCX_L1/L2.` or `MYSTIC_L1/L2.`). Header
 conventions differ between instruments and are handled per instrument.
 
+## 5. Targets, calibrators and calibrator models
+
+*IDL: `mircx_cal.script` lines 557–783; `searchcalinfo.pro`, `readcalinfo.pro`.*
+
+**Catalogue information.** For each star (except internal sources) the pipeline looks
+up, by position within 5″ and with a local cache:
+- **JSDC v2** (Chelli et al. 2016; Bourges et al. 2017; VizieR II/346): uniform-disk (UD)
+  diameters per band (`UDDH`, `UDDK`, …), the limb-darkened diameter and its error, the
+  spectral type, and the JMMC calibrator flag `CalFlag` (0 = no known problem);
+- **Mérand et al. 2005** (A&A 433, 1155): precise UD diameters per band for 948 bright
+  stars (a copy is bundled with the package);
+- **Kervella et al. 2021** (A&A 657, A7): a binarity indicator from the proper-motion
+  anomaly (`snrPMaH2EG3b`);
+- the **SIMBAD object type**.
+
+**Pre-filled guess.** A star is proposed as calibrator if it is in the user's calibrator
+database, or if JSDC lists it with `CalFlag = 0`, Kervella's indicator is ≤ 3 and SIMBAD
+does not classify it as variable, binary or emission-line. Internal sources are neither
+targets nor calibrators. The guess is shown in a checklist to accept or edit (the
+default); `--auto` accepts it, `--calibrators`/`--targets` override it. All stars,
+calibrators included, are calibrated as targets; each calibrator is calibrated by the
+*other* calibrators to check the assumed diameters *(planned, with the calibration steps)*.
+
+**Calibrator models.** The calibrator database (JSON) holds any number of entries per
+star, each for one band, with a model (`ud`; *planned:* `ellipse`, `binary`, …), its
+parameters and errors, a source and a reference. The entry used is chosen by source —
+user > CHARA catalogue (future) > Mérand > JSDC — then newest, for the band of the data
+(H for MIRC-X, K for MYSTIC). Error of a JSDC UD diameter: the UD diameter times the
+fractional error of the limb-darkened diameter.
+
+**Results.** 2023Jul26: the guess selects HD 189462, HD 199693, HD 225172, SAO 52164,
+as used in the IDL reduction. MYSTIC 2022Aug21: HD 236430, HD 333533, TIC 216880966,
+sao 11438, sao 68616; the IDL calibrator file additionally made the Cepheid DL Cas
+(`CalFlag = 4`) and sao 11350 (Kervella indicator 10.3) calibrators.
+
+**IDL behaviour (`--legacy-quirks`).** Diameters from `mircx_calibrators.txt` (H-band UD,
+one per star, also for K-band data); catalogue lookups by name within 1′.
+
 ## Validation
 
 Each step is compared with the IDL pipeline run on the same data (`idl_oracle/`), with
@@ -224,6 +262,8 @@ baseline lengths and the refraction-free altitude, see section 4).
 - Alias table is JSON (`aliases.json`) instead of `mircx_aliasfile.txt`.
 - Robust alias resolution by default, with position, ambiguity and neighbour warnings.
 - L1/L2 file names use the instrument (`MYSTIC_L1`, …); IDL named MYSTIC L1 files `MIRCX_L1`.
+- Calibrators: catalogue-based guess, JSON database with per-band models and sources,
+  lookups by position within 5″ (IDL: text file, H band only, names within 1′).
 - Data cleaning redesigned (section 3); the IDL algorithm is kept as `--legacy-quirks`.
 - Files are merged per canonical star, not per header name (IDL could overwrite an L1 file
   when one star had two header names).

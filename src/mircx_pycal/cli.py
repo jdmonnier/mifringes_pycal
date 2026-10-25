@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import aliases, deepclean, flatten, inputs, merge
+from . import aliases, calibrators, deepclean, flatten, inputs, merge
 from .log import get_logger, pipeline_warning, setup_logging, timed
 
 log = get_logger("cli")
@@ -22,6 +22,14 @@ def build_parser():
     p.add_argument("night_dir", help="directory with the night's *_oifits.fits")
     p.add_argument("--alias-db", default=str(DEFAULT_ALIAS_DB), help="alias database (JSON)")
     p.add_argument("--simbad-cache", help="JSON cache for SIMBAD answers (offline re-runs)")
+    p.add_argument("--calibrator-db", help="calibrator database (JSON); catalogues used otherwise")
+    p.add_argument("--catalog-cache", help="JSON cache for VizieR catalogue answers")
+    p.add_argument("--legacy-calibrators", default="/Users/monnier/Subversion/Users/MIRCX_files/"
+                   "mircx_calibrators.txt", help="IDL calibrator file (legacy path only)")
+    p.add_argument("--auto", action="store_true",
+                   help="accept the pre-filled target/calibrator guess without asking")
+    p.add_argument("--calibrators", help="comma-separated calibrators (overrides the guess)")
+    p.add_argument("--targets", help="comma-separated targets (default: all non-internal stars)")
     p.add_argument("--legacy-quirks", action="store_true",
                    help="reproduce the IDL pipeline exactly, bugs included")
     p.add_argument("-v", "--verbose", action="count", default=0,
@@ -106,6 +114,46 @@ def run(args):
         alt, az, ha = flatten.chara_hor(flat["v2"]["RA"], flat["v2"]["DEC"], flat["v2"]["MJD"])
         log.info("flat tables: %d V2, %d T3, %d VIS records", len(flat["v2"]), len(flat["t3"]),
                  len(flat["vis"]))
+
+    with timed(log, "E targets+calibrators", timings):
+        stars = [str(t["OI_TARGET"]["TARGET"][0]).strip() for t in cleaned]
+        band = calibrators.band_of(cleaned[0]["OI_WAVELENGTH"]["EFF_WAVE"])
+        if legacy:
+            headers, _ = calibrators.legacy_selection(stars, args.legacy_calibrators)
+            log.info("calibrators (IDL file): %s",
+                     ", ".join(h["source"] for h in headers if h["calib"]) or "none")
+        else:
+            cdb = calibrators.load_db(args.calibrator_db)
+            cats = calibrators.Catalogs(args.catalog_cache)
+            sim = aliases.Simbad(args.simbad_cache)
+            internal, infos = {}, {}
+            for t, s in zip(cleaned, stars):
+                internal[s] = bool(db["stars"].get(s, {}).get("internal"))
+                if internal[s]:
+                    continue
+                ra, dec = float(t["OI_TARGET"]["RAEP0"][0]), float(t["OI_TARGET"]["DECEP0"][0])
+                sinfo = aliases.star_simbad_info(s, db, sim)
+                infos[s] = {"jsdc": cats.jsdc(ra, dec), "kervella": cats.kervella(ra, dec),
+                            "merand": cats.merand(ra, dec),
+                            "otype": sinfo.get("otype") if sinfo else None}
+            rows = calibrators.selection_table(stars, infos, cdb, band, internal)
+            if args.calibrators is not None:
+                chosen = {s.strip() for s in args.calibrators.split(",") if s.strip()}
+                for r in rows:
+                    r["calibrator"] = r["star"] in chosen
+            elif not args.auto:
+                rows = calibrators.choose_interactively(rows, band)
+            if args.targets is not None:
+                chosen = {s.strip() for s in args.targets.split(",") if s.strip()}
+                for r in rows:
+                    r["target"] = r["star"] in chosen
+            for line in calibrators.format_table(rows, band).splitlines():
+                log.info(line)
+            for r in rows:
+                if r["calibrator"] and r["entry"] is None:
+                    log.warning("%s chosen as calibrator but has no %s-band model", r["star"], band)
+            log.info("band %s; calibrators: %s", band,
+                     ", ".join(r["star"] for r in rows if r["calibrator"]) or "none")
 
     if args.timing_json:
         Path(args.timing_json).write_text(json.dumps(timings, indent=1))

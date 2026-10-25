@@ -77,6 +77,31 @@ With robust name resolution, the pipeline warns but carries on when:
 
 Internal sources (`STS`, `STS E`/`STS_E`) need no SIMBAD lookup.
 
+### 4. Choose targets and calibrators
+
+The pipeline proposes which stars are calibrators, from the catalogues (JSDC diameter and
+quality flag, Kervella binarity indicator, SIMBAD type) and your calibrator database, and
+shows a table:
+
+```
+  #  star             cal        UD_H (mas)  source  SpType       Kervella  why
+  0  HD 189462        [x]       0.385±0.010  jsdc    K3(III)             -  JSDC CalFlag=0
+  1  HD 198288        [ ]       0.415±0.011  jsdc    A3Ibep           12.9  JSDC CalFlag=6
+```
+
+Type the numbers of stars to toggle, then Enter to accept. Every star is also calibrated
+as a target. Options:
+
+| Option | Effect |
+|---|---|
+| `--auto` | accept the proposed calibrators without asking |
+| `--calibrators "HD 189462,SAO 52164"` | use exactly these calibrators |
+| `--targets "W Ser,HIP 101341"` | calibrate only these targets |
+| `--calibrator-db mycals.json` | your calibrator database (several models per star and band) |
+| `--catalog-cache cats.json` | keep catalogue answers for offline, repeatable re-runs |
+
+Check the Kervella column: a large value (> 3) suggests an unseen companion.
+
 ## Troubleshooting
 
 - **Unexpected or duplicated target names:** check `aliases.json`. Each name may
