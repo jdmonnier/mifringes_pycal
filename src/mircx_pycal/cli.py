@@ -212,8 +212,13 @@ def run(args):
                                            xf["v2"], xf["v2_xfer"], xf["t3"], xf["t3_xfer"],
                                            v2g, t3g, rng)
                 date_tag = merge.l1_name(h["source"], mtab["OI_VIS2"].meta["DATE-OBS"]).split(".")[1]
+                cinfo = calibrate.calinfo(h["source"], headers, xf, flatten.chara_hor_legacy)
+                calibrate.write_calinfo(
+                    out_dir / f"CALINFO.{date_tag}.{h['source'].replace(' ', '_')}."
+                              f"MIFRINGES_PYCAL.{ident}.txt", h["source"], cinfo)
                 common = {"OI_ARRAY": mtab["OI_ARRAY"], "OI_TARGET": mtab["OI_TARGET"],
-                          "OI_WAVELENGTH": tables["OI_WAVELENGTH"], "OI_VIS": tables["OI_VIS"]}
+                          "OI_WAVELENGTH": tables["OI_WAVELENGTH"], "OI_VIS": tables["OI_VIS"],
+                          "NS_MI_CALINFO": calibrate.calinfo_table(h["source"], cinfo)}
                 for kind, prod in (("SPLIT", split), ("AVG", avg)):
                     name = calibrate.l2_name(prefix, date_tag, h["source"], "MIFRINGES_PYCAL",
                                              ident, kind, args.avg_time)

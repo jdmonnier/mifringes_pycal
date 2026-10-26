@@ -45,6 +45,7 @@ Generated from a static call-graph scan of `/Users/monnier/Subversion/MIRCX/DRS/
 | S1 OIFITS I/O, merge, flatten | `get_fluordate` | 45 | `MIRCX/DRS/get_fluordate.pro` | ported (B) |
 | S1 OIFITS I/O, merge, flatten | `ri2at` | 43 | `Libraries/OI-data/ri2at.pro` | ported (D) |
 | S1 OIFITS I/O, merge, flatten | `appendcalinfo` | 31 | `MIRCX/DRS/appendcalinfo.pro` | todo |
+| K CALINFO | script lines 1504-1535 | 32 | `MIRCX/DRS/mircx_cal.script` | ported + extended (`calibrate.calinfo`; distances, diameters, references match IDL; adds weights, time separation, `NS_MI_CALINFO`) |
 | S1 OIFITS I/O, merge, flatten | `ri2at_fast` | 22 | `Libraries/OI-Fitting/ri2at_fast.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `readcalinfo` | 22 | `MIRCX/DRS/readcalinfo.pro` | ported (E, legacy) |
 | S1 OIFITS I/O, merge, flatten | `searchcalinfo` | 20 | `MIRCX/DRS/searchcalinfo.pro` | ported (E, legacy) |

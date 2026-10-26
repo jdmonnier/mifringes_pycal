@@ -388,8 +388,11 @@ def make_pdf(path, tables, title=""):
                     for ax in axs[len(rpage):].flat:
                         ax.set_visible(False)
                     for i, g in enumerate(rpage):
-                        sel = okb & (gidx == g)[:, None]   # each row: its own range, all blocks
-                        yl = panel_range(val[sel], e[sel], zero=phase,
+                        sel = okb & (gidx == g)[:, None]
+                        # each row: its own range over the blocks on this page (V2 can
+                        # change a lot over the night as the baseline rotates)
+                        onpage = sel & np.isin(blk, cpage)[:, None]
+                        yl = panel_range(val[onpage], e[onpage], zero=phase,
                                          limits=(-180, 180) if phase else None)
                         for j, b in enumerate(cpage):
                             ax = axs[i, j]

@@ -27,7 +27,8 @@ def chain(night):
     h = k["headers"]
     headers = [{"source": h["SOURCE"][i].decode().strip(), "calib": int(h["CALIB"][i]),
                 "target": int(h["TARGET"][i]), "calsize": float(h["CALSIZE"][i]),
-                "calsizeerr": float(h["CALSIZEERR"][i])} for i in range(len(h))]
+                "calsizeerr": float(h["CALSIZEERR"][i]), "special": int(h["SPECIAL"][i]),
+                "reference": h["REFERENCE"][i].decode().strip()} for i in range(len(h))]
     rng = transfer.StreamRNG(RNG_DIR / "normal_f32.bin", RNG_DIR / "uniform_f32.bin")
     xf = transfer.transfer_function(v2, t3, headers, ids, rng, flatten.chara_hor_legacy)
     v2g, t3g = calibrate.block_groups(xf["v2"], xf["t3"], headers, float(k["avg_time"]))
@@ -45,11 +46,11 @@ def chain(night):
                                    v2g, t3g, rng)
         avgname = strings(k["oifits_files_avg"])[i].split("/")[-1]
         products[hd["source"]] = (l1 / l1name, split, l1 / avgname, avg)
-    return k, v2g, t3g, products, night
+    return k, v2g, t3g, products, night, xf, headers
 
 
 def test_block_groups_match_idl(chain):
-    k, v2g, t3g, _, _ = chain
+    k, v2g, t3g = chain[:3]
     assert np.array_equal(v2g, k["v2_groups"])
     assert np.array_equal(t3g, k["t3_groups"])
 
@@ -160,3 +161,34 @@ def test_split_values_match_stored_2024(chain, night):
             assert v[0] < 0.05, (k_, v)
         elif "CP" in k_:
             assert v < 1.5, (k_, v)
+
+
+def _read_idl_calinfo(path):
+    """IDL CALINFO: name (a10), distance (f5.1), UD, err, reference."""
+    rows = []
+    for line in path.read_text().splitlines()[1:]:
+        f = line[10:].split()
+        rows.append((line[:10].strip(), float(f[0]), float(f[1]), float(f[2]),
+                     " ".join(f[3:])))
+    return rows
+
+
+def test_calinfo_matches_idl(chain):
+    """Script lines 1504-1535: same calibrators, sky distances (0.1 deg), diameters,
+    references; the added weights are fractions summing to 1 over the calibrators."""
+    flatten = pytest.importorskip("mircx_pycal.flatten")
+    _, _, _, products, night, xf, headers = chain
+    l1 = oracle_dir("K", night)
+    for star in products:
+        f = sorted(l1.glob(f"CALINFO.*.{star.replace(' ', '_')}.*.txt"))[0]
+        want = _read_idl_calinfo(f)
+        got = calibrate.calinfo(star, headers, xf, flatten.chara_hor_legacy)
+        assert len(got) == len(want), star
+        for g, (name, dist, ud, err, ref) in zip(got, want):
+            assert g["CALIBRATOR"][:10].strip() == name
+            assert abs(g["DIST_SKY"] - dist) <= 0.051, (star, name, g["DIST_SKY"], dist)
+            assert abs(g["UD"] - ud) < 1e-6 and abs(g["UD_ERR"] - err) < 1e-6
+            assert g["REFERENCE"] == ref
+        for col in ("V2_WEIGHT", "T3_WEIGHT"):
+            tot = sum(g[col] for g in got if np.isfinite(g[col]))
+            assert abs(tot - 1.0) < 1e-6, (star, col, tot)

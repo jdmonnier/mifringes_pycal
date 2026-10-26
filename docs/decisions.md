@@ -267,6 +267,19 @@ Fixed path:
   and for MYSTIC did not use DL Cas as calibrator (today's mircx_calibrators.txt does).
   Previous-badflag application is implemented (`calibrate.apply_previous_badflags`).
 
+## CALINFO (agreed 2026-10-26)
+
+- The science lead asked for the typical weight of each calibrator per target, not only
+  the distances, and for the information inside the OIFITS file. Weight = mean over the
+  target's unflagged points of the calibrator's fraction of the total transfer-function
+  weight, taken from the transfer function's main estimate after any time/sky-scale
+  switch and leave-one-out pass. V2 and T3 are reported separately.
+- Table name `NS_MI_CALINFO` (asked as "NS_CALINFO"; `NS_MI_` prefix as for all our custom
+  tables). Columns CALIBRATOR, DIST_SKY (deg), DIST_TIME (h), MODEL, UD, UD_ERR (mas),
+  V2_WEIGHT, T3_WEIGHT (fractions), REFERENCE; header TARGET. Written in SPLIT and AVG.
+- Text file: full names (IDL cuts them to 10 characters), plus time separation and
+  weights in %. IDL's columns match it (distance to 0.05 deg) on both nights.
+
 ## PDF summaries (`report.py`, port of `mircx_reduce_ps.pro`, 2026-10-25)
 
 - First version (one colour, small dots) rejected by the science lead as far worse than
@@ -275,7 +288,8 @@ Fixed path:
   rather than squeezed time blocks. Now: portrait; data in a colour + symbol pair per
   baseline/triangle (8 colour-blind-checked hues x 12 shapes, unique up to 24, then
   open symbols), models grey/black, colour key on the (u,v) and visibility pages.
-- Y scaling departs from IDL ([min, max] of all values): each panel (or block-page row)
+- Y scaling departs from IDL ([min, max] of all values): each panel (or block-page row,
+  over the blocks on that page, since V2 changes over the night as baselines rotate)
   scales to its points with error <= 3x the panel's median error, plus their median
   error and 8%; closure phase keeps 0 in view, clipped to +-180; points outside are open
   arrows at the edge. Rows and block columns are paginated evenly (<= 15 rows, <= 5

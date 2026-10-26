@@ -123,12 +123,25 @@ alias, propose the change as a pull request (the pipeline will be able to draft 
 you); a maintainer reviews it before it reaches everyone. Your own local file
 (`--calibrator-db`, `--alias-db`) always takes precedence.
 
+## Which calibrators were used
+
+`CALINFO.<date>.<star>.MIFRINGES_PYCAL.<id>.txt`, next to the calibrated files, lists
+for each calibrator:
+- its distance from the target, on the sky (degrees) and in time (hours);
+- its diameter and error, and the reference;
+- `V2wt%` and `T3wt%`: its typical share of the weight in this target's calibration.
+
+A calibrator with a share near 0 played almost no part. One with most of the weight
+deserves a careful look: if it is a binary or wrongly sized, the target's calibration
+inherits the problem. The same table is in each SPLIT and AVG file as the extension
+`NS_MI_CALINFO` (weights as fractions, 0–1).
+
 ## Reading the PDF summaries
 
 Each calibrated file `X.oifits` comes with `X.pdf`, laid out like the IDL pipeline's
 summaries (`mircx_reduce_ps`), in portrait. Each baseline or triangle has its own colour
-and symbol (keyed on the first two pages and named on every panel). Each panel is scaled
-to its well-measured points; noisier points beyond the range show as open arrows at the
+and symbol (keyed on the first two pages and named on every panel). Each panel (on the time-block pages: each row, over the
+blocks on that page) is scaled to its well-measured points; noisier points beyond the range show as open arrows at the
 edge.
 
 1. (u,v) coverage, in metres and in millions of wavelengths, with the main axes and

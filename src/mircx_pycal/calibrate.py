@@ -4,6 +4,8 @@ IDL: MIRCX/DRS/mircx_blockavg.pro (H); script lines 1068-1270 (J: SPLIT) and 127
 (K: AVG, CALINFO). Legacy path: exact IDL behaviour on the flat night tables (flatten.py)
 and the transfer function (transfer.py).
 """
+from pathlib import Path
+
 import numpy as np
 from astropy.io import fits
 from astropy.table import Table
@@ -236,10 +238,89 @@ def l2_name(prefix, date_tag, star, label, identifier, kind, avg_time=None):
     return f"{prefix}{date_tag}.{star1}.{label}.{identifier}.{tail}.oifits"
 
 
+def calinfo(star, headers, xf, hor):
+    """Calibrator summary for one target (script lines 1504-1535, CALINFO file), one row per
+    calibrator in header order. IDL columns: sky distance (deg) between the medians of the
+    target's and the calibrator's unflagged V2 (alt, az), UD diameter and error, reference
+    (special calibrators: code and parameters). Added (not in IDL): time separation of the
+    medians (h), the model, and each calibrator's typical weight in this target's transfer
+    function: mean over the target's unflagged points of its fraction of the total weight
+    (V2 and T3; from transfer_function's v2_share/t3_share)."""
+    v2, t3 = xf["v2"], xf["t3"]
+
+    def where(recs, name):
+        return np.flatnonzero((recs["TARGET"] == name) & ~recs["FLAG"])
+
+    def mean_share(recs, shares, cal):
+        fr = [shares[i].get(cal, 0.0) for i in where(recs, star) if shares[i] is not None]
+        return float(np.mean(fr)) if fr else np.nan
+
+    it = where(v2, star)
+    rows = []
+    for h in headers:
+        if h["calib"] != 1:
+            continue
+        ic = where(v2, h["source"])
+        dist = dtime = np.nan
+        if len(it) and len(ic):
+            alt_t, az_t, _ = hor(v2["RA"][it], v2["DEC"][it], v2["MJD"][it])
+            alt_c, az_c, _ = hor(v2["RA"][ic], v2["DEC"][ic], v2["MJD"][ic])
+            a_t, z_t, a_c, z_c = (idl_median(x) for x in (alt_t, az_t, alt_c, az_c))
+            d = np.pi / 180.0
+            c = (np.sin(a_c * d) * np.sin(a_t * d)
+                 + np.cos(a_c * d) * np.cos(a_t * d) * np.cos((z_c - z_t) * d))
+            dist = float(np.degrees(np.arccos(np.clip(c, -1.0, 1.0))))
+            dtime = float(abs(np.median(v2["MJD"][ic]) - np.median(v2["MJD"][it])) * 24.0)
+        special = int(h.get("special", 0) or 0)
+        rows.append({"CALIBRATOR": h["source"], "DIST_SKY": dist, "DIST_TIME": dtime,
+                     "MODEL": "UD" if special == 0 else f"special {special}",
+                     "UD": float(h["calsize"]) if special == 0 else np.nan,
+                     "UD_ERR": float(h["calsizeerr"]) if special == 0 else np.nan,
+                     "V2_WEIGHT": mean_share(v2, xf["v2_share"], h["source"]),
+                     "T3_WEIGHT": mean_share(t3, xf["t3_share"], h["source"]),
+                     "REFERENCE": str(h.get("reference", "") or "").strip()})
+    return rows
+
+
+CALINFO_UNITS = {"DIST_SKY": "deg", "DIST_TIME": "h", "UD": "mas", "UD_ERR": "mas"}
+
+
+def calinfo_table(star, rows):
+    """NS_MI_CALINFO binary table (custom OIFITS 2 extension) from calinfo() rows."""
+    cols = ("CALIBRATOR", "DIST_SKY", "DIST_TIME", "MODEL", "UD", "UD_ERR", "V2_WEIGHT",
+            "T3_WEIGHT", "REFERENCE")
+    tab = Table(rows=[[r[c] for c in cols] for r in rows] or None, names=cols,
+                dtype=[str, float, float, str, float, float, float, float, str])
+    for c, u in CALINFO_UNITS.items():
+        tab[c].unit = u
+    tab.meta["TARGET"] = star
+    tab.meta["COMMENT"] = "V2_WEIGHT, T3_WEIGHT: mean weight fraction at the target's points"
+    return tab
+
+
+def write_calinfo(path, star, rows):
+    """CALINFO text file: IDL's columns (full names, not cut to 10 characters) plus time
+    separation and typical V2/T3 weight (%)."""
+    w = max([len("Calibrator")] + [len(r["CALIBRATOR"]) for r in rows])
+    lines = [f"# Calibrators for {star}; weight = mean share of the transfer-function weight "
+             "at the target's points",
+             f"{'Calibrator':<{w}}  DIST_deg  DT_h  UD_mas     err_mas    V2wt%  T3wt%  "
+             "Reference/model"]
+    for r in rows:
+        ud = (f"{r['UD']:9.5f}  {r['UD_ERR']:9.5f}" if r["MODEL"] == "UD"
+              else f"{'':9}  {'':9}")
+        ref = r["REFERENCE"] if r["MODEL"] == "UD" else f"{r['MODEL']} {r['REFERENCE']}"
+        lines.append(f"{r['CALIBRATOR']:<{w}}  {r['DIST_SKY']:8.1f}  {r['DIST_TIME']:4.1f}  {ud}  "
+                     f"{100 * r['V2_WEIGHT']:5.1f}  {100 * r['T3_WEIGHT']:5.1f}  {ref}")
+    Path(path).write_text("\n".join(lines) + "\n")
+
+
 def write_l2(path, header, tables):
-    """Write calibrated products as OIFITS 2 (TIME zeroed). OI_VIS is uncalibrated."""
+    """Write calibrated products as OIFITS 2 (TIME zeroed). OI_VIS is uncalibrated;
+    NS_MI_CALINFO (if given) lists the calibrators used."""
     hdus = [fits.PrimaryHDU(header=header)]
-    for name in ("OI_ARRAY", "OI_TARGET", "OI_WAVELENGTH", "OI_VIS", "OI_VIS2", "OI_T3"):
+    for name in ("OI_ARRAY", "OI_TARGET", "OI_WAVELENGTH", "OI_VIS", "OI_VIS2", "OI_T3",
+                 "NS_MI_CALINFO"):
         if name not in tables or tables[name] is None or len(tables[name]) == 0:
             continue
         tab = tables[name].copy()

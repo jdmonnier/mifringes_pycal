@@ -322,8 +322,18 @@ random part of the transfer-function error is kept un-averaged; planned: a separ
 calibrator error component, see decisions.md.)* Coordinates and time are block means;
 the integration time spans the block. OI_VIS rows are copied unaveraged (IDL).
 
-A `CALINFO` text file per target lists the calibrators used, their mean angular distance
-on the sky and their diameters.
+**Calibrator summary.** For each target, a `CALINFO` text file and an `NS_MI_CALINFO`
+table in its SPLIT and AVG files list every calibrator. Columns:
+- sky distance: the angle between the medians of the target's and the calibrator's
+  altitude/azimuth (as IDL);
+- time separation: between the two stars' median times *(added)*;
+- diameter model, diameter and error, and reference;
+- typical weight *(added)*: how much the calibrator counted in this target's transfer
+  function. At each target point, the share of the total weight (time × sky ×
+  1/error²) carried by that calibrator's points is computed; the column is the mean of
+  that share over the target's points, separately for V² and T3.
+
+A star that is both target and calibrator gets 0 for itself (leave-one-out).
 
 ## Validation
 
