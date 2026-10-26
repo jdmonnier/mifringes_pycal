@@ -359,7 +359,19 @@ files:
 - `NS_MI_DIAMERR` (SPLIT and AVG): the components s_c themselves, one row per data row
   and calibrator. The full covariance Σ_c s_c s_cᵀ can be rebuilt from it at any size.
   SPLIT files are too large for `OI_CORR`: about 6 million pairs per star on the
-  2023Jul26 night.
+  2023Jul26 night. `--split-corr` writes it anyway.
+
+The covariance is low-rank plus diagonal, so χ² with the full covariance is computed with
+the Woodbury identity (`covariance.chi2`), in O(N·k²) for N data and k calibrators:
+
+  C⁻¹ = D⁻¹ − D⁻¹S(I + SᵀD⁻¹S)⁻¹SᵀD⁻¹
+
+This is equivalent to fitting each calibrator's diameter offset with a unit Gaussian
+prior.
+
+On 2023Jul26 the diameter part is up to ~70% of the variance for stars calibrated mainly
+by the large, poorly known HD 199693 (0.87 ± 0.056 mas). Including the correlations
+moves a uniform-disk fit to W Ser from 0.425 to 0.510 mas. The fit is poor in both cases.
 
 **Calibrator summary.** For each target, a `CALINFO` text file and an `NS_MI_CALINFO`
 table in its SPLIT and AVG files list every calibrator. Columns:

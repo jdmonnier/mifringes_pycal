@@ -152,7 +152,25 @@ it does not average down. The files say so explicitly:
   calibrators of σ_c σ_cᵀ; use this table where `OI_CORR` would be too large (SPLIT).
 
 This applies to the default path only. With `--legacy-quirks`, the errors are IDL's and
-neither table is written.
+neither table is written. `--split-corr` also writes `OI_CORR` into SPLIT files (tens of
+MB per star for MIRC-X; impossible at high spectral resolution).
+
+**Using the full covariance in Python.** The covariance is C = D + S Sᵀ: D holds the
+random variances, and S has one column per calibrator. The helper reads it from any
+calibrated file and computes χ² cheaply, in O(N·k²), so it also works for very large
+files:
+
+```python
+from mircx_pycal import covariance
+lr = covariance.lowrank("MIRCX_L2....AVG15m.oifits")  # values, errors, D, S, good mask
+chi2 = covariance.chi2(lr, model)          # model: same order as lr["value"]
+C = covariance.full_covariance(lr)         # dense matrix, for small files only
+```
+
+`lr["value"]` holds every VIS2DATA value (row by row, all channels), then every T3AMP
+value; `lr["index"]` says which table, row and channel each one is. The same χ² is
+obtained by fitting one extra parameter per calibrator (its diameter offset, in units of
+its error) with a unit Gaussian prior.
 
 ## Reading the PDF summaries
 

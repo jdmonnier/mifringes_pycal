@@ -265,6 +265,12 @@ Fixed path:
   MC model errors. Unit tests check the formulas to 1%.
 
   Follow-up: analytic model errors (derivatives) would remove that noise.
+- SPLIT OI_CORR (2026-10-26): the science lead agreed to keep the information in the NS_
+  table and provide a helper rather than write huge OI_CORR tables. `covariance.py` reads
+  NS_MI_DIAMERR back as the low-rank form (D from the error columns minus the diameter
+  part), with Woodbury chi2, a dense matrix for small files, and expansion to OI_CORR.
+  `--split-corr` is opt-in. A low-rank correlation table could be proposed as an OIFITS
+  extension.
 
 - Validation notes (G): IDL stores plot scale factors (1, 1/2, 1/3...) in v2_cal/t3_cal of
   target-only stars - cosmetic for the clicking GUI (science lead); excluded from checks,

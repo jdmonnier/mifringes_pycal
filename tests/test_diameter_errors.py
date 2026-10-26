@@ -113,3 +113,81 @@ def test_diamerr_table_rebuilds_covariance():
     v2rows = tab[tab["EXTNAME"] == "OI_VIS2"]
     a = v2rows[(v2rows["ROW"] == 1) & (v2rows["CALIBRATOR"] == "B")]["SIGMA"][0]
     assert np.allclose(a, diam["OI_VIS2"][0, :, 1])
+
+
+def _written_file(tmp_path):
+    """A small calibrated product written by write_l2: errors = random (+) diameter."""
+    from astropy.io import fits
+    rng = np.random.default_rng(2)
+    nw = 4
+    diam = {"cals": ["A", "B", "C"], "OI_VIS2": rng.uniform(0, 0.02, (5, nw, 3)),
+            "OI_T3": rng.uniform(0, 0.01, (3, nw, 3))}
+    v = rng.uniform(0.3, 0.9, (5, nw))
+    rv = rng.uniform(0.01, 0.03, (5, nw))
+    v[1, 2] = np.nan
+    flag = np.zeros((5, nw), bool)
+    flag[1, 2] = True
+    flag[3, 0] = True                                       # flagged but finite
+    a = rng.uniform(0.2, 0.5, (3, nw))
+    ra = rng.uniform(0.005, 0.02, (3, nw))
+    tables = {"OI_VIS2": Table({"VIS2DATA": v, "VIS2ERR": np.hypot(rv, np.linalg.norm(diam["OI_VIS2"], axis=2)),
+                                "FLAG": flag}),
+              "OI_T3": Table({"T3AMP": a, "T3AMPERR": np.hypot(ra, np.linalg.norm(diam["OI_T3"], axis=2)),
+                              "FLAG": np.zeros((3, nw), bool)})}
+    tables["NS_MI_DIAMERR"] = calibrate.diamerr_table(tables, diam)
+    path = tmp_path / "x.oifits"
+    calibrate.write_l2(path, fits.Header(), tables)
+    return path, tables, diam, np.concatenate([rv.ravel(), ra.ravel()])
+
+
+def test_lowrank_roundtrip_and_full_covariance(tmp_path):
+    from mircx_pycal import covariance
+    path, tables, diam, rand = _written_file(tmp_path)
+    lr = covariance.lowrank(path)
+    assert lr["cals"] == ["A", "B", "C"] and lr["s"].shape == (32, 3)
+    g = lr["good"]
+    assert g.sum() == 30                                    # NaN and flagged channels out
+    assert np.allclose(lr["d"][g], rand[g] ** 2)            # random part recovered
+    c = covariance.full_covariance(lr)
+    assert np.allclose(np.sqrt(np.diag(c)), lr["err"][g])
+    # same correlations as OI_CORR built directly from the components
+    tabs = {k: tables[k].copy() for k in ("OI_VIS2", "OI_T3")}
+    tabs["OI_VIS2"]["FLAG"] = False                         # corr_table looks at values only
+    corr, _ = calibrate.corr_table(tabs, diam)
+    rho = c / np.outer(lr["err"][g], lr["err"][g])
+    pos = np.full(32, -1)
+    pos[np.flatnonzero(g)] = np.arange(g.sum())
+    i, j = corr["IINDX"] - 1, corr["JINDX"] - 1
+    both = (pos[i] >= 0) & (pos[j] >= 0)
+    assert np.allclose(rho[pos[i[both]], pos[j[both]]], corr["CORR"][both])
+
+
+def test_woodbury_chi2_equals_brute_force(tmp_path):
+    from mircx_pycal import covariance
+    path, _, _, _ = _written_file(tmp_path)
+    lr = covariance.lowrank(path)
+    model = np.nan_to_num(lr["value"]) * 0.97
+    r = (lr["value"] - model)[lr["good"]]
+    brute = r @ np.linalg.solve(covariance.full_covariance(lr), r)
+    assert np.isclose(covariance.chi2(lr, model), brute, rtol=1e-10)
+    # ignoring the correlations gives a different (here larger) chi2
+    assert not np.isclose(np.sum((r / lr["err"][lr["good"]]) ** 2), brute, rtol=1e-3)
+
+
+def test_oi_corr_expansion_from_file(tmp_path):
+    from mircx_pycal import covariance, merge
+    path, _, diam, _ = _written_file(tmp_path)
+    tables = merge.read_tables(path, custom=True)[1]
+    corr, n = covariance.oi_corr(tables)
+    assert corr.meta["NDATA"] == 32 and n == len(corr)
+    assert "CORRINDX_VIS2DATA" in tables["OI_VIS2"].colnames
+
+
+def test_lowrank_without_diamerr_is_diagonal(tmp_path):
+    from mircx_pycal import covariance
+    path, tables, _, _ = _written_file(tmp_path)
+    lr = covariance.lowrank({k: tables[k] for k in ("OI_VIS2", "OI_T3")})
+    assert lr["s"].shape[1] == 0
+    model = np.nan_to_num(lr["value"]) * 0.9
+    r = (lr["value"] - model)[lr["good"]]
+    assert np.isclose(covariance.chi2(lr, model), np.sum((r / lr["err"][lr["good"]]) ** 2))

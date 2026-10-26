@@ -27,13 +27,15 @@ class MergeWarning(UserWarning):
     """Merge succeeded but inputs were not fully consistent."""
 
 
-def read_tables(path):
-    """Primary header and OI tables of one file (missing tables are absent)."""
+def read_tables(path, custom=False):
+    """Primary header and OI tables of one file (missing tables are absent); custom=True
+    also reads our NS_* tables."""
     tables = {}
+    prefixes = ("OI_", "NS_") if custom else ("OI_",)
     with fits.open(path) as hdul:
         header = hdul[0].header.copy()
         for hdu in hdul[1:]:
-            if hdu.name.startswith("OI_"):
+            if hdu.name.startswith(prefixes):
                 meta = {k: v for k, v in hdu.header.items()
                         if not k.startswith(TABLE_STRUCTURE_KEYS)}
                 tables[hdu.name] = Table(hdu.data.copy(), meta=meta)

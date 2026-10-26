@@ -46,6 +46,9 @@ def build_parser():
     p.add_argument("--out-dir", help="output directory (default <night_dir>/MIFRINGES_PYCAL)")
     p.add_argument("--seed", type=int, help="random seed for the Monte-Carlo errors")
     p.add_argument("--no-pdf", action="store_true", help="do not write the PDF summaries")
+    p.add_argument("--split-corr", action="store_true",
+                   help="also write OI_CORR in SPLIT files (large: ~N^2/2 entries; "
+                        "NS_MI_DIAMERR always holds the same information compactly)")
     p.add_argument("--rng-stream", nargs=2, metavar=("NORMAL", "UNIFORM"),
                    help="validation only: read random draws from these float32 files "
                         "(the IDL oracle's streams) instead of a generator")
@@ -226,7 +229,7 @@ def run(args):
                                          ident, kind, args.avg_time)
                 if "_DIAM" in prod:
                     prod["NS_MI_DIAMERR"] = calibrate.diamerr_table(prod, prod["_DIAM"])
-                if "_DIAM" in prod and kind == "AVG":   # fixed path: diameter errors as OI_CORR
+                if "_DIAM" in prod and (kind == "AVG" or args.split_corr):   # OI_CORR
                     corr, n = calibrate.corr_table(prod, prod["_DIAM"])
                     if corr is None and n:
                         log.info("%s: OI_CORR not written (%d entries > %d)", name, n,
