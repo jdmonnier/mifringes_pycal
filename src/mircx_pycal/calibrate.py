@@ -79,19 +79,30 @@ def _match(recs, keys):
     return table
 
 
-def calibrate_split(tables, v2, v2x, t3, t3x):
+def _dvec(d, cals):
+    return np.array([(d or {}).get(c, 0.0) for c in cals])
+
+
+def calibrate_split(tables, v2, v2x, t3, t3x, dfrac=None):
     """Script lines 1107-1265: calibrate one target's OI_VIS2/OI_T3 rows point by point.
 
     Each row is matched to the flat records by (UCOORD, VCOORD, MJD) [T3: U1, V1, U2, V2,
     MJD] and each channel by EFF_WAVE. Flagged points, or points whose error is 0 (no
     calibrator / leave-one-out impossible), become NaN and flagged; rows with every
     channel bad are dropped. OI_VIS is kept uncalibrated. Returns new OI_VIS2, OI_T3.
+
+    Fixed path (not IDL): dfrac = {"cals": calibrator names, "v2": ..., "t3": ...} from
+    transfer_function (per flat record {calibrator: fractional diameter sensitivity}). Each
+    calibrated V2/T3AMP gets the absolute diameter components s_c = |value| f_c, returned as
+    out["_DIAM"][ext] (nrow, nwave, ncal), and its error becomes sqrt(err^2 + sum s_c^2).
     """
     wave = np.asarray(tables["OI_WAVELENGTH"]["EFF_WAVE"])
     out = {}
+    cals = dfrac["cals"] if dfrac else []
     e = tables["OI_VIS2"].copy()
     idx = _match(v2, ("UCOORD", "VCOORD", "MJD"))
     keep = np.ones(len(e), bool)
+    d2 = np.zeros((len(e), len(wave), len(cals)))
     for r in range(len(e)):
         recs = np.array(idx[(e["UCOORD"][r], e["VCOORD"][r], e["MJD"][r])])
         for w, lam in enumerate(wave):
@@ -105,11 +116,16 @@ def calibrate_split(tables, v2, v2x, t3, t3x):
                 pe = np.sqrt((v2["VIS2ERR"][k] / v2["VIS2DATA"][k]) ** 2
                              + (v2x["VIS2ERR"][k] / v2x["VIS2DATA"][k]) ** 2)
                 e["VIS2DATA"][r, w], e["VIS2ERR"][r, w] = val, pe * abs(val)
+                if dfrac:
+                    d2[r, w] = abs(val) * _dvec(dfrac["v2"][k], cals)
+                    e["VIS2ERR"][r, w] = np.hypot(e["VIS2ERR"][r, w], np.linalg.norm(d2[r, w]))
         keep[r] = not e["FLAG"][r].all()
     out["OI_VIS2"] = e[keep]
+    d2 = d2[keep]
     f = tables["OI_T3"].copy()
     idx = _match(t3, ("U1COORD", "V1COORD", "U2COORD", "V2COORD", "MJD"))
     keep = np.ones(len(f), bool)
+    d3 = np.zeros((len(f), len(wave), len(cals)))
     for r in range(len(f)):
         recs = np.array(idx[(f["U1COORD"][r], f["V1COORD"][r], f["U2COORD"][r],
                              f["V2COORD"][r], f["MJD"][r])])
@@ -125,10 +141,15 @@ def calibrate_split(tables, v2, v2x, t3, t3x):
                 pe = np.sqrt((t3["T3AMPERR"][k] / t3["T3AMP"][k]) ** 2
                              + (t3x["T3AMPERR"][k] / t3x["T3AMP"][k]) ** 2)
                 f["T3AMP"][r, w], f["T3AMPERR"][r, w] = amp, pe * abs(amp)
+                if dfrac:
+                    d3[r, w] = abs(amp) * _dvec(dfrac["t3"][k], cals)
+                    f["T3AMPERR"][r, w] = np.hypot(f["T3AMPERR"][r, w], np.linalg.norm(d3[r, w]))
                 f["T3PHI"][r, w] = mod360(t3["T3PHI"][k] - t3x["T3PHI"][k])
                 f["T3PHIERR"][r, w] = np.sqrt(t3["T3PHIERR"][k] ** 2 + t3x["T3PHIERR"][k] ** 2)
         keep[r] = not f["FLAG"][r].all()
     out["OI_T3"] = f[keep]
+    if dfrac:
+        out["_DIAM"] = {"cals": cals, "OI_VIS2": d2, "OI_T3": d3[keep]}
     return out
 
 
@@ -142,7 +163,8 @@ def _group_geometry(row, recs, members, coords):
     return np.mean(t)
 
 
-def average(split, wave, v2, v2x, t3, t3x, v2_groups, t3_groups, rng, legacy=True):
+def average(split, wave, v2, v2x, t3, t3x, v2_groups, t3_groups, rng, legacy=True,
+            dfrac=None):
     """Script lines 1271-1500: average the calibrated SPLIT rows within block groups.
 
     V2: error-weighted mean of V2/xfer (errors floored at their median if >2 points,
@@ -151,9 +173,15 @@ def average(split, wave, v2, v2x, t3, t3x, v2_groups, t3_groups, rng, legacy=Tru
     mean transfer-function errors. One row per group (later rows of a group come out
     empty and are dropped). Legacy: T3 rows matched ignoring MJD (IDL 't3.mjd eq t3.mjd').
     Returns new OI_VIS2, OI_T3 and the mean TIME of each kept row.
+
+    Fixed path: with dfrac (see calibrate_split) the diameter components of a block are the
+    mean fractional sensitivities of its points times |average| -- systematic, so not
+    averaged down -- added in quadrature to the error and returned as out["_DIAM"].
     """
     out, times = {}, {}
+    cals = dfrac["cals"] if dfrac else []
     e = split["OI_VIS2"].copy()
+    d2 = np.zeros((len(e), len(wave), len(cals)))
     used = np.zeros(len(v2["MJD"]), bool)
     idx = _match(v2, ("UCOORD", "VCOORD", "MJD"))
     keep = np.ones(len(e), bool)
@@ -188,11 +216,16 @@ def average(split, wave, v2, v2x, t3, t3x, v2_groups, t3_groups, rng, legacy=Tru
                 avg, newerr = wtd_mean(val, err * np.sqrt(chi2))
             e["VIS2DATA"][r, w] = avg
             e["VIS2ERR"][r, w] = np.sqrt((newerr / avg) ** 2 + pe_x ** 2) * abs(avg)
+            if dfrac:
+                d2[r, w] = abs(avg) * np.mean([_dvec(dfrac["v2"][k], cals) for k in sel], axis=0)
+                e["VIS2ERR"][r, w] = np.hypot(e["VIS2ERR"][r, w], np.linalg.norm(d2[r, w]))
             used[sel] = True
         keep[r] = not e["FLAG"][r].all()
     out["OI_VIS2"], times["OI_VIS2"] = e[keep], tmean[keep]
+    d2 = d2[keep]
 
     f = split["OI_T3"].copy()
+    d3 = np.zeros((len(f), len(wave), len(cals)))
     used = np.zeros(len(t3["MJD"]), bool)
     key = ("U1COORD", "V1COORD", "U2COORD", "V2COORD") + (() if legacy else ("MJD",))
     idx = _match(t3, key)
@@ -223,10 +256,15 @@ def average(split, wave, v2, v2x, t3, t3x, v2_groups, t3_groups, rng, legacy=Tru
             f["T3PHI"][r, w] = mod360(p)
             pe_x = np.mean(t3x["T3AMPERR"][sel] / t3x["T3AMP"][sel])
             f["T3AMPERR"][r, w] = np.sqrt((ae / a) ** 2 + pe_x ** 2) * abs(a)
+            if dfrac:
+                d3[r, w] = abs(a) * np.mean([_dvec(dfrac["t3"][k], cals) for k in sel], axis=0)
+                f["T3AMPERR"][r, w] = np.hypot(f["T3AMPERR"][r, w], np.linalg.norm(d3[r, w]))
             f["T3PHIERR"][r, w] = np.sqrt(pe_ ** 2 + np.mean(t3x["T3PHIERR"][sel]) ** 2)
             used[sel] = True
         keep[r] = not f["FLAG"][r].all()
     out["OI_T3"], times["OI_T3"] = f[keep], tmean[keep]
+    if dfrac:
+        out["_DIAM"] = {"cals": cals, "OI_VIS2": d2, "OI_T3": d3[keep]}
     return out, times
 
 
@@ -315,12 +353,87 @@ def write_calinfo(path, star, rows):
     Path(path).write_text("\n".join(lines) + "\n")
 
 
+CORR_MIN = 1e-4          # |correlation| below this is not stored
+CORR_MAX_ENTRIES = 5_000_000   # ~80 MB of OI_CORR; larger matrices are not written
+
+
+def corr_table(tables, diam, corrname="DIAM"):
+    """OIFITS 2 OI_CORR for the calibrator-diameter errors (not in IDL).
+
+    One correlation matrix over every VIS2DATA then every T3AMP value (row-major: row,
+    channel); CORRINDX_VIS2DATA / CORRINDX_T3AMP give each row's first index (1-based) and
+    the data tables get CORRNAME. Covariance = sum over calibrators of s_c s_c^T, from the
+    diameter components s_c (diam, see calibrate_split); correlation = covariance / (err_i
+    err_j) with the tables' total errors. Entries with j > i and |corr| >= CORR_MIN only.
+    Returns (OI_CORR table or None if too large, number of entries); adds the CORRINDX
+    columns and CORRNAME to the data tables in place."""
+    parts, sig, start = [], [], 1
+    for ext, col, ecol in (("OI_VIS2", "VIS2DATA", "VIS2ERR"), ("OI_T3", "T3AMP", "T3AMPERR")):
+        tab = tables.get(ext)
+        if tab is None or not len(tab):
+            continue
+        nrow, nw = np.shape(tab[col])
+        tab[f"CORRINDX_{col}"] = (start + nw * np.arange(nrow)).astype(np.int32)
+        tab.meta["CORRNAME"] = corrname
+        s = np.array(diam[ext], float).reshape(nrow * nw, -1)
+        err = np.asarray(tab[ecol], float).ravel()
+        bad = ~np.isfinite(np.asarray(tab[col], float).ravel()) | ~np.isfinite(err) | (err <= 0)
+        s[bad] = 0.0
+        parts.append(s)
+        sig.append(np.where(bad, 1.0, err))
+        start += nrow * nw
+    if not parts:
+        return None, 0
+    s = np.vstack(parts)
+    sig = np.concatenate(sig)
+    u = s / sig[:, None]                  # correlation = u u^T off the diagonal
+    ndata = len(u)
+    ii, jj, cc = [], [], []
+    count = 0
+    for a in range(0, ndata, 500):         # blocks of rows, upper triangle only
+        blk = u[a:a + 500] @ u.T
+        r, c = np.nonzero(np.abs(blk) >= CORR_MIN)
+        m = c > r + a
+        count += int(m.sum())
+        if count > CORR_MAX_ENTRIES:
+            return None, count
+        ii.append(r[m] + a + 1)
+        jj.append(c[m] + 1)
+        cc.append(blk[r[m], c[m]])
+    tab = Table([np.concatenate(ii).astype(np.int32), np.concatenate(jj).astype(np.int32),
+                 np.concatenate(cc)], names=("IINDX", "JINDX", "CORR"))
+    tab.meta.update({"OI_REVN": 1, "CORRNAME": corrname, "NDATA": ndata})
+    return tab, count
+
+
+def diamerr_table(tables, diam):
+    """NS_MI_DIAMERR (custom, not in IDL): the calibrator-diameter error components, one
+    row per (data table row, calibrator) with a non-zero component: EXTNAME, ROW (1-based
+    row of that table), CALIBRATOR, SIGMA (per channel, same units as the data). The full
+    covariance of the diameter errors is sum_c SIGMA_c SIGMA_c^T, so OI_CORR can be rebuilt
+    from it even where it is too large to store."""
+    rows = []
+    for ext in ("OI_VIS2", "OI_T3"):
+        if ext not in tables or not len(tables[ext]):
+            continue
+        d = np.asarray(diam[ext])
+        for r in range(d.shape[0]):
+            for c, cal in enumerate(diam["cals"]):
+                if np.any(d[r, :, c] != 0):
+                    rows.append((ext, r + 1, cal, d[r, :, c]))
+    if not rows:
+        return None
+    tab = Table(rows=rows, names=("EXTNAME", "ROW", "CALIBRATOR", "SIGMA"))
+    tab.meta["COMMENT"] = "diameter error components; covariance = sum over calibrators"
+    return tab
+
+
 def write_l2(path, header, tables):
     """Write calibrated products as OIFITS 2 (TIME zeroed). OI_VIS is uncalibrated;
     NS_MI_CALINFO (if given) lists the calibrators used."""
     hdus = [fits.PrimaryHDU(header=header)]
     for name in ("OI_ARRAY", "OI_TARGET", "OI_WAVELENGTH", "OI_VIS", "OI_VIS2", "OI_T3",
-                 "NS_MI_CALINFO"):
+                 "OI_CORR", "NS_MI_CALINFO", "NS_MI_DIAMERR"):
         if name not in tables or tables[name] is None or len(tables[name]) == 0:
             continue
         tab = tables[name].copy()

@@ -332,15 +332,29 @@ def _record_shares(shares, names, w):
         shares.append(dict(zip(uniq.tolist(), frac.tolist())))
 
 
+def _record_dfrac(dfrac, names, w, contrib, value):
+    """Append {calibrator: fractional transfer-function change for a 1-sigma change of that
+    calibrator's diameter} for one target point: sum of normalised weight x contribution
+    over the calibrator's points, divided by the transfer-function value."""
+    if dfrac is not None:
+        tot = np.sum(w)
+        uniq, inv = np.unique(names, return_inverse=True)
+        a = np.bincount(inv, weights=w * contrib) / tot if tot > 0 else np.zeros(len(uniq))
+        dfrac.append(dict(zip(uniq.tolist(), (a / value if value else a * 0).tolist())))
+
+
 def caltables_vis2(tgt, cal, model, sysv, time_scale, sky_scale, rng, hor, nsamps=20,
-                   errweight=True, shares=None):
+                   errweight=True, shares=None, dfrac=None, diam_in_boot=True):
     """MIRCX/DRS/caltables_vis2_v2.pro lines 1-130: V2 transfer function at each target
     point = weighted mean of calibrator value/model (time, sky, 1/err^2 weights) with a
     bootstrap error (nsamps draws). tgt/cal: dicts of arrays (TIME s, RA, DEC, MJD,
     VIS2DATA, VIS2ERR); model/sysv: calibrator model and systematic arrays (VIS2DATA,
     VIS2ERR). hor(ra, dec, mjd) -> (alt, az, ha). Returns (xfer, xfer_err).
     shares (a list, optional; not in IDL): receives each target point's weight fraction per
-    calibrator (cal["TARGET"]) in the main estimate."""
+    calibrator (cal["TARGET"]) in the main estimate. Fixed path (not IDL):
+    diam_in_boot=False leaves the calibrator-diameter term out of the bootstrap, and dfrac
+    receives each point's fractional diameter sensitivity per calibrator instead, so the
+    diameter error can be carried as a correlated component."""
     alt_t, az_t, _ = hor(tgt["RA"], tgt["DEC"], tgt["MJD"])
     alt_c, az_c, _ = hor(cal["RA"], cal["DEC"], cal["MJD"])
     times = cal["TIME"] / 3600.0
@@ -353,6 +367,7 @@ def caltables_vis2(tgt, cal, model, sysv, time_scale, sky_scale, rng, hor, nsamp
     diam_err = val * pe2
     sys_err = sysv["VIS2ERR"] / sysv["VIS2DATA"] * val
     err = np.maximum(np.sqrt((val * pe) ** 2 + sys_err ** 2), F32(0.025))
+    at_floor = np.sqrt((val * pe) ** 2 + sys_err ** 2) <= F32(0.025)
     werr = 1.0 / err ** 2
     cvals = np.zeros(len(times_out), F32)
     for ss in range(len(times_out)):
@@ -361,10 +376,18 @@ def caltables_vis2(tgt, cal, model, sysv, time_scale, sky_scale, rng, hor, nsamp
             w = w * werr
         cvals[ss] = np.sum(w * val) / np.sum(w)
         _record_shares(shares, cal.get("TARGET"), w)
+        if dfrac is not None:
+            # errors scale with val above the 0.025 floor, so weights (1/err^2) move too:
+            # dT = sum w dval (1 - 2 (val - T) / val) / sum w, with dval = diam_err
+            lever = np.where(errweight & ~at_floor, 1.0 - 2.0 * (val - cvals[ss]) / val, 1.0)
+            _record_dfrac(dfrac, cal.get("TARGET"), w, diam_err * lever, cvals[ss])
     nvals = len(val)
     results = np.zeros((nsamps, len(times_out)), F32)
     for i in range(nsamps):
-        val0 = val + val_err * rng.randomn(nvals) + diam_err * rng.randomn() + sys_err * rng.randomn()
+        val0 = val + val_err * rng.randomn(nvals)
+        if diam_in_boot:
+            val0 = val0 + diam_err * rng.randomn()
+        val0 = val0 + sys_err * rng.randomn()
         inb = (nvals * rng.randomu(nvals)).astype(int)
         for ss in range(len(times_out)):
             w = _weights(times[inb], alt_c[inb], az_c[inb], times_out[ss], alt_t[ss], az_t[ss],
@@ -377,7 +400,7 @@ def caltables_vis2(tgt, cal, model, sysv, time_scale, sky_scale, rng, hor, nsamp
 
 
 def caltables_t3(tgt, cal, model, sysv, time_scale, sky_scale, rng, hor, nsamps=20,
-                 errweight=True, legacy=True, shares=None):
+                 errweight=True, legacy=True, shares=None, dfrac=None, diam_in_boot=True):
     """MIRCX/DRS/caltables_t3_v2.pro lines 1-150: complex weighted mean of calibrator
     T3AMP/model and T3PHI - model; weights time, sky and (legacy) sqrt of normalised
     T3AMP- and T3PHI-error weights (fixed path: T3PHI errors only); bootstrap errors.
@@ -413,11 +436,20 @@ def caltables_t3(tgt, cal, model, sysv, time_scale, sky_scale, rng, hor, nsamps=
         cvals[ss] = complex(np.sum(w * va * np.cos(vp * deg)),
                             np.sum(w * va * np.sin(vp * deg))) / np.sum(w)
         _record_shares(shares, cal.get("TARGET"), w)
+        if dfrac is not None:   # amplitude only: UD closure-phase models have no error
+            # |complex mean| changes by sum w va pe2 cos(phi - phi_mean) / sum w
+            proj = np.cos(vp * deg - np.angle(cvals[ss]))
+            _record_dfrac(dfrac, cal.get("TARGET"), w, va * pe2 * proj, abs(cvals[ss]))
     nvals = len(va)
     results = np.zeros((nsamps, len(times_out)), np.complex64)
     for i in range(nsamps):
-        va0 = np.abs(va + va_err * rng.randomn(nvals) + dva_err * rng.randomn() + sys_a * rng.randomn())
-        vp0 = vp + vp_err * rng.randomn(nvals) + dvp_err * rng.randomn()
+        va0 = va + va_err * rng.randomn(nvals)
+        if diam_in_boot:
+            va0 = va0 + dva_err * rng.randomn()
+        va0 = np.abs(va0 + sys_a * rng.randomn())
+        vp0 = vp + vp_err * rng.randomn(nvals)
+        if diam_in_boot:
+            vp0 = vp0 + dvp_err * rng.randomn()
         inb = (nvals * rng.randomu(nvals)).astype(int)
         for ss in range(len(times_out)):
             w = _weights(times[inb], alt_c[inb], az_c[inb], times_out[ss], alt_t[ss], az_t[ss],
@@ -434,11 +466,13 @@ def caltables_t3(tgt, cal, model, sysv, time_scale, sky_scale, rng, hor, nsamps=
             mod360(np.degrees(np.angle(cvals))), phi_err)
 
 
-def caltables_fast(func, tgt, *args, max_time_min=15.0, target_id=None, shares=None, **kw):
+def caltables_fast(func, tgt, *args, max_time_min=15.0, target_id=None, shares=None,
+                   dfrac=None, **kw):
     """caltables_*_v2_fast.pro: split target points into smartgroups of <= 15 min
     (time offset by 1 day per TARGET_ID, so stars never share a group) and evaluate each
-    group separately (the random draws are consumed group by group). shares: optional list
-    of len(tgt) filled with each point's calibrator weight fractions."""
+    group separately (the random draws are consumed group by group). shares/dfrac: optional
+    lists of len(tgt) filled with each point's calibrator weight fractions / diameter
+    sensitivities."""
     mjd = np.asarray(tgt["MJD"], float)
     tt0 = (mjd - mjd.min()) * 24.0 * 60.0 + 24 * 60.0 * np.asarray(target_id)
     grps = smartgroups(tt0, max_time_min)
@@ -447,10 +481,12 @@ def caltables_fast(func, tgt, *args, max_time_min=15.0, target_id=None, shares=N
         sel = np.flatnonzero(grps == g)
         sub = {k: np.asarray(v)[sel] for k, v in tgt.items()}
         local = [] if shares is not None else None
-        res = func(sub, *args, shares=local, **kw)
-        if shares is not None:
-            for j, d in zip(sel, local):
-                shares[j] = d
+        dloc = [] if dfrac is not None else None
+        res = func(sub, *args, shares=local, dfrac=dloc, **kw)
+        for full, part in ((shares, local), (dfrac, dloc)):
+            if full is not None:
+                for j, d in zip(sel, part):
+                    full[j] = d
         if outs is None:
             outs = [np.zeros(len(mjd)) for _ in res]
         for o, r in zip(outs, res):
@@ -488,7 +524,9 @@ def transfer_function(v2, t3, headers, target_id_of, rng, hor, legacy=True, nsam
     (IDL merge numbering, used by the time grouping). Returns dict with v2/t3 transfer
     functions, calibrator models, systematics, types, the updated FLAG/err arrays, and
     v2_share/t3_share: per row, the calibrator weight fractions of the final transfer
-    function at that point (None if not computed; not in IDL, for CALINFO).
+    function at that point (None if not computed; not in IDL, for CALINFO). Fixed path
+    (legacy=False): transfer-function errors exclude the calibrator diameters, which are
+    returned as v2_dfrac/t3_dfrac (per row {calibrator: fractional sensitivity}).
     """
     v2 = {k: np.array(v) for k, v in v2.items()}
     t3 = {k: np.array(v) for k, v in t3.items()}
@@ -511,6 +549,7 @@ def transfer_function(v2, t3, headers, target_id_of, rng, hor, legacy=True, nsam
     x3 = {c: t3[c].astype(float).copy() for c in T3_COLS}
     type2, type3 = np.zeros(n2, int), np.zeros(n3, int)
     share2, share3 = [None] * n2, [None] * n3
+    dfr2, dfr3 = [None] * n2, [None] * n3
 
     # lines 56-101: calibrator models and data types, per header in order
     for h in headers:
@@ -533,7 +572,7 @@ def transfer_function(v2, t3, headers, target_id_of, rng, hor, legacy=True, nsam
         if h["target"] == 1 and h["calib"] == 1:
             type2[i2], type3[i3] = 3, 3
 
-    def one_kind(kind, recs, cal, sysd, xfer, typ, group_id, scales, share):
+    def one_kind(kind, recs, cal, sysd, xfer, typ, group_id, scales, share, dfr):
         cols = V2_COLS if kind == "v2" else T3_COLS
         flag = recs["FLAG"]
         any_cal = (typ >= 2).any()
@@ -566,12 +605,14 @@ def transfer_function(v2, t3, headers, target_id_of, rng, hor, legacy=True, nsam
             tg = _sub(recs, sel_tgt)
             func = caltables_vis2 if kind == "v2" else caltables_t3
             kw = {} if kind == "v2" else {"legacy": legacy}
-            local = [None] * len(sel_tgt)
+            local, dloc = [None] * len(sel_tgt), [None] * len(sel_tgt)
             res = caltables_fast(func, tg, calrec, model, sysv, ts_, ss_, rng, hor,
                                  nsamps=nsamps, target_id=recs["TARGET_ID"][sel_tgt],
-                                 shares=local, **kw)
-            for i, d in zip(sel_tgt, local):     # last evaluation wins, like the stored values
+                                 shares=local, dfrac=None if legacy else dloc,
+                                 diam_in_boot=legacy, **kw)
+            for i, d, f in zip(sel_tgt, local, dloc):   # last evaluation wins, like the values
                 share[i] = d
+                dfr[i] = f
             return res
 
         def store(sel, res):
@@ -631,8 +672,8 @@ def transfer_function(v2, t3, headers, target_id_of, rng, hor, legacy=True, nsam
     m2, m3 = sta2.max() + 1, sta3.max() + 1
     bid = sta2[:, 0] + m2 * sta2[:, 1]
     tid = sta3[:, 0] + m3 * sta3[:, 1] + m3 ** 2 * sta3[:, 2]
-    one_kind("v2", v2, cal2, sys2, x2, type2, bid, v2_scales, share2)
-    one_kind("t3", t3, cal3, sys3, x3, type3, tid, t3_scales, share3)
+    one_kind("v2", v2, cal2, sys2, x2, type2, bid, v2_scales, share2, dfr2)
+    one_kind("t3", t3, cal3, sys3, x3, type3, tid, t3_scales, share3, dfr3)
     return {"v2": v2, "t3": t3, "v2_xfer": x2, "t3_xfer": x3, "v2_cal": cal2, "t3_cal": cal3,
             "v2_sys": sys2, "t3_sys": sys3, "v2_type": type2, "t3_type": type3,
-            "v2_share": share2, "t3_share": share3}
+            "v2_share": share2, "t3_share": share3, "v2_dfrac": dfr2, "t3_dfrac": dfr3}

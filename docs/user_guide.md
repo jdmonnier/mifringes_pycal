@@ -23,11 +23,12 @@ corresponding step is ported.
 pycal /path/to/night/oifits_dir            # or: python -m mircx_pycal.cli ...
 ```
 
-Automatic mode asks no questions and opens no windows. With `--legacy-quirks` it now runs every step and writes calibrated OIFITS 2 files,
+Automatic mode asks no questions and opens no windows. It runs every step and writes calibrated OIFITS 2 files,
 `<INSTR>_L2.<date>.<star>.MIFRINGES_PYCAL.<id>.SPLIT.oifits` and `...AVG<n>m.oifits`, to
 `<night>/MIFRINGES_PYCAL/` (or `--out-dir`), each with a PDF summary of the same name
-(see *Reading the PDF summaries*). *(The improved default path stops after choosing
-calibrators until its calibration step is finished.)*
+(see *Reading the PDF summaries*). `--legacy-quirks` reproduces the IDL pipeline
+exactly instead. *(Some planned improvements to the default calibration are still to
+come; see the methods.)*
 
 Useful options:
 
@@ -135,6 +136,23 @@ A calibrator with a share near 0 played almost no part. One with most of the wei
 deserves a careful look: if it is a binary or wrongly sized, the target's calibration
 inherits the problem. The same table is in each SPLIT and AVG file as the extension
 `NS_MI_CALINFO` (weights as fractions, 0–1).
+
+## Calibrator-diameter errors and OI_CORR
+
+Every error bar includes the uncertainty from the calibrator diameters. This part is
+systematic: a wrong calibrator diameter moves all the points it calibrates together, so
+it does not average down. The files say so explicitly:
+- **AVG files** contain an `OI_CORR` table. This is the OIFITS 2 correlation matrix
+  between all V² and T3 amplitude values, linked by the `CORRINDX_VIS2DATA` and
+  `CORRINDX_T3AMP` columns. Model-fitting codes that read `OI_CORR` will use the full
+  covariance. Codes that don't will still get correct error bars per point, but will
+  treat them as independent, so fitted diameters will look more precise than they are.
+- **SPLIT and AVG files** contain `NS_MI_DIAMERR`: for each data row and calibrator, the
+  error component that calibrator's diameter causes. The covariance is the sum over
+  calibrators of σ_c σ_cᵀ; use this table where `OI_CORR` would be too large (SPLIT).
+
+This applies to the default path only. With `--legacy-quirks`, the errors are IDL's and
+neither table is written.
 
 ## Reading the PDF summaries
 

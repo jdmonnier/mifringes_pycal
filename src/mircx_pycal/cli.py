@@ -177,58 +177,75 @@ def run(args):
                 if r["calibrator"] and r["entry"] is None:
                     log.warning("%s chosen as calibrator but has no %s-band model", r["star"], band)
             log.info("avg_time %.1f min; identifier %s", args.avg_time, args.identifier)
+            headers = calibrators.headers_from_rows(rows)
             log.info("band %s; calibrators: %s", band,
                      ", ".join(r["star"] for r in rows if r["calibrator"]) or "none")
 
-    if not legacy:
-        log.warning("calibration (transfer function, SPLIT/AVG files) of the new path is not "
-                    "built yet; use --legacy-quirks for calibrated files")
-    else:
-        with timed(log, "G transfer function", timings):
-            v2 = {c: np.asarray(flat["v2"][c]) for c in flat["v2"].colnames}
-            t3 = {c: np.asarray(flat["t3"][c]) for c in flat["t3"].colnames}
-            for d in (v2, t3):
-                d["TARGET"] = np.array([str(s).strip() for s in d["TARGET"]])
-            l1_order = sorted(stars, key=lambda s: s.replace(" ", "_"))
-            ids = dict(zip(l1_order, transfer.legacy_target_ids(len(l1_order))))
-            rng = (transfer.StreamRNG(*args.rng_stream) if args.rng_stream
-                   else transfer.NumpyRNG(args.seed))
-            xf = transfer.transfer_function(v2, t3, headers, ids, rng, flatten.chara_hor_legacy)
-        with timed(log, "H-K calibrate + average + write", timings):
-            v2g, t3g = calibrate.block_groups(xf["v2"], xf["t3"], headers, args.avg_time)
-            out_dir = Path(args.out_dir or Path(night_dir) / "MIFRINGES_PYCAL")
-            out_dir.mkdir(parents=True, exist_ok=True)
-            prefix = flatten.l2_prefix(cleaned[0]["OI_WAVELENGTH"]["EFF_WAVE"])
-            ident = f"{args.identifier}"
-            by_star = {str(t["OI_TARGET"]["TARGET"][0]).strip(): (t, m) for t, m in
-                       zip(cleaned, merged.values())}
-            for h in headers:
-                if h["target"] != 1:
-                    continue
-                tables, (hdr, mtab, _) = by_star[h["source"]]
-                split = calibrate.calibrate_split(tables, xf["v2"], xf["v2_xfer"], xf["t3"],
-                                                  xf["t3_xfer"])
-                avg, _ = calibrate.average(split, np.asarray(tables["OI_WAVELENGTH"]["EFF_WAVE"]),
-                                           xf["v2"], xf["v2_xfer"], xf["t3"], xf["t3_xfer"],
-                                           v2g, t3g, rng)
-                date_tag = merge.l1_name(h["source"], mtab["OI_VIS2"].meta["DATE-OBS"]).split(".")[1]
-                cinfo = calibrate.calinfo(h["source"], headers, xf, flatten.chara_hor_legacy)
-                calibrate.write_calinfo(
-                    out_dir / f"CALINFO.{date_tag}.{h['source'].replace(' ', '_')}."
-                              f"MIFRINGES_PYCAL.{ident}.txt", h["source"], cinfo)
-                common = {"OI_ARRAY": mtab["OI_ARRAY"], "OI_TARGET": mtab["OI_TARGET"],
-                          "OI_WAVELENGTH": tables["OI_WAVELENGTH"], "OI_VIS": tables["OI_VIS"],
-                          "NS_MI_CALINFO": calibrate.calinfo_table(h["source"], cinfo)}
-                for kind, prod in (("SPLIT", split), ("AVG", avg)):
-                    name = calibrate.l2_name(prefix, date_tag, h["source"], "MIFRINGES_PYCAL",
-                                             ident, kind, args.avg_time)
-                    calibrate.write_l2(out_dir / name, hdr, dict(common, **prod))
-                    log.info("wrote %s (%d V2, %d T3 rows)", name, len(prod["OI_VIS2"]),
-                             len(prod["OI_T3"]))
-                    if not args.no_pdf:
-                        tag = f"{date_tag} {kind if kind == 'SPLIT' else f'AVG{int(args.avg_time)}m'}"
-                        report.make_pdf(out_dir / name.replace(".oifits", ".pdf"),
-                                        dict(common, **prod), tag)
+    hor = flatten.chara_hor_legacy if legacy else flatten.chara_hor
+    with timed(log, "G transfer function", timings):
+        v2 = {c: np.asarray(flat["v2"][c]) for c in flat["v2"].colnames}
+        t3 = {c: np.asarray(flat["t3"][c]) for c in flat["t3"].colnames}
+        for d in (v2, t3):
+            d["TARGET"] = np.array([str(s).strip() for s in d["TARGET"]])
+        l1_order = sorted(stars, key=lambda s: s.replace(" ", "_"))
+        ids = dict(zip(l1_order, transfer.legacy_target_ids(len(l1_order)) if legacy
+                       else range(1, len(l1_order) + 1)))
+        rng = (transfer.StreamRNG(*args.rng_stream) if args.rng_stream
+               else transfer.NumpyRNG(args.seed))
+        xf = transfer.transfer_function(v2, t3, headers, ids, rng, hor, legacy=legacy)
+        dfrac = None if legacy else {
+            "cals": [h["source"] for h in headers if h["calib"] == 1],
+            "v2": xf["v2_dfrac"], "t3": xf["t3_dfrac"]}
+    with timed(log, "H-K calibrate + average + write", timings):
+        v2g, t3g = calibrate.block_groups(xf["v2"], xf["t3"], headers, args.avg_time)
+        out_dir = Path(args.out_dir or Path(night_dir) / "MIFRINGES_PYCAL")
+        out_dir.mkdir(parents=True, exist_ok=True)
+        prefix = flatten.l2_prefix(cleaned[0]["OI_WAVELENGTH"]["EFF_WAVE"])
+        ident = f"{args.identifier}"
+        by_star = {str(t["OI_TARGET"]["TARGET"][0]).strip(): (t, m) for t, m in
+                   zip(cleaned, merged.values())}
+        for h in headers:
+            if h["target"] != 1:
+                continue
+            tables, (hdr, mtab, _) = by_star[h["source"]]
+            split = calibrate.calibrate_split(tables, xf["v2"], xf["v2_xfer"], xf["t3"],
+                                              xf["t3_xfer"], dfrac=dfrac)
+            avg, _ = calibrate.average(split, np.asarray(tables["OI_WAVELENGTH"]["EFF_WAVE"]),
+                                       xf["v2"], xf["v2_xfer"], xf["t3"], xf["t3_xfer"],
+                                       v2g, t3g, rng, legacy=legacy, dfrac=dfrac)
+            date_tag = merge.l1_name(h["source"], mtab["OI_VIS2"].meta["DATE-OBS"]).split(".")[1]
+            cinfo = calibrate.calinfo(h["source"], headers, xf, hor)
+            calibrate.write_calinfo(
+                out_dir / f"CALINFO.{date_tag}.{h['source'].replace(' ', '_')}."
+                          f"MIFRINGES_PYCAL.{ident}.txt", h["source"], cinfo)
+            common = {"OI_ARRAY": mtab["OI_ARRAY"], "OI_TARGET": mtab["OI_TARGET"],
+                      "OI_WAVELENGTH": tables["OI_WAVELENGTH"], "OI_VIS": tables["OI_VIS"],
+                      "NS_MI_CALINFO": calibrate.calinfo_table(h["source"], cinfo)}
+            for kind, prod in (("SPLIT", split), ("AVG", avg)):
+                name = calibrate.l2_name(prefix, date_tag, h["source"], "MIFRINGES_PYCAL",
+                                         ident, kind, args.avg_time)
+                if "_DIAM" in prod:
+                    prod["NS_MI_DIAMERR"] = calibrate.diamerr_table(prod, prod["_DIAM"])
+                if "_DIAM" in prod and kind == "AVG":   # fixed path: diameter errors as OI_CORR
+                    corr, n = calibrate.corr_table(prod, prod["_DIAM"])
+                    if corr is None and n:
+                        log.info("%s: OI_CORR not written (%d entries > %d)", name, n,
+                                 calibrate.CORR_MAX_ENTRIES)
+                        for ext, col in (("OI_VIS2", "VIS2DATA"), ("OI_T3", "T3AMP")):
+                            if ext in prod and f"CORRINDX_{col}" in prod[ext].colnames:
+                                prod[ext].remove_column(f"CORRINDX_{col}")
+                                prod[ext].meta.pop("CORRNAME", None)
+                    elif corr is not None:
+                        prod["OI_CORR"] = corr
+                        log.info("%s: OI_CORR %d entries (NDATA %d)", name, n,
+                                 corr.meta["NDATA"])
+                calibrate.write_l2(out_dir / name, hdr, dict(common, **prod))
+                log.info("wrote %s (%d V2, %d T3 rows)", name, len(prod["OI_VIS2"]),
+                         len(prod["OI_T3"]))
+                if not args.no_pdf:
+                    tag = f"{date_tag} {kind if kind == 'SPLIT' else f'AVG{int(args.avg_time)}m'}"
+                    report.make_pdf(out_dir / name.replace(".oifits", ".pdf"),
+                                    dict(common, **prod), tag)
 
     if args.timing_json:
         Path(args.timing_json).write_text(json.dumps(timings, indent=1))

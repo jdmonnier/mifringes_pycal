@@ -291,9 +291,31 @@ spectral channel.
 draw shared by all calibrators; closure phases weighted also by T3-amplitude errors; when
 the median closure-phase error exceeds 10°, scales switch to 10 h / 90° for all later
 triangles and channels; T3 systematic computed on raw T3 amplitudes; the χ² search uses
-unfloored errors. *(Planned for the default path, see decisions.md: seeded and larger
-bootstrap, phase-only weights for closure phases, per-triangle reset, T3 systematic on
-amplitude/model, separate calibrator error component, automatic per-night scale tuning.)*
+unfloored errors.
+
+**Calibrator diameters as a correlated error (default path).** A wrong calibrator
+diameter shifts every point that calibrator helps calibrate, in the same direction. So the
+default path leaves the diameter out of the bootstrap (which gives the random part) and
+works it out directly. Suppose calibrator c's diameter is off by one standard deviation.
+Each of its points then has value/model off by its fractional model error p_k (the
+Monte-Carlo spread of its model). The transfer function T at a target point moves by
+the weighted sum of those shifts:
+
+  f_c = Σ_{k∈c} w_k v_k p_k (1 − 2(v_k − T)/v_k) / (Σ_k w_k · T)    (V²)
+
+The bracket accounts for the weights moving with the values, since errors scale with v
+above the 0.025 floor. For T3 amplitudes each term is projected on the mean phase,
+cos(φ_k − φ̄), because the transfer function is a complex mean. Uniform-disk closure-phase
+models carry no diameter error. Each calibrator is independent; each calibrated point
+gets components s_c = |value| f_c.
+
+*Checked:* shifting one calibrator's diameter and rerunning the transfer function moves
+it as predicted, to within the ~7% noise of the 100-draw Monte-Carlo model errors.
+Indirect effects (systematics and model errors recomputed with the new diameter) are
+second order and left out.
+
+*(Still planned for the default path, see decisions.md: seeded and larger bootstrap,
+per-triangle reset, analytic model errors, automatic per-night scale tuning.)*
 
 ## 8. Block averaging groups
 
@@ -317,10 +339,27 @@ no good channel are dropped. OI_VIS is copied uncalibrated.
 (errors floored at their median for more than two points, inflated by √χ² when χ² > 1.25);
 closure phases and T3 amplitudes are averaged as complex numbers with Monte-Carlo errors.
 The transfer function's mean fractional error is then added in quadrature without
-averaging it down, so calibrator (diameter) uncertainties are kept. *(In IDL, also the
-random part of the transfer-function error is kept un-averaged; planned: a separate
-calibrator error component, see decisions.md.)* Coordinates and time are block means;
-the integration time spans the block. OI_VIS rows are copied unaveraged (IDL).
+averaging it down (it varies slowly, so it is shared by the block's points). Coordinates
+and time are block means; the integration time spans the block. OI_VIS rows are copied
+unaveraged (IDL).
+
+**Calibrator-diameter errors (default path).** In IDL the transfer-function error
+includes the diameters. In the default path it is the random part only, and the diameter
+components s_c (section 7) are carried separately:
+- SPLIT: s_c is computed per point.
+- AVG: s_c is the block mean of f_c times |average|. These are systematic, so they are not
+  averaged down.
+
+Each error column is then √(random² + Σ_c s_c²). The correlations they cause go into the
+files:
+- `OI_CORR` (OIFITS 2; AVG files only): one correlation matrix over all VIS2DATA, then all
+  T3AMP values, with ρ_ij = Σ_c s_ic s_jc / (σ_i σ_j). Pairs with |ρ| ≥ 10⁻⁴ are kept,
+  matrices above 5 million pairs are skipped, and `CORRINDX_*` columns and `CORRNAME = DIAM`
+  link the data tables to it.
+- `NS_MI_DIAMERR` (SPLIT and AVG): the components s_c themselves, one row per data row
+  and calibrator. The full covariance Σ_c s_c s_cᵀ can be rebuilt from it at any size.
+  SPLIT files are too large for `OI_CORR`: about 6 million pairs per star on the
+  2023Jul26 night.
 
 **Calibrator summary.** For each target, a `CALINFO` text file and an `NS_MI_CALINFO`
 table in its SPLIT and AVG files list every calibrator. Columns:
@@ -376,6 +415,9 @@ against IDL's 0.34 mas, Δχ² ≈ 1).
 - Calibrators: catalogue-based guess, JSON database with per-band models and sources,
   lookups by position within 5″ (IDL: text file, H band only, names within 1′).
 - Data cleaning redesigned (section 3); the IDL algorithm is kept as `--legacy-quirks`.
+- Calibrator-diameter errors are a separate, correlated component (`OI_CORR`,
+  `NS_MI_DIAMERR`), independent per calibrator; IDL draws one diameter offset shared by all
+  calibrators and folds it into the transfer-function error.
 - Files are merged per canonical star, not per header name (IDL could overwrite an L1 file
   when one star had two header names).
 - Several instrument setups in one night are split and calibrated separately (IDL stopped).

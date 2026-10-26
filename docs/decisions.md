@@ -243,11 +243,28 @@ Fixed path:
 - mircx_calc_syserr: floored errors used consistently (IDL floors for the mean only).
 - Bootstrap: more samples with a seed (`--seed`), vectorised (R > 500 data must be fast).
 - Chunk gap honours its setting (IDL hard-codes 20 min); time scales documented in hours.
-- Calibrator (diameter/model) errors kept as a separate component: independent draws per
-  calibrator star (IDL: one draw shared by all calibrators), never averaged down; total
-  error in the OIFITS column, calibrator part also in NS_*ERR_CAL columns; OI_CORR later.
-  IDL lumps the whole transfer-function error (incl. its random part) into the
-  not-averaged term.
+- Calibrator (diameter/model) errors kept as a separate component (built 2026-10-26).
+  The science lead asked for "the systematic into the errors in quadrature", and for
+  correlated errors in OI_CORR. Design:
+  - analytic per-calibrator sensitivities f_c, not Monte-Carlo, and independent per
+    calibrator star (IDL draws one offset shared by all);
+  - V2 includes the weight lever 1 - 2(v - T)/v; T3AMP is projected on the mean phase;
+  - the diameter term is left out of the bootstrap, so the transfer-function error is
+    the random part only;
+  - SPLIT/AVG errors = random (+) diameter in quadrature; AVG keeps the block-mean f_c
+    (not averaged down).
+
+  Outputs:
+  - OI_CORR (CORRNAME DIAM) in AVG files only: SPLIT matrices hold ~6e6 pairs (60 MB) per
+    star. CORR_MIN 1e-4: small correlations still matter in aggregate. Cap 5e6 pairs.
+  - NS_MI_DIAMERR (SPLIT and AVG) holds the components, from which the covariance can be
+    rebuilt at any size. (Replaces the planned NS_*ERR_CAL columns.)
+
+  Verified by finite differences on 2023Jul26 (0.1-sigma steps, systematics and fractional
+  model errors frozen): 0.91-0.98 of prediction, limited by the ~7% noise of the 100-draw
+  MC model errors. Unit tests check the formulas to 1%.
+
+  Follow-up: analytic model errors (derivatives) would remove that noise.
 
 - Validation notes (G): IDL stores plot scale factors (1, 1/2, 1/3...) in v2_cal/t3_cal of
   target-only stars - cosmetic for the clicking GUI (science lead); excluded from checks,

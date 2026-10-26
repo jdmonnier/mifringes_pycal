@@ -266,6 +266,22 @@ def selection_table(stars, infos, db, band, internal):
     return rows
 
 
+def headers_from_rows(rows):
+    """Transfer-function headers (source, calib, target, calsize, calsizeerr, special,
+    reference) from the selection rows. Only uniform-disk models are supported so far; a
+    chosen calibrator without one is not used."""
+    headers = []
+    for r in rows:
+        e = r["entry"]
+        ud = bool(r["calibrator"] and e and e.get("model") == "ud")
+        headers.append({"source": r["star"], "target": int(bool(r["target"])), "calib": int(ud),
+                        "calsize": float(e["params"]["diameter"]) if ud else 0.0,
+                        "calsizeerr": float(e["errors"].get("diameter", 0.0)) if ud else 0.0,
+                        "special": 0,
+                        "reference": (e.get("reference") or e.get("source") or "") if ud else ""})
+    return headers
+
+
 def format_table(rows, band):
     lines = [f"  #  {'star':16s} cal  {'UD_' + band + ' (mas)':>16s}  {'source':7s} "
              f"{'SpType':12s} Kervella  why"]
