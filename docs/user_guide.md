@@ -49,6 +49,7 @@ Useful options:
 | `--seed N` | random seed for the Monte-Carlo error estimates (repeatable runs) |
 | `--no-pdf` | skip the PDF summaries (about 5–10 s per file) |
 | `--rng-stream N U` | validation only: read the random draws from the IDL oracle's files |
+| `--decisions pycal_decisions.json` | apply saved review decisions and settings (see *Review decisions*) |
 
 Lines starting with `## WARNING` point to suspected problems in the reduction pipeline's
 output (e.g. infinite values, error bars far larger than usual); they never stop the run.
@@ -173,6 +174,41 @@ C = covariance.full_covariance(lr)         # dense matrix, for small files only
 value; `lr["index"]` says which table, row and channel each one is. The same χ² is
 obtained by fitting one extra parameter per calibrator (its diameter offset, in units of
 its error) with a unit Gaussian prior.
+
+## Review decisions
+
+Hand decisions (flag a point, keep a point the automatic cleaning removed, invalidate one
+quantity) are stored in `MIFRINGES_PYCAL/pycal_decisions.json`, never in the data. The
+review GUI writes this file *(planned, phase G2)*; it holds:
+- the run settings (targets, calibrators and their diameters, transfer-function scales,
+  averaging time, identifier);
+- one entry per decision: the point (data type, star, MJD, stations, wavelength), the
+  action (`BAD`, `KEEP`, `NAN_T3AMP`, ...), the reason, how it was made, who (user and
+  host) and when (UTC).
+
+Replay a review without the GUI:
+
+```
+pycal /path/to/night --auto --decisions pycal_decisions.json
+```
+
+This gives the same products as the GUI session. Settings in the file are used unless you
+give the option on the command line. A relative file name is looked for in the current
+directory, then in the output directory. `--decisions` works on the default path only, not
+with `--legacy-quirks`.
+
+The file is plain JSON in a fixed order, so `diff` shows what changed between two
+reviews. Decisions are re-checked against the current automatic flags on loading: a BAD
+on a point that is now flagged anyway is dropped, and so is a KEEP on a point that is no
+longer flagged (the log says so).
+
+**IDL hand flags.** `BADFLAG_L1.*.oifits` files from the IDL pipeline can be imported as
+decisions (reason "imported from <file>"); the points are matched as the IDL did (same
+MJD, wavelength and u, v). The import is a GUI action *(planned, phase G2)*.
+
+**In the products.** Every SPLIT and AVG file (default path) has an `NS_MI_CLEANLOG`
+table: one row per decision for that star, and header counts of the points flagged by
+each layer (input files, automatic cleaning, transfer function, manual, linked).
 
 ## Reading the PDF summaries
 

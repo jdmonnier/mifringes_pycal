@@ -303,6 +303,43 @@ Fixed path:
 - Text file: full names (IDL cuts them to 10 characters), plus time separation and
   weights in %. IDL's columns match it (distance to 0.05 deg) on both nights.
 
+## Review core, GUI phase G1 (2026-10-26; choices made without JDM, easy to change)
+
+Code: `src/mircx_pycal/gui/` (flags, commands, session, persist, replay; no Qt).
+- **Keys:** MJD and EFF_WAVE stored as integer multiples of 1e-7 d and 1e-12 m;
+  STA_INDEX in file order. JSON writes them as rounded floats (exact round trip).
+- **Slots:** a decision acts on `FLAG` (BAD/KEEP) or on one quantity
+  (`NAN_<col>`/`KEEP_<col>`, col = T3AMP, VISAMP, VISPHI). KEEP on the record does not
+  restore an automatically NaN'd quantity; `KEEP_<col>` does (values copied back from
+  the merged input tables).
+- **Layers:** "input" = FLAG in the input files plus unflagged non-finite data (deepclean
+  `_nan_flags`); "auto-clean" = rows deepclean removed, plus its T3AMP invalidations;
+  "auto-pipeline" = transfer-function flags and leave-one-out failures (error set to 0),
+  counted for NS_MI_CLEANLOG only (a KEEP cannot override them: there is no calibrator).
+  A KEEP on an input-flagged point is stored with layer "input".
+- **Linked:** a V2 BAD spawns NAN_VISAMP/NAN_T3AMP decisions with layer "linked" and the
+  parent key, one per parent (a T3AMP spoiled by two V2 flags stays NaN until both are
+  cleared). A manual decision on a quantity wins over linked ones. A redundant V2 BAD
+  (point already automatically bad) is not stored and spawns nothing. BADFLAG imports do
+  not propagate (IDL did not).
+- **Minimal overrides:** an action equal to the automatic state removes the override;
+  the reload rule (§5.5) is the same function on load and on `--decisions` replay.
+- **Merge:** by (point, slot, parent); later UTC wins; a conflict is listed when the two
+  actions differ; settings of the base file are kept and differences reported.
+- **`--decisions` replay** applies the decisions between sections C and D (per-star
+  cleaned tables), so OI_VIS products carry VIS decisions too. CLI options given
+  explicitly win over the file's settings (`--avg-time`/`--id` now default to None and
+  are filled from the file, else 10 min / XYZ). Calibrator diameters from the file
+  (`{"CAL": {"model": "UD", "diam_mas", "err_mas"}}`) replace the catalogue values.
+- **NS_MI_CLEANLOG** is written in every default-path SPLIT/AVG file, even with no
+  decisions, for its header counts (write_l2 keeps it when empty).
+- **Dirty cells (§7.6):** cell = (data type, STA_INDEX, channel); only calibrator points
+  dirty cells; VIS dirties nothing until VIS calibration exists (G4b).
+- **Known issue (not G1):** a T3AMP-only invalidation (linked, manual, or deepclean's
+  flux-dropout NaN) still loses T3PHI in the products, because `transfer_function`
+  flags records with non-finite T3AMP (IDL lines 40-46 port) and `calibrate_split` then
+  flags the point. To fix in the G0 engine; the session itself keeps T3PHI.
+
 ## PDF summaries (`report.py`, port of `mircx_reduce_ps.pro`, 2026-10-25)
 
 - First version (one colour, small dots) rejected by the science lead as far worse than
@@ -358,8 +395,9 @@ CHARA/CHARA_PLAN_V1.1.0/chara_plan.pro); the two-decimal N_d column comes from h
 - Averaging time (`--avg-time`, default 10 min) and run identifier (`--id`); the XFER
   name `<id>_<processing date>` stays as a run identifier (UT date is already in names).
 - Previous bad flags: re-applied only within the same reduction directory, so exact
-  matching (MJD, wavelength, u, v) as in IDL is fine. In Python they come from the
-  NS_MI_CLEANLOG hand-flag entries of an earlier run (planned, with the output step).
+  matching (MJD, wavelength, u, v) as in IDL is fine. In Python they come from the review
+  decisions file (`--decisions`, G1); IDL BADFLAG files are imported as decisions
+  (`gui.persist.import_badflags`, same matching as `calibrate.apply_previous_badflags`).
 - Interactive mode shows ONE setup form for all questions (settings + star table) instead
   of successive prompts; terminal version now, first screen of the future GUI.
 - Oracle uses the stored runs' choices: Shepard 15 min/JDM, MYSTIC 2022Aug21 5 min/JDM.

@@ -430,11 +430,14 @@ def diamerr_table(tables, diam):
 
 def write_l2(path, header, tables):
     """Write calibrated products as OIFITS 2 (TIME zeroed). OI_VIS is uncalibrated;
-    NS_MI_CALINFO (if given) lists the calibrators used."""
+    NS_MI_CALINFO (if given) lists the calibrators used, NS_MI_CLEANLOG (if given, even
+    empty) the review decisions and flag totals."""
     hdus = [fits.PrimaryHDU(header=header)]
     for name in ("OI_ARRAY", "OI_TARGET", "OI_WAVELENGTH", "OI_VIS", "OI_VIS2", "OI_T3",
-                 "OI_CORR", "NS_MI_CALINFO", "NS_MI_DIAMERR"):
-        if name not in tables or tables[name] is None or len(tables[name]) == 0:
+                 "OI_CORR", "NS_MI_CALINFO", "NS_MI_DIAMERR", "NS_MI_CLEANLOG"):
+        if name not in tables or tables[name] is None:
+            continue
+        if len(tables[name]) == 0 and name != "NS_MI_CLEANLOG":   # CLEANLOG: header totals
             continue
         tab = tables[name].copy()
         if "TIME" in tab.colnames:
@@ -447,21 +450,20 @@ def write_l2(path, header, tables):
     fits.HDUList(hdus).writeto(path, overwrite=True)
 
 
-def apply_previous_badflags(v2, t3, badflag_paths):
-    """Script lines 801-887 (section F): re-apply flags from earlier BADFLAG_L1 files.
-
-    Every point flagged in a BADFLAG file is flagged in the flat V2/T3 records with exactly
-    the same MJD, EFF_WAVE and (u, v) [T3: u1, v1, u2, v2]; unmatched points are ignored
-    (IDL prints 'NO MATCH'). Returns the number of V2 and T3 points flagged."""
+def badflag_matches(v2, t3, badflag_paths):
+    """Script lines 801-887 (section F), matching only: yield (path, extname, flat index)
+    for every point flagged in a BADFLAG_L1 file that has a flat V2/T3 record with exactly
+    the same MJD, EFF_WAVE and (u, v) [T3: u1, v1, u2, v2]. Unmatched points are skipped
+    (IDL prints 'NO MATCH'). Used by apply_previous_badflags and the review-decision
+    importer (gui.persist.import_badflags)."""
     from .merge import read_tables
-    n2 = n3 = 0
     i2 = _match(v2, ("MJD", "EFF_WAVE", "UCOORD", "VCOORD"))
     i3 = _match(t3, ("MJD", "EFF_WAVE", "U1COORD", "V1COORD", "U2COORD", "V2COORD"))
     for path in badflag_paths:
         _, tab = read_tables(path)
         wave = np.asarray(tab["OI_WAVELENGTH"]["EFF_WAVE"], float)
-        for ext, idx, cols, recs in (("OI_VIS2", i2, ("UCOORD", "VCOORD"), v2),
-                                     ("OI_T3", i3, ("U1COORD", "V1COORD", "U2COORD", "V2COORD"), t3)):
+        for ext, idx, cols in (("OI_VIS2", i2, ("UCOORD", "VCOORD")),
+                               ("OI_T3", i3, ("U1COORD", "V1COORD", "U2COORD", "V2COORD"))):
             if ext not in tab:
                 continue
             t = tab[ext]
@@ -469,9 +471,61 @@ def apply_previous_badflags(v2, t3, badflag_paths):
                 for w in np.flatnonzero(np.asarray(t["FLAG"][r])):
                     key = (t["MJD"][r], wave[w]) + tuple(t[c][r] for c in cols)
                     for k in idx.get(key, []):
-                        recs["FLAG"][k] = True
-                        if ext == "OI_VIS2":
-                            n2 += 1
-                        else:
-                            n3 += 1
+                        yield path, ext, k
+
+
+def apply_previous_badflags(v2, t3, badflag_paths):
+    """Script lines 801-887 (section F): re-apply flags from earlier BADFLAG_L1 files.
+
+    Every point flagged in a BADFLAG file is flagged in the flat V2/T3 records with exactly
+    the same MJD, EFF_WAVE and (u, v) [T3: u1, v1, u2, v2] (badflag_matches); unmatched
+    points are ignored. Returns the number of V2 and T3 points flagged."""
+    n2 = n3 = 0
+    for _, ext, k in badflag_matches(v2, t3, badflag_paths):
+        if ext == "OI_VIS2":
+            v2["FLAG"][k] = True
+            n2 += 1
+        else:
+            t3["FLAG"][k] = True
+            n3 += 1
     return n2, n3
+
+
+_ASCII = {"λ": "lambda", "µ": "u", "μ": "u", "σ": "sigma", "–": "-", "—": "-", "±": "+-",
+          "²": "2", "×": "x", "…": "..."}
+
+
+def _fits_text(text, width):
+    """FITS strings are ASCII: common symbols spelled out, others replaced by '?'."""
+    s = "".join(_ASCII.get(ch, ch) for ch in str(text))
+    return s.encode("ascii", "replace").decode()[:width]
+
+
+CLEANLOG_COLUMNS = (("DATATYPE", "U4"), ("MJD", "f8"), ("STA_INDEX", ("i2", (3,))),
+                    ("EFF_WAVE", "f8"), ("LAYER", "U8"), ("ACTION", "U12"), ("REASON", "U80"),
+                    ("SCOPE", "U80"), ("UTC", "U24"), ("USER", "U32"), ("PARENT", "U80"))
+CLEANLOG_TOTALS = {"NINPUT": "points flagged in the input (L1) files",
+                   "NAUTOCL": "points flagged by automatic cleaning",
+                   "NAUTONAN": "quantities invalidated by automatic cleaning",
+                   "NAUTOPL": "points flagged by the transfer function (no calibrator)",
+                   "NMANUAL": "manual decisions", "NLINKED": "linked decisions (from V2)",
+                   "NKEEPIN": "KEEP decisions overriding input flags"}
+
+
+def cleanlog_table(star, rows, totals):
+    """NS_MI_CLEANLOG (custom, not in IDL; docs/gui_plan.md §5.5): one row per review
+    decision affecting this star (gui.replay.cleanlog_rows: DATATYPE, MJD, STA_INDEX padded
+    with 0 for baselines, EFF_WAVE, LAYER, ACTION, REASON, SCOPE, UTC, USER, PARENT) and
+    header totals per layer (CLEANLOG_TOTALS). Written even without decisions, so every
+    default-path product records its automatic flag counts."""
+    names = [c for c, _ in CLEANLOG_COLUMNS]
+    tab = Table(names=names, dtype=[t for _, t in CLEANLOG_COLUMNS])
+    for r in rows:
+        tab.add_row([_fits_text(r[c], int(t[1:])) if isinstance(t, str) and t.startswith("U")
+                     else r[c] for c, t in CLEANLOG_COLUMNS])
+    tab["MJD"].unit = "day"
+    tab["EFF_WAVE"].unit = "m"
+    tab.meta["TARGET"] = star
+    for k in CLEANLOG_TOTALS:
+        tab.meta[k] = int(totals.get(k, 0))
+    return tab
