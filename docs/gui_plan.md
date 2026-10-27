@@ -818,25 +818,68 @@ allow "no delay cleanup for this star".
 | **G6 — overview, waterfall, log** | overview grid with quality badges and "next unreviewed"; waterfall for high resolution; log view, decisions merge and export | usable on a MYSTIC R≈500 night |
 | **G7 — polish** | preferences (reason presets, colours, sizes), help overlay, export PDF (§7.7), uv view, docs (user guide chapter with screenshots) | release candidate |
 
+**Order.** G1–G3 do not depend on G0 (the per-cell engine matters only for the live
+recompute of G5), so Opus starts with G1 while Fable does G0 in parallel.
+
 **Which model builds what.** G1–G3, G5–G7 are specified closely enough for Opus to
 build from this document. G0 (must leave the legacy path bit-exact) and G4b (new
 science, nonlinear fit) deserve Fable, or at least a Fable review before merge. Each
 phase ends with a demo to JDM on the 2023Jul26 (MIRC-X) and 2022Aug21 (MYSTIC) nights.
 
-## 12. Visual style
+## 12. Visual style: a design system, decided before the first widget
 
-- **Colours:**
-  - targets in the first categorical colour, calibrators in the second; the categorical
-    palette from `report.py` (colour-blind checked);
-  - wavelength colouring uses one sequential map (perceptually uniform, e.g. viridis or
-    cividis), never a rainbow;
-  - bad = dark ✕; manual BAD = ✕ plus a square; KEEP = green ring; selection = orange
-    halo.
-- **Bands:** the transfer-function band is translucent grey, and the line is black.
-  Calibrator visits are pale blue shading; no-calibrator spans are red hatching.
-- **Markers:** filled circle = target, open square = calibrator (IDL convention, kept).
-- **Text:** fonts are legible on a laptop, at ≥ 10 pt for axes. Theme follows the system
-  light/dark setting (pyqtgraph background from the palette).
+The aim is a GUI that looks designed, not assembled. pyqtgraph's defaults are plain;
+the app overrides them once, in one `style.py`, and every view uses it.
+
+**Layout and typography**
+- One typeface family throughout (the system UI font: SF on macOS, Segoe on Windows,
+  via `QFont` defaults), 13 px UI text, 11 px axis labels, 15 px panel titles, never
+  below 10 px. Numbers in tables and the inspector in a tabular-figures font so columns
+  align.
+- An 8 px spacing grid: margins 16, gutters 8, toolbar height 40. Docks have flat title
+  bars (no bevels), plots have no outer frame, panels are separated by whitespace and a
+  1 px hairline, not by boxes.
+- Toolbars use icons with text labels underneath for the primary tools (Inspect / Flag /
+  Keep, Point / Range / Box) and icon-only with tooltips for the rest. Icons from one
+  consistent SVG set (Phosphor or Material Symbols, bundled as files; no icon font
+  dependency), recoloured for the theme.
+
+**Colour**
+- Light and dark themes from one token table (`style.tokens`), applied through a
+  generated Qt style sheet and pyqtgraph's `setConfigOptions(background, foreground)`.
+  The theme follows the OS and can be fixed in preferences.
+- Data colours are the eight colour-blind-checked colours of `report.COLOURS`; targets
+  the first, calibrators the second, stations/telescopes in order. Wavelength colouring
+  uses one perceptually uniform map (viridis in light theme, cividis in dark), never a
+  rainbow. Selection is an orange halo; bad = dark ✕; manual BAD = ✕ in a square; KEEP =
+  green ring; stale band = dashed at 50% opacity.
+- The transfer band is a translucent fill of the foreground colour at 12%, line at 60%;
+  calibrator visits are a pale tint of the calibrator colour at 8%; no-calibrator spans
+  are a red hatch at 20%. Grid lines are hairlines at 10%. Nothing is pure black on
+  pure white.
+
+**Plots (pyqtgraph, styled once)**
+- Antialiasing on; symbol size 7 px (9 px on hover); error bars 1 px at 60% opacity;
+  axis spines only left and bottom; tick labels outside; axis titles with units
+  ("Time (UT h)", "V²/model"); a thin "data range" indicator under the x axis showing
+  where the night's data sit when zoomed in.
+- Hover highlights the point with a halo and shows a card-style tooltip (rounded, 8 px
+  padding, two columns: label / value) rather than Qt's default yellow box.
+- Transitions are short and purposeful: band redraw after recompute fades over 150 ms;
+  the stale band pulses once; nothing animates for decoration.
+
+**Chrome**
+- Status bar as a row of pill badges (flags · undo depth · recompute · saved) with
+  colour only where it means something (unsaved = amber, recomputing = blue).
+- Empty states say what to do ("Select a baseline on the left, or press N"), never a
+  blank panel.
+- Dialogs are rare; confirmations are inline (the "flag 96 points? [Flag] [Cancel]"
+  bar), as in §6.1.4.
+
+**Acceptance for looks** (per phase demo): a screenshot of each new view in both themes
+goes in `tests/gui_snapshots/` and is compared against the previous phase for
+consistency; JDM signs off the style at G2 before more views are built on it, since
+restyling later costs more than deciding now.
 
 ## 13. Decisions (JDM, 2026-10-26) and what is still open
 
