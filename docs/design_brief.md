@@ -64,11 +64,29 @@ IDL file and line range. The legacy path is being frozen as `mircx_pycal/legacy/
   provenance, CSV for human tables, YAML for configuration, NPZ for small test arrays.
   No pickle.
 
-## Provenance
+## Contracts and provenance (recorded, never enforced)
 
-Every product carries the code version (git hash), its inputs and parameters: header
-keywords plus the `NS_MI_*` tables (CALINFO, DIAMERR, CLEANLOG, GDT, AIRPATH). A reader
-must be able to rebuild what was done from the file alone.
+Two different things, kept apart:
+
+- **The interface contract** is what a stage needs from its input to compute something
+  valid: table names, columns, dtypes, units, shapes, and the few invariants without
+  which the calculation is immediately wrong (identical wavelength tables before a
+  merge; a calibrator model for every channel). It is checked once, at the boundary, in
+  one place per stage, with an error naming exactly what is missing or inconsistent.
+  Anything that satisfies the contract is accepted, whatever made it: another
+  instrument's pipeline, a hand-edited file, yesterday's code.
+- **Provenance** is how the input came to be: code version (git hash), parameters,
+  upstream files. It is written into every product (header keywords plus the `NS_MI_*`
+  tables: CALINFO, DIAMERR, CLEANLOG, GDT, AIRPATH), so a reader can rebuild what was
+  done from the file alone, and it is reported. It is **never** a reason to refuse work.
+  A provenance mismatch is a diagnostic (a logged warning, a line in the summary), not
+  a gate. No checksum, cache-identity or "same version upstream" checks; if a method
+  changes, use a fresh output directory.
+
+Lesson from MIFRINGES (JDM, 2026-10-26): code that gated on provenance broke constantly
+although the data interface was unchanged. An internal change that keeps inputs and
+outputs the same, in variables and types, must not require the input data to be
+regenerated.
 
 ## Plotting
 
