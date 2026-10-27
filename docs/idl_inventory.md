@@ -48,6 +48,7 @@ S4 (transfer function) routines exist twice: the IDL-exact port, frozen in `mirc
 | S1 OIFITS I/O, merge, flatten | `ri2at` | 43 | `Libraries/OI-data/ri2at.pro` | ported (D) |
 | S1 OIFITS I/O, merge, flatten | `appendcalinfo` | 31 | `MIRCX/DRS/appendcalinfo.pro` | todo |
 | (new) covariance | — | — | — | `covariance.py`: low-rank covariance from NS_MI_DIAMERR, Woodbury chi2, OI_CORR expansion (not in IDL) |
+| (new) review core (GUI G1) | — | — | `docs/gui_plan.md` §5 | `gui/` flags, commands (undo), session, persist (decisions file, merge, BADFLAG import, resume token), replay (`--decisions`, `NS_MI_CLEANLOG`); synthetic tests (not in IDL) |
 | (new) air refractivity | — | — | Colavita et al. 2004 (`docs/references/`) | `airindex.py`: IR refractivity of air with humidity, dispersion, air-path phase; tests against the paper (not in IDL) |
 | K CALINFO | script lines 1504-1535 | 32 | `MIRCX/DRS/mircx_cal.script` | ported + extended (`calibrate.calinfo`; distances, diameters, references match IDL; adds weights, time separation, `NS_MI_CALINFO`) |
 | S1 OIFITS I/O, merge, flatten | `ri2at_fast` | 22 | `Libraries/OI-Fitting/ri2at_fast.pro` | todo |

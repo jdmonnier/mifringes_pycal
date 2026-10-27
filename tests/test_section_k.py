@@ -8,6 +8,8 @@ from test_section_g import RNG_DIR, _flat
 from mircx_pycal import calibrate, merge
 from mircx_pycal.legacy import transfer
 
+pytestmark = pytest.mark.slow    # legacy transfer function + products, ~2-3 min per night; run with `pytest -m slow`
+
 COLS2 = ["TARGET", "TARGET_ID", "RA", "DEC", "MJD", "TIME", "INT_TIME", "WAVE_ID", "EFF_WAVE",
          "U", "V", "UCOORD", "VCOORD", "VIS2DATA", "VIS2ERR", "STA_INDEX", "FLAG"]
 COLS3 = ["TARGET", "TARGET_ID", "RA", "DEC", "MJD", "TIME", "INT_TIME", "WAVE_ID", "EFF_WAVE",

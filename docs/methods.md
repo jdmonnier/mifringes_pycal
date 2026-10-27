@@ -382,6 +382,24 @@ On 2023Jul26 the diameter part is up to ~70% of the variance for stars calibrate
 by the large, poorly known HD 199693 (0.87 ± 0.056 mas). Including the correlations
 moves a uniform-disk fit to W Ser from 0.425 to 0.510 mas. The fit is poor in both cases.
 
+**Cleaning log.** Hand decisions are overrides on top of the automatic flags. Each one
+acts on one point (record × channel), either on the whole record (`FLAG`) or on one
+quantity, which becomes NaN with its error (T3AMP, VISAMP, VISPHI). The effective state
+is:
+- KEEP wins over every automatic layer, input flags included;
+- otherwise a manual BAD;
+- otherwise the automatic layers.
+
+A V2 flag also invalidates VISAMP on that baseline and T3AMP on every triangle containing
+it, at the same time and channel ("linked"); phases are never touched. `--decisions`
+applies the decisions to each star's cleaned tables before the night is assembled
+(section 4), so the transfer function and the products see them. Each SPLIT and AVG file
+has `NS_MI_CLEANLOG`: one row per decision for that star (DATATYPE, MJD, STA_INDEX,
+EFF_WAVE, LAYER, ACTION, REASON, SCOPE, UTC, USER, PARENT for linked rows), and header
+counts NINPUT, NAUTOCL, NAUTONAN, NAUTOPL (points flagged or invalidated by the input
+files, the automatic cleaning and the transfer function), NMANUAL, NLINKED and NKEEPIN
+(decisions, KEEPs of input flags).
+
 **Calibrator summary.** For each target, a `CALINFO` text file and an `NS_MI_CALINFO`
 table in its SPLIT and AVG files list every calibrator. Columns:
 - sky distance: the angle between the medians of the target's and the calibrator's

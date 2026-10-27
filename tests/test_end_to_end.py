@@ -13,6 +13,8 @@ from conftest import FIXTURES, REPO, load_dump, oracle_dir
 from mircx_pycal import cli
 from mircx_pycal.legacy import transfer
 
+pytestmark = pytest.mark.slow    # whole legacy pipeline with PDFs, ~4-5 min per night; run with `pytest -m slow`
+
 RNG = REPO / "run_outputs" / "rng"
 F_ANSWERS = {"shepard": (15, "JDM"), "mystic_2022aug21": (5, "JDM")}
 SIMBAD_RECORDED = {"shepard": "simbad_shepard.json", "mystic_2022aug21": "simbad_mystic_2022aug21.json"}

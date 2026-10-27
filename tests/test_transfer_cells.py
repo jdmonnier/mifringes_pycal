@@ -91,6 +91,7 @@ def _close(got, want, rtol, what):
     assert ok.all(), f"{what}: {np.sum(~ok)}/{len(ok)} differ, worst {np.nanmax(np.abs(got / want - 1))}"
 
 
+@pytest.mark.slow    # runs the previous fixed path (1-2 min per night); one-off proof of the G0 refactor
 def test_matches_previous_fixed_path(night_inputs, full):
     """The previous fixed path (one random stream for the whole night, 15-minute target
     groups) and the per-cell engine agree on everything that does not depend on the random

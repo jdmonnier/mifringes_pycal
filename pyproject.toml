@@ -14,5 +14,6 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["network: needs internet (SIMBAD)"]
-addopts = "-m 'not network'"
+markers = ["network: needs internet (SIMBAD)",
+           "slow: runs the frozen legacy path (minutes per night); the gate, `pytest -m slow`"]
+addopts = "-m 'not network and not slow'"

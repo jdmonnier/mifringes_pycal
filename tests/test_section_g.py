@@ -8,6 +8,8 @@ from scipy.io import readsav
 
 from mircx_pycal.legacy import transfer
 
+pytestmark = pytest.mark.slow    # legacy transfer function, ~2 min per night; run with `pytest -m slow`
+
 RNG_DIR = REPO / "run_outputs" / "rng"
 
 

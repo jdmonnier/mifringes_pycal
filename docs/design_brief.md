@@ -104,6 +104,13 @@ between them, and never Matplotlib from multiple threads.
   SIMBAD answers come from recorded caches in `tests/fixtures/`.
 - Large reference data stays out of git (`idl_oracle/dumps/`, 266 MB) and is archived
   separately with a checksum.
+- **Fast by default.** `pytest` runs the unit, property and fixed-path tests (about a
+  minute). Tests that run the frozen legacy path (the section G and K oracles, the
+  end-to-end run; minutes per night) are marked `slow` and run only on request:
+  `pytest -m slow` is the gate before committing a change to `legacy/` or to code both
+  paths share (`merge`, `deepclean`, `flatten`, `calibrate`, `cli`). The live engine is
+  never compared with the legacy path by re-running it in tests: at milestone 1 the two
+  are compared once on stored products (SCOPE decision 1).
 
 ## Shared code
 
