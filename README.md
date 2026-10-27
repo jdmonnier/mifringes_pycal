@@ -5,7 +5,7 @@ night to calibrated, averaged OIFITS 2 products with correlated errors, calibrat
 bookkeeping and PDF summaries.
 
 The program is based on the IDL calibration pipeline `mircx_cal.script`
-(`mircx_transferfunction.pro` and companions) developed by John D. Monnier for the
+(`mircx_transferfunction.pro` and companions) developed by John D. Monnier (University of Michigan) for the
 CHARA instruments MIRC, MIRC-X and MYSTIC, ported to Python section by section and
 verified against it. It is the calibration stage of MIFRINGES (Michigan Interferometric
 Fringe Reduction and Next-generation Extraction System).
