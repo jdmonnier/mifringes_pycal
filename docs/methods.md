@@ -386,6 +386,49 @@ table in its SPLIT and AVG files list every calibrator. Columns:
 
 A star that is both target and calibrator gets 0 for itself (leave-one-out).
 
+## 10. VIS calibration *(planned; design in `docs/gui_plan.md` §8.6)*
+
+*Not in IDL: `mircx_cvis_transferfunction.pro` is skipped by the script (`goto, skipcvis`).*
+
+**Air refractivity (`airindex.py`, built).** Source: Colavita, Swain, Akeson, Koresko &
+Hill 2004, PASP 116, 876 (`docs/references/Colavita2004_PASP116_876.pdf`). The infrared
+water-vapour refractivity has no closed form; the paper tabulates it (Table 1, a HITRAN
+line-by-line sum averaged over 10 nm, 1.16–13.5 µm with gaps at the absorption bands)
+and gives the scaling with density (eqs. 3–4). At fixed total pressure P (mbar),
+temperature T (K) and water-vapour density Q (g m⁻³):
+
+    N(λ) = n − 1 = N_d(λ)·(P/1013.25)·(293.16/T) + N_Q(λ)·Q/3,
+
+with N_d, N_Q the Table 1 columns (dry air at 1013.25 mbar, 293.16 K, 450 ppm CO₂;
+water vapour displacing air for Q = 3 g m⁻³), interpolated by a cubic spline in
+wavenumber within each band. Q comes from the relative humidity through Buck's
+saturation pressure and Q = 216.6 p_w/T. The phase of a differential air path L is
+φ(σ) = 2π σ N L; the group delay (linear in σ) and the offset are removed, and the
+curvature remains. Checks against the paper's own numbers (`tests/test_airindex.py`):
+dry air agrees with Ciddor (1996) to 2×10⁻⁴ over 1.5–2.4 µm; the Table 4 dispersion
+factors (d_T = 0.0024, d_Q = −0.442 at 2.2 µm); the PTI group-minus-phase rate of
+0.59–0.76 µm per metre of air for 25–75% humidity; the 60 nm rms K-band curvature for
+100 m of air with Q = 3 g m⁻³ (§3.3). In-band line structure (≈10⁻⁹ ripple) is not in
+the table and is ignored.
+
+Orders of magnitude at CHARA (820 mbar, 285 K): the curvature after group-delay
+removal is ≈0.70° rms per metre of differential air path in H and ≈0.33°/m in K, mostly
+from dry air; humidity changes it by 5–10% (Q = 1–6 g m⁻³). Cart differences of tens
+of metres give tens of degrees of curvature on the calibrators, with a humidity
+signature of a few degrees, so humidity is fittable from the calibrators once P and T
+are taken from the night's weather keywords.
+
+**Rest of the module (planned):** air paths from the headers when present, otherwise
+from the array geometry and PoP settings, or with PoPs inferred from the dispersion
+curvature itself (old MIRC data; `gui_plan.md` §8.6); VISAMP calibrated like V2 with |V| = √(V2 model);
+per-record group delay removed and stored in `NS_MI_GDT`; a fixed per-baseline fibre
+polynomial (STS prior); the calibrator transfer phase interpolated like T3PHI. The
+`NS_MI_*` tables store every parameter (ΔL, τ, offset per record; P, T, Q, σ₀ and the
+fibre coefficients once) so the raw phases can be rebuilt from the calibrated ones. A
+separate validation PDF per night (`DISPERSION.<night>.pdf`) will show the model fitted
+to the calibrators step by step, the residuals, and the expected error of the calibrated
+differential phases.
+
 ## Validation
 
 Each step is compared with the IDL pipeline run on the same data (`idl_oracle/`), with

@@ -1,4 +1,5 @@
 [project]
+license = { file = "LICENSE" }
 name = "mircx_pycal"
 version = "0.0.1"
 description = "Python port of the MIRC-X IDL calibration pipeline (mircx_cal.script)"

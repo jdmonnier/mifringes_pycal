@@ -327,6 +327,32 @@ Fixed path:
 - Generic: counts from the data, names from OI_ARRAY, 20 triangles per page.
   Image-model overlays (`imfile`) not ported. ~5-10 s per file.
 
+## SIMBAD mirrors and timeouts (2026-10-26)
+
+Both SIMBAD servers (CDS and the Harvard mirror) were unreachable for an afternoon while
+VizieR answered; astroquery's default timeout of 1080 s made the test suite hang.
+`aliases.simbad_call` now tries CDS then Harvard with a 30 s timeout and raises
+`SimbadUnavailable` with a pointer to `--simbad-cache`. The legacy path takes the cache
+too (`Simbad.main_id`, key `main:<name>`), and the end-to-end test builds its cache from
+the SIMBAD answers recorded from IDL, so it runs offline. A mirror switch cannot change
+results: both serve the same database.
+Seen the same evening once CDS was back: the Harvard mirror's TAP endpoint answered 504,
+so the mirror is a weak backup; the cache is the reliable one.
+
+## Air refractivity for VIS calibration (2026-10-26)
+
+Science lead chose Colavita et al. 2004 (PASP 116, 876) as the source; the paper is kept
+in `docs/references/`. It has no closed form for the IR water-vapour term, so
+`airindex.py` carries Table 1 as data (10-nm averages; in-band lines ignored), splines it
+in wavenumber per band, and applies eqs. (3)–(4) for the density scalings. Buck's
+formula converts relative humidity to vapour density. Verified against the paper's own
+numbers (tests). Dry air cross-checked against Ciddor 1996 (2×10⁻⁴). Decision: the free
+parameter of the dispersion fit is the water-vapour density Q, with P and T from the
+night's weather keywords (to be identified in the L1 headers). Design: `gui_plan.md` §8.6.
+JDM's own earlier work on this lives in `~/IDLstuff` (MIRC/mirc_dispersion_test.script,
+Play/chara_ldc.script, MYSTIC_MIRCx/2024May03_STS_Tests.script, the CHARA PoP table in
+CHARA/CHARA_PLAN_V1.1.0/chara_plan.pro); the two-decimal N_d column comes from his CSV.
+
 ## Section F: run settings (agreed 2026-10-25)
 
 - Averaging time (`--avg-time`, default 10 min) and run identifier (`--id`); the XFER

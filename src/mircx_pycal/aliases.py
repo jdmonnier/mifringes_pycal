@@ -26,11 +26,52 @@ def read_alias_table(path):
         return [tuple(string_vector(line.rstrip("\n"), ",")[:2]) for line in fh]
 
 
+SIMBAD_SERVERS = ("simbad.cds.unistra.fr", "simbad.harvard.edu")   # primary, mirror
+SIMBAD_TIMEOUT = 30   # seconds per request (integer for astroquery); its default is 1080
+
+
+class SimbadUnavailable(RuntimeError):
+    """No SIMBAD server answered."""
+
+
+def _simbad_client(server):
+    """A fresh astroquery Simbad client on `server` (tests replace this)."""
+    from astroquery.simbad import Simbad, conf
+
+    with conf.set_temp("timeout", SIMBAD_TIMEOUT):
+        q = Simbad()
+    q.server = server
+    return q
+
+
+def simbad_call(query):
+    """Run `query(client)` against each SIMBAD server in turn, primary then mirror,
+    with a short socket timeout; SimbadUnavailable when none answers. Network and
+    service errors move to the next server; anything else propagates."""
+    import socket
+
+    from pyvo.dal.exceptions import DALAccessError
+
+    failures = []
+    previous = socket.getdefaulttimeout()
+    socket.setdefaulttimeout(SIMBAD_TIMEOUT)
+    try:
+        for server in SIMBAD_SERVERS:
+            try:
+                return query(_simbad_client(server))
+            except (OSError, DALAccessError) as exc:
+                failures.append(f"{server}: {type(exc).__name__}: {exc}")
+                log.warning("SIMBAD %s failed (%s); trying next server", server,
+                            type(exc).__name__)
+    finally:
+        socket.setdefaulttimeout(previous)
+    raise SimbadUnavailable("no SIMBAD server answered; rerun later or with "
+                            "--simbad-cache (" + "; ".join(failures) + ")")
+
+
 def simbad_main_id(name):
     """Live SIMBAD main identifier for `name`, or None if not found."""
-    from astroquery.simbad import Simbad
-
-    result = Simbad.query_object(name)
+    result = simbad_call(lambda q: q.query_object(name))
     if result is None or len(result) == 0:
         return None
     return str(result["main_id"][0])
@@ -194,6 +235,10 @@ class Simbad:
                     json.dump(self.cache, fh, indent=1)
         return self.cache[key]
 
+    def main_id(self, name):
+        """SIMBAD main identifier as `simbad_main_id` (legacy alias check), cached."""
+        return self._cached("main:" + name, lambda: simbad_main_id(name))
+
     def info(self, name):
         """{'main_id', 'ids', 'ra', 'dec', 'V'} for `name`, or None if unknown."""
         if "info:" + name not in self.cache:
@@ -212,16 +257,18 @@ def _masked_float(v):
 
 
 def _simbad_info(name):
-    from astroquery.simbad import Simbad as Q
+    def query(q):
+        q.add_votable_fields("V", "otype")
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            r = q.query_object(name)
+            if r is None or len(r) == 0:
+                return None, None
+            return r, q.query_objectids(name)
 
-    q = Q()
-    q.add_votable_fields("V", "otype")
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        r = q.query_object(name)
-        if r is None or len(r) == 0:
-            return None
-        ids = Q.query_objectids(name)
+    r, ids = simbad_call(query)
+    if r is None:
+        return None
     return {"main_id": norm_name(str(r["main_id"][0])),
             "ids": [norm_name(str(i)) for i in ids["id"]],
             "ra": float(r["ra"][0]), "dec": float(r["dec"][0]),
@@ -231,14 +278,16 @@ def _simbad_info(name):
 def _simbad_neighbours(ra, dec, radius):
     import astropy.units as u
     from astropy.coordinates import SkyCoord
-    from astroquery.simbad import Simbad as Q
 
-    q = Q()
-    q.add_votable_fields("V")
     centre = SkyCoord(ra, dec, unit="deg")
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        r = q.query_region(centre, radius=radius * u.arcsec)
+
+    def query(q):
+        q.add_votable_fields("V")
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            return q.query_region(centre, radius=radius * u.arcsec)
+
+    r = simbad_call(query)
     if r is None:
         return []
     return [{"main_id": norm_name(str(m)),

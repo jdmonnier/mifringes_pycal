@@ -68,10 +68,10 @@ def run(args):
             return 1
         names = [inputs.target_name(f) for f in files]
         db = aliases.load_alias_db(args.alias_db)
+        sim = aliases.Simbad(args.simbad_cache)
         if legacy:
-            star_of = aliases.resolve_aliases(names, aliases.alias_pairs(db))
+            star_of = aliases.resolve_aliases(names, aliases.alias_pairs(db), simbad=sim.main_id)
         else:
-            sim = aliases.Simbad(args.simbad_cache)
             star_of = aliases.resolve_aliases_robust(names, db, sim,
                                                     [inputs.target_radec(f) for f in files])
         log.info("%d files, %d header names -> %d stars", len(files), len(set(names)),

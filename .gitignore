@@ -7,3 +7,4 @@ run_outputs/
 *.oifits
 *.sav
 .DS_Store
+docs/references/*.pdf

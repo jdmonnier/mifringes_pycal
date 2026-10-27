@@ -18,7 +18,7 @@ Generated from a static call-graph scan of `/Users/monnier/Subversion/MIRCX/DRS/
 | Deferred (plots/GUI/fitting/unfinished) | `mircx_smartgroups_helper` | 93 | `MIRCX/DRS/mircx_smartgroups_helper.pro` | todo |
 | Deferred (plots/GUI/fitting/unfinished) | `uniform_ellipse_mpfunc` | 50 | `Libraries/OI-Fitting/uniform_ellipse_mpfunc.pro` | todo |
 | Deferred (plots/GUI/fitting/unfinished) | `goodplot` | 20 | `Libraries/JDM_Misc/goodplot.pro` | todo |
-| Not ported (unfinished IDL placeholder) | `mircx_cvis_transferfunction` | 1057 | `MIRCX/DRS/mircx_cvis_transferfunction.pro` | todo |
+| Not ported (unfinished IDL placeholder) | `mircx_cvis_transferfunction` | 1057 | `MIRCX/DRS/mircx_cvis_transferfunction.pro` | replaced by `dispersion.py` (planned, `docs/gui_plan.md` §8.6) |
 | S1 OIFITS I/O, merge, flatten | `write_oidata` | 552 | `Libraries/OI-data/write_oidata.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `read_oidata` | 544 | `Libraries/OI-data/read_oidata.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `merge_oidata` | 309 | `Libraries/OI-data/merge_oidata.pro` | ported (D) |
@@ -46,6 +46,7 @@ Generated from a static call-graph scan of `/Users/monnier/Subversion/MIRCX/DRS/
 | S1 OIFITS I/O, merge, flatten | `ri2at` | 43 | `Libraries/OI-data/ri2at.pro` | ported (D) |
 | S1 OIFITS I/O, merge, flatten | `appendcalinfo` | 31 | `MIRCX/DRS/appendcalinfo.pro` | todo |
 | (new) covariance | — | — | — | `covariance.py`: low-rank covariance from NS_MI_DIAMERR, Woodbury chi2, OI_CORR expansion (not in IDL) |
+| (new) air refractivity | — | — | Colavita et al. 2004 (`docs/references/`) | `airindex.py`: IR refractivity of air with humidity, dispersion, air-path phase; tests against the paper (not in IDL) |
 | K CALINFO | script lines 1504-1535 | 32 | `MIRCX/DRS/mircx_cal.script` | ported + extended (`calibrate.calinfo`; distances, diameters, references match IDL; adds weights, time separation, `NS_MI_CALINFO`) |
 | S1 OIFITS I/O, merge, flatten | `ri2at_fast` | 22 | `Libraries/OI-Fitting/ri2at_fast.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `readcalinfo` | 22 | `MIRCX/DRS/readcalinfo.pro` | ported (E, legacy) |

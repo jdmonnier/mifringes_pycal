@@ -101,8 +101,7 @@ loads the IDL dump and asserts agreement. `docs/idl_inventory.md` tracks status.
   fussy (many tabs). GUI only calls pipeline functions (set calibrators, flag points,
   each logged with a reason), so auto mode and GUI share code. Auto-mode PDF summaries
   stay matplotlib. Known Qt limitation: slow over ssh -X.
-  First views: one setup form; V2/T3 transfer function per baseline/triangle with
-  click-to-flag; cut points with reasons on hover; calibrator leave-one-out checks.
+  Design and phases (G0–G7), decisions of 2026-10-26: `docs/gui_plan.md`.
   Inherit the science lead's MIFRINGES-style reviewer patterns
   (~/PYTHON/MIRCX_JDM_DEVELOP/mircx_pipeline/bin/mircx_beamcheck_mifringes.py): stacked
   panels with shared time axis and PREV/NEXT pages; MARK vs HIDE modes, point vs range
@@ -117,8 +116,19 @@ loads the IDL dump and asserts agreement. `docs/idl_inventory.md` tracks status.
   content compared by eye against the IDL PDFs, not pixel-matched. Known issue to
   revisit: XFER plots are very slow at high spectral resolution, so they may need a
   lighter design or to be optional there.
-- Calibrated OI_VIS (new science; `mircx_cvis_transferfunction` is an unfinished placeholder and is not ported).
+- Calibrated OI_VIS (new science; `mircx_cvis_transferfunction` is an unfinished placeholder, never run by the script, and is not ported). Design: `docs/gui_plan.md` §8.6 (dispersion module, `NS_MI_GDT`) *(planned)*.
 - Archive upload, calibrator-registry governance.
+- **moifits** (`jdmonnier/moifits`, the Michigan OIFITS analysis library; clone at
+  `~/AI/moifits`, to be installed editable without its torch/finufft dependencies in the
+  `mifringes` env): the repositories stay separate (pycal public at
+  `jdmonnier/mifringes_pycal`, BSD-3), but generic routines move to moifits and pycal
+  depends on it. Candidates out of pycal: `covariance` (low-rank covariance, Woodbury
+  chi2, OI_CORR expansion), OIFITS 2 reading/writing with custom `NS_*` tables
+  (`merge.read_tables`, `calibrate.write_l2`), `airindex`, `report.panel_range`,
+  `fit_ud`. Duplicates to resolve by using moifits' version: `visibility_ud`
+  (pycal `report.ud_visibility`), `mod360`, the OIFITS reader. Rule: instrument- and
+  pipeline-specific code stays in pycal; anything a model fitter or any OIFITS user would
+  want goes to moifits, with its tests.
 - 2021Aug08 corpus (second validation night after milestone 1).
 
 ## Ground rules

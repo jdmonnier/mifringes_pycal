@@ -15,7 +15,9 @@ corresponding step is ported.
   `mifringes_calibrators.json` (both ship with the package; `--alias-db` and
   `--calibrator-db` to use your own). The calibrator database starts empty: catalogue
   diameters (Mérand, JSDC) are used for stars not in it.
-- Internet access for SIMBAD name lookups, or a filled `--simbad-cache` file.
+- Internet access for SIMBAD name lookups, or a filled `--simbad-cache` file. pycal asks
+  CDS first and the Harvard mirror second, 30 s each; when neither answers it stops with
+  `SimbadUnavailable` and tells you to rerun with the cache.
 
 ## Quick start (automatic mode)
 
@@ -39,7 +41,7 @@ Useful options:
 | `-v` | details of each test and decision |
 | `-vv` | everything, including per-row detail |
 | `--log-file run.log` | also write the log (at least `-v` detail) to a file |
-| `--simbad-cache cache.json` | keep SIMBAD answers, so re-runs work offline and are repeatable |
+| `--simbad-cache cache.json` | keep SIMBAD answers, so re-runs work offline and are repeatable (both paths) |
 | `--alias-db mifringes_aliases.json` | use your own alias database |
 | `--legacy-quirks` | reproduce the IDL pipeline exactly, known bugs included |
 | `--timing-json t.json` | write the time taken by each step |

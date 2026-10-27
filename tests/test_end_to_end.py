@@ -3,15 +3,18 @@
 Same choices as the oracle run (all stars targets, default calibrators, the night's
 averaging time and identifier) and the same random-number streams.
 """
+import json
+
 import numpy as np
 import pytest
 from astropy.io import fits
-from conftest import REPO, load_dump, oracle_dir
+from conftest import FIXTURES, REPO, load_dump, oracle_dir
 
 from mircx_pycal import cli, transfer
 
 RNG = REPO / "run_outputs" / "rng"
 F_ANSWERS = {"shepard": (15, "JDM"), "mystic_2022aug21": (5, "JDM")}
+SIMBAD_RECORDED = {"shepard": "simbad_shepard.json", "mystic_2022aug21": "simbad_mystic_2022aug21.json"}
 COLS = {"OI_VIS2": ["MJD", "UCOORD", "VCOORD", "INT_TIME", "STA_INDEX", "VIS2DATA", "VIS2ERR",
                     "FLAG"],
         "OI_T3": ["MJD", "U1COORD", "V1COORD", "U2COORD", "V2COORD", "INT_TIME", "STA_INDEX",
@@ -30,8 +33,14 @@ def run(night, tmp_path_factory):
         pytest.skip("RNG streams missing")
     out = tmp_path_factory.mktemp(f"pycal_{night}")
     avg, ident = F_ANSWERS[night]
+    # SIMBAD answers as IDL saw them (section A oracle), so the run needs no network
+    recorded = json.loads((FIXTURES / SIMBAD_RECORDED[night]).read_text())
+    cache = out / "simbad_cache.json"
+    cache.write_text(json.dumps({"main:" + k: v for k, v in recorded.items()
+                                 if not k.startswith("_")}))
     rc = cli.main([str(REPO / "run_outputs" / night / "input"), "--legacy-quirks", "-q",
                    "--avg-time", str(avg), "--id", ident, "--out-dir", str(out),
+                   "--simbad-cache", str(cache),
                    "--rng-stream", str(RNG / "normal_f32.bin"), str(RNG / "uniform_f32.bin")])
     assert rc == 0
     return idl_dir, out
