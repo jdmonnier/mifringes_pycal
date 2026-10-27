@@ -128,7 +128,10 @@ loads the IDL dump and asserts agreement. `docs/idl_inventory.md` tracks status.
   `fit_ud`. Duplicates to resolve by using moifits' version: `visibility_ud`
   (pycal `report.ud_visibility`), `mod360`, the OIFITS reader. Rule: instrument- and
   pipeline-specific code stays in pycal; anything a model fitter or any OIFITS user would
-  want goes to moifits, with its tests.
+  want goes to moifits, with its tests. Until ground rules are agreed with Rohan
+  (moifits developer), such routines are written in `src/moifits_helpers/` (README
+  there), ready to lift. Scope from moifits; code conventions from JDM's MIFRINGES design
+  brief (`~/PYTHON/MIFRINGES/mifringes/docs/mifringes_design_brief.md`).
 - 2021Aug08 corpus (second validation night after milestone 1).
 
 ## Ground rules
