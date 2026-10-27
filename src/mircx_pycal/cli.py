@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from . import aliases, calibrate, calibrators, deepclean, flatten, inputs, merge, report, transfer
+from .legacy import transfer as legacy_transfer
 from .log import get_logger, pipeline_warning, setup_logging, timed
 
 log = get_logger("cli")
@@ -45,6 +46,8 @@ def build_parser():
     p.add_argument("--timing-json", help="write per-step timings to this JSON file")
     p.add_argument("--out-dir", help="output directory (default <night_dir>/MIFRINGES_PYCAL)")
     p.add_argument("--seed", type=int, help="random seed for the Monte-Carlo errors")
+    p.add_argument("--workers", type=int, default=1,
+                   help="processes for the transfer function's cells (default 1)")
     p.add_argument("--no-pdf", action="store_true", help="do not write the PDF summaries")
     p.add_argument("--split-corr", action="store_true",
                    help="also write OI_CORR in SPLIT files (large: ~N^2/2 entries; "
@@ -191,11 +194,19 @@ def run(args):
         for d in (v2, t3):
             d["TARGET"] = np.array([str(s).strip() for s in d["TARGET"]])
         l1_order = sorted(stars, key=lambda s: s.replace(" ", "_"))
-        ids = dict(zip(l1_order, transfer.legacy_target_ids(len(l1_order)) if legacy
-                       else range(1, len(l1_order) + 1)))
-        rng = (transfer.StreamRNG(*args.rng_stream) if args.rng_stream
-               else transfer.NumpyRNG(args.seed))
-        xf = transfer.transfer_function(v2, t3, headers, ids, rng, hor, legacy=legacy)
+        if legacy:   # frozen IDL-exact path: one sequential random stream, as IDL
+            ids = dict(zip(l1_order, legacy_transfer.legacy_target_ids(len(l1_order))))
+            rng = (legacy_transfer.StreamRNG(*args.rng_stream) if args.rng_stream
+                   else legacy_transfer.NumpyRNG(args.seed))
+            xf = legacy_transfer.transfer_function(v2, t3, headers, ids, rng, hor, legacy=True)
+        else:        # per-cell engine: every cell seeded from (night seed, kind, stations, channel)
+            if args.rng_stream:
+                log.warning("--rng-stream applies to --legacy-quirks only; ignored")
+            ids = dict(zip(l1_order, range(1, len(l1_order) + 1)))
+            xf = transfer.transfer_function(v2, t3, headers, ids, args.seed, hor,
+                                            workers=args.workers)
+            rng = transfer.average_rng(xf["seed"])
+            log.info("night seed %d (repeat with --seed %d)", xf["seed"], xf["seed"])
         dfrac = None if legacy else {
             "cals": [h["source"] for h in headers if h["calib"] == 1],
             "v2": xf["v2_dfrac"], "t3": xf["t3_dfrac"]}

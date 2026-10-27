@@ -807,7 +807,7 @@ allow "no delay cleanup for this star".
 
 | phase | content | done when |
 |---|---|---|
-| **G0 — engine** | `transfer_cell` extraction, per-cell RNG, vectorised caltables, cache; session cache files | full-night results identical to before (new path, same seed scheme); cell timing within budget; tests |
+| **G0 — engine** | `transfer_cell` extraction, per-cell RNG, vectorised caltables, cache; session cache files | full-night results identical to before (new path, same seed scheme); cell timing within budget; tests. *Built 2026-10-26 (`prepare_night`, `transfer_cell`, dict cache, `--workers`; session cache files deferred to G5); decisions.md "G0 engine"* |
 | **G1 — core model** | `flags.py`, `commands.py`, `session.py`, `persist.py`, BADFLAG import, `--decisions` replay in auto mode, `NS_MI_CLEANLOG` writer | decisions round trip; auto replay equals session products; no Qt yet |
 | **G2 — window + V2** | install PySide6/pyqtgraph (ask first); main window, navigator, inspector, status bar; V2 transfer view, one channel; Point flag/keep; undo/redo; bad-data X/hide/only; keyboard; save/autosave/quit prompt | JDM can review a MIRC-X night's V2 end to end |
 | **G3 — wavelengths and ranges** | all-channels colour mode with colour bar, Range and Box selections, scope panel and modifiers, reasons, detail view | JDM demo: range and channel flagging |

@@ -279,16 +279,25 @@ spectral channel.
    values (complex for T3). Weights: Gaussian in time (scale 2 h for V², 3 h for T3),
    Gaussian in angular distance on the sky computed from altitude/azimuth (20°, 30°), and
    1/error² (error floors 0.025 in V², 0.05 in T3 amplitude); no weight below e⁻⁹.
-   Targets are evaluated in groups of up to 15 minutes.
-4. **Uncertainty:** bootstrap over the calibrator chunks, each draw also perturbing the
-   values by their measurement, model and systematic errors.
+4. **Uncertainty:** bootstrap over the calibrator chunks (20 draws), each draw also
+   perturbing the values by their measurement, model and systematic errors.
 5. **Stars that are both target and calibrator** are recalibrated without themselves
    (leave-one-out), with doubled scales; with no other calibrator their errors are set to
    zero (marking them unusable).
 6. Points of a baseline/triangle and channel without any calibrator are flagged.
 
-*IDL behaviour (`--legacy-quirks`, reproduced exactly):* 20 bootstrap draws; one diameter
-draw shared by all calibrators; closure phases weighted also by T3-amplitude errors; when
+**Computation per cell (default path).** Each (quantity, baseline or triangle, channel)
+is computed on its own, from its own records and a random generator seeded from the
+night's seed and the cell's name, so recomputing one cell after an edit (a flagged
+calibrator point, a changed diameter or scale) gives exactly what a full run gives. The
+night's seed is printed in the log (`--seed` repeats a run). The bootstrap covers all the
+target points of a cell at once. A T3 record whose amplitude is invalid (NaN T3AMP, e.g.
+from the flux-dropout test) keeps its closure phase: it counts for the phase and is left
+out of the amplitude, which is NaN only where no calibrator amplitude is left.
+
+*IDL behaviour (`--legacy-quirks`, reproduced exactly):* targets evaluated in groups of
+up to 15 minutes, each with its own draws; one diameter
+draw shared by all calibrators; a record with a non-finite T3 amplitude flagged; closure phases weighted also by T3-amplitude errors; when
 the median closure-phase error exceeds 10°, scales switch to 10 h / 90° for all later
 triangles and channels; T3 systematic computed on raw T3 amplitudes; the χ² search uses
 unfloored errors.
@@ -314,8 +323,8 @@ it as predicted, to within the ~7% noise of the 100-draw Monte-Carlo model error
 Indirect effects (systematics and model errors recomputed with the new diameter) are
 second order and left out.
 
-*(Still planned for the default path, see decisions.md: seeded and larger bootstrap,
-per-triangle reset, analytic model errors, automatic per-night scale tuning.)*
+*(Still planned for the default path, see decisions.md: a larger bootstrap, analytic
+model errors, automatic per-night scale tuning.)*
 
 ## 8. Block averaging groups
 

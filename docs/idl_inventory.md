@@ -2,6 +2,8 @@
 
 Generated from a static call-graph scan of `/Users/monnier/Subversion/MIRCX/DRS/mircx_cal.script` resolved over MIRCX/ and Libraries/ (DRS > MIRCX > JDM_Misc > rest priority). Astrolib/Coyote/MPFIT/IUE/CAOS hits are excluded (library replacements or token collisions). XC_Misc utility routines not listed by stage are expected to dissolve into NumPy idioms; confirm per call site.
 
+S4 (transfer function) routines exist twice: the IDL-exact port, frozen in `mircx_pycal/legacy/transfer.py` (oracle tests, `--legacy-quirks`), and the per-cell fixed path in `mircx_pycal/transfer.py` (GUI phase G0, 2026-10-26; `docs/decisions.md`).
+
 | Stage | Routine | Lines | Source | Status |
 |---|---|---:|---|---|
 | Report | `mircx_reduce_ps` | 802 | `MIRCX/DRS/mircx_reduce_ps.pro` | ported (`report.py`; same pages, block titles match IDL; image-model overlays not ported) |

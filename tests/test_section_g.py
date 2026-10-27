@@ -6,7 +6,7 @@ import pytest
 from conftest import DUMPS, REPO, load_dump
 from scipy.io import readsav
 
-from mircx_pycal import transfer
+from mircx_pycal.legacy import transfer
 
 RNG_DIR = REPO / "run_outputs" / "rng"
 

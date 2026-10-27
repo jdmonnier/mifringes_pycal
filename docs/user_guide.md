@@ -46,9 +46,10 @@ Useful options:
 | `--legacy-quirks` | reproduce the IDL pipeline exactly, known bugs included |
 | `--timing-json t.json` | write the time taken by each step |
 | `--out-dir DIR` | where to write the calibrated files (default `<night>/MIFRINGES_PYCAL/`) |
-| `--seed N` | random seed for the Monte-Carlo error estimates (repeatable runs) |
+| `--seed N` | the night's random seed (Monte-Carlo errors); without it one is drawn and printed in the log, so any run can be repeated |
+| `--workers N` | compute the transfer function's cells in N processes (high spectral resolution) |
 | `--no-pdf` | skip the PDF summaries (about 5–10 s per file) |
-| `--rng-stream N U` | validation only: read the random draws from the IDL oracle's files |
+| `--rng-stream N U` | validation only, with `--legacy-quirks`: read the random draws from the IDL oracle's files |
 
 Lines starting with `## WARNING` point to suspected problems in the reduction pipeline's
 output (e.g. infinite values, error bars far larger than usual); they never stop the run.

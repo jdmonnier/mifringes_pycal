@@ -11,7 +11,9 @@ from astropy.io import fits
 from astropy.table import Table
 
 from .merge import idl_median
-from .transfer import complex_avg, mod360, smartgroups, wtd_mean
+from . import transfer
+from .legacy import transfer as legacy_transfer
+from .transfer import mod360, smartgroups
 
 F32 = np.float32
 
@@ -179,6 +181,8 @@ def average(split, wave, v2, v2x, t3, t3x, v2_groups, t3_groups, rng, legacy=Tru
     averaged down -- added in quadrature to the error and returned as out["_DIAM"].
     """
     out, times = {}, {}
+    lib = legacy_transfer if legacy else transfer    # IDL-exact helpers on the legacy path
+    wtd_mean, complex_avg = lib.wtd_mean, lib.complex_avg
     cals = dfrac["cals"] if dfrac else []
     e = split["OI_VIS2"].copy()
     d2 = np.zeros((len(e), len(wave), len(cals)))

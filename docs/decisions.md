@@ -241,7 +241,7 @@ Fixed path:
   calibrators (e.g. leave-one-calibrator-out prediction) instead of fixed defaults/switch.
 - T3 systematic error computed on T3AMP/model as for V2; no closure-phase systematic term.
 - mircx_calc_syserr: floored errors used consistently (IDL floors for the mean only).
-- Bootstrap: more samples with a seed (`--seed`), vectorised (R > 500 data must be fast).
+- Bootstrap: seeded per cell and vectorised (G0, below); more samples still planned.
 - Chunk gap honours its setting (IDL hard-codes 20 min); time scales documented in hours.
 - Calibrator (diameter/model) errors kept as a separate component (built 2026-10-26).
   The science lead asked for "the systematic into the errors in quadrature", and for
@@ -278,6 +278,63 @@ Fixed path:
   works via VALUE_LOCATE on decreasing vectors (now in deepclean._interpol). Grouping in
   caltables uses TARGET_ID renumbered by merge_oidata (1, 0, 2, 3, ...), which sets the
   order of random draws. Legacy alt/az uses the exact eq2hor port (astrolib.py).
+
+## G0 engine: the transfer function per cell (2026-10-26)
+
+GUI phase G0 (`docs/gui_plan.md` section 8). Fixed path only; the legacy path is frozen.
+
+- **Legacy frozen.** `src/mircx_pycal/legacy/transfer.py` is the previous module moved
+  verbatim (two relative imports deeper). Used by `--legacy-quirks` and the IDL oracle
+  tests only, never edited again; `calibrate.average(legacy=True)` takes `wtd_mean` and
+  `complex_avg` from it. Removed with the legacy path at milestone 1.
+- **Cells.** A cell is (kind, baseline or triangle, channel). `transfer_cell` computes one
+  from its own records (`prepare_night` adds ALT, AZ, TYPE once per night; alt/az is
+  evaluated once per distinct direction and time, not per 15-minute group as before),
+  `transfer_function` loops over cells. A dict cache keyed by a hash of every cell input
+  (records, flags, models, calibrator headers, scales, nsamps, seed) makes a recompute
+  after an edit identical to a fresh run; the granularity is the cell, so flagging a
+  target point recomputes its cell too (cheap; the GUI may refine, plan 7.6). Results
+  include shares and dfrac, so CALINFO and NS_MI_DIAMERR stay right. Session cache files
+  (plan 5.5, `.npz`) are not built: deferred to G5, where the GUI first needs them.
+- **Seeding scheme (fixed-path change).** One night seed (`--seed`, or drawn and logged:
+  "night seed N (repeat with --seed N)"). Every cell draws from
+  `default_rng([seed, kind, stations..., channel])`, the calibrator models from
+  `[seed, 3, blake2b(star)]`, the block averaging (calibrate.average) from `[seed, 4]`.
+  So a cell recomputed alone is bit-identical to the same cell in a full run, and results
+  do not depend on which other cells are computed or in what order. One bootstrap per
+  cell over all its target points (IDL and the previous fixed path: 15-minute target
+  groups, each with its own draws), and no second pass redrawing everything when a star
+  is both target and calibrator (the previous code recomputed every cell twice). Same
+  statistics, a different random realisation: `tests/test_transfer_cells.py` checks the
+  previous fixed path against the new one on both reference nights, exact (1e-6) for
+  flags, types, models, systematics, V2 transfer functions, shares and sensitivities;
+  T3 values within the Monte-Carlo noise of the chunk errors (3% in amplitude, 0.5 deg);
+  bootstrap errors equal in distribution (median ratio 1.00).
+- **float64 throughout** the fixed path (the previous code kept IDL's single-precision
+  casts in places and rounded the transfer values to float32).
+- T3 weights are 1/T3PHIERR^2 without IDL's normalisation by the minimum (a common
+  factor that cancels in the weighted mean).
+- **Amplitude-only invalid T3 (G1 finding, 2026-10-26).** IDL flags a record with a
+  non-finite T3AMP (lines 40-46), so deepclean's flux-dropout NaN, or a linked or manual
+  amplitude-only invalidation, lost the closure phase in the products. Fixed path: a
+  NaN T3AMP/T3AMPERR keeps the record and its T3PHI. In the chunk average and the
+  calibrator tables the point counts for the phase with the mean finite amplitude of its
+  block (1 if none) and no amplitude noise, and is left out of the amplitude, which is
+  NaN when a cell has no finite calibrator amplitude; the systematic error of a star
+  comes from its finite points. `calibrate_split`/`average` then calibrate the phase and
+  leave the amplitude NaN. Legacy path unchanged. Test: `test_amplitude_only_invalid_t3`.
+- **Parallel outer layer.** `--workers N` runs the cells in N processes, 256 cells per
+  batch (bounds the pickled inputs); serial by default.
+- **Timing ledger (wall clock, this machine).** Previous fixed path, Shepard: 131 s (210
+  cells, astropy alt/az per target group). New: Shepard 2.2 s (1.2 s astropy), MYSTIC
+  2022Aug21 2.7 s (280 cells, 7 evaluations per cell because every star is both target
+  and calibrator). MIRC-X cell: see `test_cell_timing_budget` (budget 30 ms; measured
+  2.5 ms mean, 4.0 ms max). Synthetic 400-channel night (the MYSTIC night's channels tiled 50x, 14000
+  cells, 2.0 M rows): preparation 7 s (astropy 1.3 s, the 100-draw UD model Monte-Carlo
+  on 2 M rows 5 s), cells 16 s serial / 5 s with 8 workers when calibrators are not
+  targets, 55 s / 11 s when every star is both (leave-one-out); totals 23 / 12 s and
+  61 / 18 s. Follow-ups: analytic model errors (already listed) would remove the 5 s;
+  the chunk Monte-Carlo errors are the remaining per-evaluation cost.
 
 ## Sections H-K: block averaging and calibrated products (legacy port done 2026-10-25)
 

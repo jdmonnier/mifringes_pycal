@@ -5,7 +5,8 @@ from astropy.io import fits
 from conftest import load_dump, oracle_dir, strings
 from test_section_g import RNG_DIR, _flat
 
-from mircx_pycal import calibrate, merge, transfer
+from mircx_pycal import calibrate, merge
+from mircx_pycal.legacy import transfer
 
 COLS2 = ["TARGET", "TARGET_ID", "RA", "DEC", "MJD", "TIME", "INT_TIME", "WAVE_ID", "EFF_WAVE",
          "U", "V", "UCOORD", "VCOORD", "VIS2DATA", "VIS2ERR", "STA_INDEX", "FLAG"]

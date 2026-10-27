@@ -15,30 +15,26 @@ STEP = 0.1
 
 
 def _records(rng, n):
-    return {"TIME": np.sort(rng.uniform(0, 3 * 3600, n)), "RA": np.full(n, 200.0),
-            "DEC": np.full(n, 30.0), "MJD": np.full(n, 60000.3)}
+    """Cell-style records: TIME (s), ALT, AZ (alt/az already computed, as transfer_function
+    does once per night)."""
+    return {"TIME": np.sort(rng.uniform(0, 3 * 3600, n)), "ALT": np.full(n, 60.0),
+            "AZ": np.full(n, 100.0)}
 
 
-def _hor(ra, dec, mjd):
-    return np.full(len(ra), 60.0), np.full(len(ra), 100.0), 0
-
-
-def _ratio(func, cal, tg, model, sysv, scaled, **kw):
+def _ratio(func, cal, tg, model, sysv, scaled, value_key):
     """actual / predicted fractional change of the transfer function when each
     calibrator's value/model rises by STEP x its fractional model error (a small step, so
     the comparison tests the linear sensitivity; fractional model error kept)."""
     out = {}
     for name in ("A", "B"):
-        d = []
-        r0 = func(tg, cal, model, sysv, 2, 20, transfer.NumpyRNG(1), _hor, nsamps=2, dfrac=d,
-                  diam_in_boot=False, **kw)
+        r0 = func(tg, cal, model, sysv, 2, 20, transfer.NumpyRNG(1), nsamps=2)
         m2 = {k: v.copy() for k, v in model.items()}
         sel = NAMES == name
         for c in scaled:
             m2[c][sel] = m2[c][sel] / (1 + STEP * PE2[sel])   # value/model up by STEP x PE2
-        r1 = func(tg, cal, m2, sysv, 2, 20, transfer.NumpyRNG(1), _hor, nsamps=2,
-                  diam_in_boot=False, **kw)
-        out[name] = (r1[0] / r0[0] - 1) / (STEP * np.array([x[name] for x in d]))
+        r1 = func(tg, cal, m2, sysv, 2, 20, transfer.NumpyRNG(1), nsamps=2)
+        col = sorted(set(NAMES)).index(name)          # shares/dfrac columns: sorted star names
+        out[name] = (r1[value_key] / r0[value_key] - 1) / (STEP * r0["dfrac"][:, col])
     return out
 
 
@@ -53,7 +49,7 @@ def test_v2_sensitivity_matches_perturbation():
     model = {"VIS2DATA": np.full(NCAL, 0.8), "VIS2ERR": 0.8 * PE2}
     sysv = {"VIS2DATA": np.ones(NCAL), "VIS2ERR": np.full(NCAL, 0.03)}
     for name, r in _ratio(transfer.caltables_vis2, cal, tg, model, sysv,
-                          ("VIS2DATA", "VIS2ERR")).items():
+                          ("VIS2DATA", "VIS2ERR"), "value").items():
         assert np.all(np.abs(r - 1) < 0.01), (name, r)
 
 
@@ -71,7 +67,7 @@ def test_t3amp_sensitivity_matches_perturbation():
              "T3PHIERR": np.zeros(NCAL)}
     sysv = {"T3AMP": np.ones(NCAL), "T3AMPERR": np.zeros(NCAL)}
     for name, r in _ratio(transfer.caltables_t3, cal, tg, model, sysv, ("T3AMP", "T3AMPERR"),
-                          legacy=False).items():
+                          "amp").items():
         assert np.all(np.abs(r - 1) < 0.01), (name, r)
 
 

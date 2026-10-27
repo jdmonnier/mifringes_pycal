@@ -50,8 +50,8 @@ acceptance rules are in `SCOPE.md`; this file is about how code is written.
 Port the science, not the code. The IDL pipeline is a frozen oracle (`idl_oracle/`,
 read-only tree), matched bit for bit behind `--legacy-quirks`; confirmed bugs are fixed
 on the default path and recorded in `docs/decisions.md`. Every ported function cites its
-IDL file and line range. The legacy path is being frozen as `mircx_pycal/legacy/`
-(GUI phase G0) so the live engine can change shape without touching it.
+IDL file and line range. The legacy path is frozen in `mircx_pycal/legacy/` (GUI phase
+G0, 2026-10-26) so the live engine can change shape without touching it.
 
 ## Data and performance
 

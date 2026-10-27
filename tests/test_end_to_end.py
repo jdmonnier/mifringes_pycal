@@ -10,7 +10,8 @@ import pytest
 from astropy.io import fits
 from conftest import FIXTURES, REPO, load_dump, oracle_dir
 
-from mircx_pycal import cli, transfer
+from mircx_pycal import cli
+from mircx_pycal.legacy import transfer
 
 RNG = REPO / "run_outputs" / "rng"
 F_ANSWERS = {"shepard": (15, "JDM"), "mystic_2022aug21": (5, "JDM")}
