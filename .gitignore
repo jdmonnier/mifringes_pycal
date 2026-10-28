@@ -9,3 +9,4 @@ run_outputs/
 .DS_Store
 docs/references/*.pdf
 docs/references/**/*.pdf
+docs/chat_history/
