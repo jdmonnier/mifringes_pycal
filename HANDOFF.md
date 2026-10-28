@@ -49,3 +49,7 @@ so** (he had not yet when the session closed); at commit time audit `docs/method
 Never write into `/Users/monnier/Subversion` or `/Volumes/MYSTICRAID6`; never commit data or run
 outputs; only `*_oifits.fits` are sky files; do not touch `src/mircx_pycal/gui/` without JDM; do not
 install into the mifringes env; SIMBAD/VizieR outages break the CLI name step (loaders can bypass).
+
+## 5. Chat history
+
+`docs/chat_history/chat_history_2026-10-24_to_28.md` (git-ignored): the user/assistant text of the two sessions, tool output omitted, secrets redacted.
