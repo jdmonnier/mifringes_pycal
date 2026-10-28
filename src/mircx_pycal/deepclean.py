@@ -20,7 +20,12 @@ its error); errors above ERR_FACTOR x the local median and above a usefulness fl
 only reported (IDL: 3 sigma either side on VIS2ERR/VIS2DATA, T3AMPERR/T3AMP, VISAMPERR,
 VISPHIERR, T3PHIERR); value outliers are judged against max(error, local scatter) after
 iterating; T3AMP problems (and flux dropouts in OI_T3) set only T3AMP to NaN and keep
-the closure phase (OIFITS 2 per-quantity invalidation).
+the closure phase (OIFITS 2 per-quantity invalidation); input data are judged per
+quantity and channel (`invalid_quantities`): a VISAMP, VISPHI or T3AMP whose value or
+error is not finite or whose error is <= 0 is set to NaN with its error while the other
+quantity of the record stays usable; V2, T3PHI, or both quantities of a pair, invalid
+flag the point (IDL: any NaN in a record flags it, T3 only if T3PHIERR > 1e-5 and
+T3AMPERR > 0).
 """
 import numpy as np
 
@@ -306,6 +311,47 @@ def _nan_flags(table, cols, extra=None):
     return flag, int(bad.sum())
 
 
+# Fixed path: the quantities of each table as (value, error) pairs; the first pair of
+# OI_T3 is the one that may be invalidated alone (T3PHI is the record: invalid -> FLAG).
+QUANTITY_PAIRS = {"OI_VIS": (("VISAMP", "VISAMPERR"), ("VISPHI", "VISPHIERR")),
+                  "OI_VIS2": (("VIS2DATA", "VIS2ERR"),),
+                  "OI_T3": (("T3AMP", "T3AMPERR"), ("T3PHI", "T3PHIERR"))}
+ERROR_OF = {v: e for pairs in QUANTITY_PAIRS.values() for v, e in pairs}
+
+
+def _invalid(table, value, error):
+    """Fixed path: a quantity is invalid where its value or error is not finite or the
+    error is <= 0 (docs/decisions.md, validity rule; OIFITS 2 sec. 6.3/6.4)."""
+    v, e = np.asarray(table[value], float), np.asarray(table[error], float)
+    return ~np.isfinite(v) | ~np.isfinite(e) | (e <= 0)
+
+
+def invalid_quantities(tables):
+    """Fixed path: per-quantity, per-channel validity of the input data.
+
+    Returns ({ext: FLAG (nrow, nw) with every invalid record added}, {ext: {column:
+    (nrow, nw) mask}} of quantities to set to NaN while the record stays unflagged).
+    OI_VIS: amplitude and phase judged separately; both invalid -> FLAG. OI_T3: T3PHI
+    invalid -> FLAG, T3AMP invalid alone -> NaN. OI_VIS2: invalid -> FLAG. Points flagged
+    in the input are left as they are.
+    """
+    flags, masks = {}, {}
+    for ext, pairs in QUANTITY_PAIRS.items():
+        tab = tables[ext]
+        flag = np.asarray(tab["FLAG"], bool)
+        bad = [_invalid(tab, v, e) & ~flag for v, e in pairs]
+        if ext == "OI_VIS2":
+            flag_add = bad[0]
+        elif ext == "OI_T3":
+            flag_add = bad[1]
+            masks[ext] = {"T3AMP": bad[0] & ~bad[1]}
+        else:
+            flag_add = bad[0] & bad[1]
+            masks[ext] = {"VISAMP": bad[0] & ~bad[1], "VISPHI": bad[1] & ~bad[0]}
+        flags[ext] = flag | flag_add
+    return flags, masks
+
+
 # OI_VIS failures that also remove the OI_VIS2 row in the fixed path: none. The fixed
 # path has no group-delay test; fringe-tracking quality is left to the reduction pipeline.
 VIS_TO_VIS2 = ()
@@ -327,13 +373,20 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
     {table: {column: rows whose column (and its error) is invalidated, row kept}}.
     `trace` (fixed path): optional dict filled with each test's statistic, running
     median, scale and decision per baseline/triangle, for diagnostic plots.
+    Fixed path only: 'nan_mask': {table: {column: (nrow, nw) bool}} input quantities
+    invalid per channel (invalid_quantities), set to NaN with their error by apply_clean.
     """
     dd, ee, ff = tables["OI_VIS"], tables["OI_VIS2"], tables["OI_T3"]
     wave = np.asarray(tables["OI_WAVELENGTH"]["EFF_WAVE"])
-    f_dd, _ = _nan_flags(dd, ["VISAMP", "VISPHI", "VISAMPERR", "VISPHIERR"])
-    f_ee, _ = _nan_flags(ee, ["VIS2DATA", "VIS2ERR"])
-    t3extra = (np.asarray(ff["T3PHIERR"]) > F32(1e-5)) & (np.asarray(ff["T3AMPERR"]) > 0)
-    f_ff, _ = _nan_flags(ff, ["T3AMP", "T3PHI", "T3AMPERR", "T3PHIERR"], t3extra)
+    if legacy_quirks:
+        f_dd, _ = _nan_flags(dd, ["VISAMP", "VISPHI", "VISAMPERR", "VISPHIERR"])
+        f_ee, _ = _nan_flags(ee, ["VIS2DATA", "VIS2ERR"])
+        t3extra = (np.asarray(ff["T3PHIERR"]) > F32(1e-5)) & (np.asarray(ff["T3AMPERR"]) > 0)
+        f_ff, _ = _nan_flags(ff, ["T3AMP", "T3PHI", "T3AMPERR", "T3PHIERR"], t3extra)
+        nan_mask = {}
+    else:
+        in_flags, nan_mask = invalid_quantities(tables)
+        f_dd, f_ee, f_ff = in_flags["OI_VIS"], in_flags["OI_VIS2"], in_flags["OI_T3"]
     sta_dd, sta_ee, sta_ff = (np.asarray(t["STA_INDEX"]) for t in (dd, ee, ff))
     mjd_dd, mjd_ee, mjd_ff = (np.asarray(t["MJD"]) for t in (dd, ee, ff))
     pdd, pee, pff = (np.zeros(len(t), bool) for t in (dd, ee, ff))
@@ -559,7 +612,7 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
 
     return {"OI_VIS": (~pdd, f_dd), "OI_VIS2": (~pee, f_ee), "OI_T3": (~pff, f_ff),
             "reasons": {"OI_VIS": rdd, "OI_VIS2": ree, "OI_T3": rff}, "hits": hits,
-            "nan": nan_rows}
+            "nan": nan_rows, "nan_mask": nan_mask}
 
 
 def _t3_from_baseline(sta, mjd, table, sta_ff, mjd_ff, pff, rff):
@@ -586,8 +639,9 @@ def apply_clean(tables, result, legacy_quirks=False):
 
     legacy_quirks=True: removed rows are deleted and the first/last channel purged
     (deepclean + purge_oiwavelength,/edge, as IDL). Fixed path: rows are kept with
-    FLAG set on every channel, T3AMP/T3AMPERR set to NaN where invalidated, and all
-    channels kept (edge channels are judged later from the flux).
+    FLAG set on every channel, T3AMP/T3AMPERR set to NaN where invalidated (rows in
+    'nan', channels in 'nan_mask', the latter also for VISAMP/VISPHI), and all channels
+    kept (edge channels are judged later from the flux).
     """
     out = {}
     wave = tables["OI_WAVELENGTH"]
@@ -605,6 +659,10 @@ def apply_clean(tables, result, legacy_quirks=False):
                 for r in result["nan"]["OI_T3"]["T3AMP"]:
                     tab["T3AMP"][r] = np.nan
                     tab["T3AMPERR"][r] = np.nan
+            for col, mask in result.get("nan_mask", {}).get(ext, {}).items():
+                if mask.any():
+                    tab[col][mask] = np.nan
+                    tab[ERROR_OF[col]][mask] = np.nan
         for col in tab.colnames:
             if tab[col].ndim == 2 and tab[col].shape[1] == len(wave):
                 tab[col] = tab[col][:, chans]

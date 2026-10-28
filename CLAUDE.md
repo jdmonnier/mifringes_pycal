@@ -1,6 +1,6 @@
 # Working notes for agents
 
-Read `SCOPE.md` first. Rules that matter:
+Read `SCOPE.md` first, then `HANDOFF.md` (state of the last session: uncommitted G4b, open K items). Rules that matter:
 - Acceptance = match current IDL (`/Users/monnier/Subversion`, read-only) on dumped intermediates with `legacy_quirks=True`; confirmed bugs are fixed by default (see SCOPE decision 1).
 - Every ported function cites its IDL source file and line range.
 - Every ported function has a pytest against an IDL dump in `idl_oracle/`.

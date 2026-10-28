@@ -13,6 +13,7 @@ import numpy as np
 from . import aliases, calibrate, calibrators, deepclean, flatten, inputs, merge, report, transfer
 from .gui import persist, replay
 from .legacy import transfer as legacy_transfer
+from . import dispersion, instruments
 from .log import get_logger, pipeline_warning, setup_logging, timed
 
 log = get_logger("cli")
@@ -59,6 +60,20 @@ def build_parser():
     p.add_argument("--decisions", metavar="JSON",
                    help="apply review decisions and settings (pycal_decisions.json, from the "
                         "review GUI) before the transfer function; default path only")
+    p.add_argument("--air-pressure", type=float, metavar="MBAR",
+                   help="laboratory air pressure for the dispersion model (default: the "
+                        "instrument profile's, CHARA 820 mbar)")
+    p.add_argument("--air-temp", type=float, metavar="K",
+                   help="laboratory air temperature for the dispersion model (default: the "
+                        "instrument profile's, CHARA 290 K)")
+    p.add_argument("--fibre-source", choices=("auto", "sts", "cals", "none"), default="auto",
+                   help="where the fibre dispersion polynomial comes from: the internal "
+                        "source (STS) when present, else the calibrators (default auto)")
+    p.add_argument("--no-gd-cleanup", default="", metavar="STARS",
+                   help="comma-separated stars whose VISPHI keeps its slope (group delay "
+                        "not removed per record; offset only), e.g. binaries")
+    p.add_argument("--no-xfer-files", action="store_true",
+                   help="do not write the XFER products (transfer function at each target's points)")
     p.add_argument("--rng-stream", nargs=2, metavar=("NORMAL", "UNIFORM"),
                    help="validation only: read random draws from these float32 files "
                         "(the IDL oracle's streams) instead of a generator")
@@ -136,6 +151,11 @@ def run(args):
             nan_amp = len(res["nan"]["OI_T3"]["T3AMP"])
             if nan_amp:
                 log.debug("  %-14s OI_T3   T3AMP set to NaN on %d rows", star, nan_amp)
+            for ext, masks in res.get("nan_mask", {}).items():
+                for col, mask in masks.items():
+                    if mask.any():
+                        log.info("  %-14s %-7s %s invalid in the input on %d points (kept, NaN)",
+                                 star, ext, col, int(mask.sum()))
             for ext, hits in res["hits"].items():
                 for test in ("visamperr", "visphierr", "vis2err", "t3amperr", "t3phierr"):
                     if test in hits and not legacy:
@@ -228,9 +248,31 @@ def run(args):
     with timed(log, "G transfer function", timings):
         v2 = {c: np.asarray(flat["v2"][c]) for c in flat["v2"].colnames}
         t3 = {c: np.asarray(flat["t3"][c]) for c in flat["t3"].colnames}
-        for d in (v2, t3):
+        vis = {c: np.asarray(flat["vis"][c]) for c in flat["vis"].colnames}
+        for d in (v2, t3, vis):
             d["TARGET"] = np.array([str(s).strip() for s in d["TARGET"]])
         l1_order = sorted(stars, key=lambda s: s.replace(" ", "_"))
+        disp = None
+        if not legacy:   # VISPHI dispersion law on the calibrators + STS, removed from every star
+            first_tab = next(iter(merged.values()))[1]
+            prof = instruments.profile(first_tab["OI_ARRAY"].meta.get("ARRNAME"))
+            airpath_tables = {}
+            for (_, star), (_, mtab, _) in merged.items():
+                if "NS_MI_AIRPATH" in mtab:
+                    airpath_tables.setdefault(star, []).append(mtab["NS_MI_AIRPATH"])
+            from astropy.table import vstack
+            airpath_tables = {k: vstack(v) for k, v in airpath_tables.items()}
+            wid = vis["WAVE_ID"].astype(int)
+            wave_um = np.array([vis["EFF_WAVE"][wid == i][0] for i in range(wid.max() + 1)]) * 1e6
+            internal_names = {s for s in stars if db["stars"].get(s, {}).get("internal")}
+            no_gd = {x.strip() for x in args.no_gd_cleanup.split(",") if x.strip()}
+            arr = first_tab["OI_ARRAY"]        # station heights: z of STAXYZ (local frame)
+            heights = {int(s): float(xyz[2]) for s, xyz in zip(arr["STA_INDEX"], arr["STAXYZ"])}
+            disp = dispersion.calibrate_phases(
+                vis, wave_um, headers, airpath_tables, prof, internal=internal_names,
+                pressure_mbar=args.air_pressure, temp_k=args.air_temp,
+                fibre_source=args.fibre_source, no_gd_cleanup=no_gd, heights=heights, hor=hor)
+            vis["VISPHI"], vis["VISPHIERR"] = disp["visphi"], disp["visphierr"]
         if legacy:   # frozen IDL-exact path: one sequential random stream, as IDL
             ids = dict(zip(l1_order, legacy_transfer.legacy_target_ids(len(l1_order))))
             rng = (legacy_transfer.StreamRNG(*args.rng_stream) if args.rng_stream
@@ -242,7 +284,7 @@ def run(args):
             ids = dict(zip(l1_order, range(1, len(l1_order) + 1)))
             scales = replay.transfer_scales(review["settings"]) if review is not None else {}
             xf = transfer.transfer_function(v2, t3, headers, ids, args.seed, hor,
-                                            workers=args.workers, **scales)
+                                            workers=args.workers, vis=vis, **scales)
             rng = transfer.average_rng(xf["seed"])
             log.info("night seed %d (repeat with --seed %d)", xf["seed"], xf["seed"])
         n_pipeline = {}
@@ -253,24 +295,42 @@ def run(args):
                     n_pipeline[s_] = n_pipeline.get(s_, 0) + int(n_)
         dfrac = None if legacy else {
             "cals": [h["source"] for h in headers if h["calib"] == 1],
-            "v2": xf["v2_dfrac"], "t3": xf["t3_dfrac"]}
+            "v2": xf["v2_dfrac"], "t3": xf["t3_dfrac"], "vis": xf["vis_dfrac"]}
     with timed(log, "H-K calibrate + average + write", timings):
-        v2g, t3g = calibrate.block_groups(xf["v2"], xf["t3"], headers, args.avg_time)
+        if legacy:
+            v2g, t3g = calibrate.block_groups(xf["v2"], xf["t3"], headers, args.avg_time)
+            vis_kw = {}
+        else:   # not IDL: VISAMP calibrated like V2, VISPHI raw (dispersion module later)
+            v2g, t3g, visg = calibrate.block_groups(xf["v2"], xf["t3"], headers, args.avg_time,
+                                                    vis=xf["vis"])
+            vis_kw = {"vis": xf["vis"], "visx": xf["vis_xfer"], "vphi": xf["vphi"],
+                      "vphix": xf["vphi_xfer"]}
         out_dir = Path(args.out_dir or Path(night_dir) / "MIFRINGES_PYCAL")
         out_dir.mkdir(parents=True, exist_ok=True)
         prefix = flatten.l2_prefix(cleaned[0]["OI_WAVELENGTH"]["EFF_WAVE"])
         ident = f"{args.identifier}"
         by_star = {str(t["OI_TARGET"]["TARGET"][0]).strip(): (t, m) for t, m in
                    zip(cleaned, merged.values())}
+        if disp is not None and not args.no_pdf:
+            first_m = next(iter(merged.values()))[1]
+            dtag = merge.l1_name("x", first_m["OI_VIS2"].meta["DATE-OBS"]).split(".")[1]
+            dpdf = out_dir / f"DISPERSION.{dtag}.MIFRINGES_PYCAL.{ident}.pdf"
+            try:
+                report.make_dispersion_pdf(dpdf, disp, report._station_names(first_m["OI_ARRAY"]),
+                                           f"{dtag} {ident}")
+                log.info("wrote %s", dpdf.name)
+            except Exception as exc:          # a plotting failure must not cost the products
+                log.error("dispersion PDF not written: %s", exc)
         for h in headers:
             if h["target"] != 1:
                 continue
             tables, (hdr, mtab, _) = by_star[h["source"]]
             split = calibrate.calibrate_split(tables, xf["v2"], xf["v2_xfer"], xf["t3"],
-                                              xf["t3_xfer"], dfrac=dfrac)
+                                              xf["t3_xfer"], dfrac=dfrac, **vis_kw)
             avg, _ = calibrate.average(split, np.asarray(tables["OI_WAVELENGTH"]["EFF_WAVE"]),
                                        xf["v2"], xf["v2_xfer"], xf["t3"], xf["t3_xfer"],
-                                       v2g, t3g, rng, legacy=legacy, dfrac=dfrac)
+                                       v2g, t3g, rng, legacy=legacy, dfrac=dfrac,
+                                       **(dict(vis_kw, vis_groups=visg) if vis_kw else {}))
             date_tag = merge.l1_name(h["source"], mtab["OI_VIS2"].meta["DATE-OBS"]).split(".")[1]
             cinfo = calibrate.calinfo(h["source"], headers, xf, hor)
             calibrate.write_calinfo(
@@ -279,8 +339,19 @@ def run(args):
             common = {"OI_ARRAY": mtab["OI_ARRAY"], "OI_TARGET": mtab["OI_TARGET"],
                       "OI_WAVELENGTH": tables["OI_WAVELENGTH"], "OI_VIS": tables["OI_VIS"],
                       "NS_MI_CALINFO": calibrate.calinfo_table(h["source"], cinfo)}
+            cards = []
             if not legacy:
                 src = h["source"]
+                if disp is not None:
+                    rsel = np.flatnonzero(disp["rows"]["target"] == src)
+                    common["NS_MI_GDT"] = dispersion.records_table(disp["records"], rsel)
+                    gd = np.abs(disp["records"]["GD"][rsel])
+                    cards = dispersion.law_header(disp["law"], float(np.mean(gd)) if len(gd) else 0.0)
+                if not args.no_xfer_files:
+                    xname = calibrate.l2_name(prefix, date_tag, src, "MIFRINGES_PYCAL", ident, "XFER")
+                    xt = calibrate.transfer_tables(tables, xf)
+                    calibrate.write_l2(out_dir / xname, hdr, dict(common, **xt), cards)
+                    log.info("wrote %s", xname)
                 common["NS_MI_CLEANLOG"] = calibrate.cleanlog_table(
                     src, replay.cleanlog_rows(kept.get(src, [])),
                     replay.layer_totals(layers.get(src, []), kept.get(src, []),
@@ -295,7 +366,7 @@ def run(args):
                     if corr is None and n:
                         log.info("%s: OI_CORR not written (%d entries > %d)", name, n,
                                  calibrate.CORR_MAX_ENTRIES)
-                        for ext, col in (("OI_VIS2", "VIS2DATA"), ("OI_T3", "T3AMP")):
+                        for ext, col, _ in calibrate.DIAM_QUANTITIES:
                             if ext in prod and f"CORRINDX_{col}" in prod[ext].colnames:
                                 prod[ext].remove_column(f"CORRINDX_{col}")
                                 prod[ext].meta.pop("CORRNAME", None)
@@ -303,7 +374,7 @@ def run(args):
                         prod["OI_CORR"] = corr
                         log.info("%s: OI_CORR %d entries (NDATA %d)", name, n,
                                  corr.meta["NDATA"])
-                calibrate.write_l2(out_dir / name, hdr, dict(common, **prod))
+                calibrate.write_l2(out_dir / name, hdr, dict(common, **prod), cards)
                 log.info("wrote %s (%d V2, %d T3 rows)", name, len(prod["OI_VIS2"]),
                          len(prod["OI_T3"]))
                 if not args.no_pdf:

@@ -1,0 +1,51 @@
+# pycal: session handoff (2026-10-28)
+
+Written for: the next Claude session on this repo with John Monnier (JDM) as science lead. Read
+`CLAUDE.md` and `SCOPE.md` first; then this file for where the last session left things; then
+`docs/gui_plan.md` §11 (phase table) and `docs/decisions.md` (dated entries, latest at the end).
+
+## 1. State of the working tree: G4b is built but NOT committed
+
+`git status` shows 16 modified files and 6 untracked ones (`src/mircx_pycal/dispersion.py`,
+`instruments.py`, `tests/test_dispersion.py`, `test_vis_calibration.py`, `test_deepclean_validity.py`,
+`docs/references/memo_K_water_vapour_seeing.md`), ~1250 lines added. This is GUI phase **G4b**
+(dispersion engine: group delay + `NS_MI_GDT`, air model with humidity free, fibre polynomial, STS
+prior, VISPHI transfer, calibrated OI_VIS in `--auto`, `DISPERSION.<night>.pdf` report, XFER product,
+instrument profiles) plus the deep-clean validity rule and the atmospheric (outdoor column) term. The
+fast test suite was green at the last run (123 passed, 4 skipped, ~3 min). **Commit only when JDM says
+so** (he had not yet when the session closed); at commit time audit `docs/methods.md`,
+`docs/user_guide.md`, `docs/decisions.md`, `docs/idl_inventory.md` against the code (CLAUDE.md rule).
+`.claude/` is untracked on purpose; `docs/references/**/*.pdf` is git-ignored.
+
+## 2. Where the VISPHI (dispersion) modelling stands
+
+- **H band (MIRC-X)**: the dispersion law reproduces calibrator and STS VISPHI within errors (reduced
+  chi2 ~1.2 on the reference nights). Done.
+- **K band (MYSTIC)**: after the law, a per-telescope curvature wander remains that is atmospheric
+  water-vapour seeing (structure function with baseline, absent in H, follows outdoor humidity). It is
+  the K VISPHI floor (~3 deg at the band edge per 30 s record on humid nights) and cannot be removed by
+  calibrators. Proposed K handling, agreed in discussion but **not yet built**: (a) static per-telescope
+  term from calibrators without STS; (b) per-night empirical air shape option for K (~10% of K
+  variance); (c) optional, flagged, per-record per-telescope vapour-column self-calibration on the target
+  (removes 31% of the residual variance; free x^2+x^3 per telescope 47%); (d) K VISPHIERR inflation by
+  the wet-seeing floor. Build these, update methods/user_guide/decisions, run the fast suite, then the
+  G4b commit, on JDM's go-ahead. The science side of this (paper) now lives in
+  `~/AI/2026Water_Vapor_Seeing` (own HANDOFF); the discovery trail is in `docs/decisions.md`
+  (2026-10-27/28 entries) and `docs/methods.md` ("Known K-band limit: water-vapour seeing (planned)").
+- Remaining G4b items per `docs/gui_plan.md`: the dispersion view (§6.1.13) and JDM's review of the
+  validation PDFs. Then G5-G7.
+
+## 3. Other open threads
+
+- `docs/gui_plan.md` §11: G0 and G1 are committed (last commits 6a0fa64, b7d5dc1, merged in 2cfab8b);
+  G2/G3 status as recorded there.
+- Legacy oracle tests are the opt-in slow gate (`fast-tests-default` rule); never re-run them per change.
+- moifits_helpers: general routines go to `src/moifits_helpers/`; ask JDM "moifits_helper or pycal?".
+- Everything on ups And closure phases, the spectral-window memo and the polarisation model was moved
+  to `~/AI/PRIME` (own HANDOFF). This repo is pycal only.
+
+## 4. Rules that bit us (keep)
+
+Never write into `/Users/monnier/Subversion` or `/Volumes/MYSTICRAID6`; never commit data or run
+outputs; only `*_oifits.fits` are sky files; do not touch `src/mircx_pycal/gui/` without JDM; do not
+install into the mifringes env; SIMBAD/VizieR outages break the CLI name step (loaders can bypass).

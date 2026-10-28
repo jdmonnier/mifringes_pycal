@@ -143,7 +143,8 @@ def test_cell_alone_equals_full_run(night_inputs, full):
     what the full run stored for that cell: values, errors, systematics, flags, shares."""
     v2, t3, headers, ids, hor = night_inputs
     xf, _ = full
-    v2p, t3p, cal2, cal3 = transfer.prepare_night(v2, t3, headers, ids, SEED, hor)
+    prep = transfer.prepare_night(v2, t3, headers, ids, SEED, hor)
+    v2p, t3p, cal2, cal3 = prep["v2"], prep["t3"], prep["v2_cal"], prep["t3_cal"]
     for kind, recs, cal, scales in (("v2", v2p, cal2, (2.0, 20.0)), ("t3", t3p, cal3, (3.0, 30.0))):
         cols = transfer.V2_COLS if kind == "v2" else transfer.T3_COLS
         any_cal = bool((recs["TYPE"] >= 2).any())
@@ -222,7 +223,8 @@ def test_cell_timing_budget(night_inputs, night):
     if night != "shepard":
         pytest.skip("MIRC-X budget")
     v2, t3, headers, ids, hor = night_inputs
-    v2p, t3p, cal2, cal3 = transfer.prepare_night(v2, t3, headers, ids, SEED, hor)
+    prep = transfer.prepare_night(v2, t3, headers, ids, SEED, hor)
+    v2p, t3p, cal2, cal3 = prep["v2"], prep["t3"], prep["v2_cal"], prep["t3_cal"]
     times = []
     for kind, recs, cal, scales in (("v2", v2p, cal2, (2.0, 20.0)), ("t3", t3p, cal3, (3.0, 30.0))):
         cols = transfer.V2_COLS if kind == "v2" else transfer.T3_COLS

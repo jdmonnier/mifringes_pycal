@@ -169,11 +169,20 @@ mean for errors (a median would hide a row's large errors behind its small ones)
 and last). *(Planned)* channels whose flux is below 0.3 of the median channel are
 flagged per star.
 
+**Input validity, per quantity (built 2026-10-27).** Before the tests, every input point
+is judged quantity by quantity and channel by channel: VISAMP, VISPHI, T3AMP, T3PHI and
+V² are invalid where the value or its error is not finite or the error is ≤ 0. One
+quantity of a pair invalid (VISAMP or VISPHI; T3AMP) is set to NaN with its error and
+the point stays unflagged for the other; both invalid, or V², or T3PHI (the closure
+phase is the record), flag the point. IDL flagged the whole point on any NaN (closure
+phases only when T3PHIERR > 10⁻⁵ and T3AMPERR > 0) and never looked at zero errors. The
+log reports the counts per star and quantity.
+
 **Output.** *(Planned)* nothing is deleted: removed rows are flagged, invalidated
 quantities set to NaN, and every change recorded with its reason in a table
 `NS_MI_CLEANLOG` inside the L1 file, with per-test totals in the header and a night
-summary `deepclean_summary.csv`. The per-quantity validity rule (invalid errors) and
-the `## WARNING` report of suspected pipeline problems are also planned.
+summary `deepclean_summary.csv`. The `## WARNING` report of suspected pipeline problems
+is also planned.
 
 **Result on 2023Jul26 (Shepard).** Rows removed, excluding rows the pipeline left empty:
 V² 9.3% (IDL 27.0%), almost all flux dropouts; closure phases 0.0% (IDL 22.6%), with
@@ -413,9 +422,19 @@ table in its SPLIT and AVG files list every calibrator. Columns:
 
 A star that is both target and calibrator gets 0 for itself (leave-one-out).
 
-## 10. VIS calibration *(planned; design in `docs/gui_plan.md` §8.6)*
+## 10. VIS calibration *(built 2026-10-27; design in `docs/gui_plan.md` §8.6)*
 
 *Not in IDL: `mircx_cvis_transferfunction.pro` is skipped by the script (`goto, skipcvis`).*
+
+**Amplitudes (default path, built).** VISAMP is calibrated exactly like V² (section 7),
+baseline by baseline and channel by channel, with the calibrator model |V| = √(V² model)
+from the same diameter draws, the same time and sky scales, and error floors halved
+(0.0125 on the transfer function, 0.005 on the systematic search), since the fractional
+error of an amplitude is half that of V². The calibrated amplitude's error combines the
+measurement, transfer-function and calibrator-diameter terms as for V²; the diameter
+components go to `NS_MI_DIAMERR` and `OI_CORR` with the V² and T3 ones. An amplitude
+that cannot be calibrated (invalid input, no calibrator) is NaN. In the AVG products the
+amplitudes are averaged like V² within the V² blocks.
 
 **Air refractivity (`airindex.py`, built).** Source: Colavita, Swain, Akeson, Koresko &
 Hill 2004, PASP 116, 876 (`docs/references/Colavita2004_PASP116_876.pdf`). The infrared
@@ -438,23 +457,141 @@ factors (d_T = 0.0024, d_Q = −0.442 at 2.2 µm); the PTI group-minus-phase rat
 100 m of air with Q = 3 g m⁻³ (§3.3). In-band line structure (≈10⁻⁹ ripple) is not in
 the table and is ignored.
 
-Orders of magnitude at CHARA (820 mbar, 285 K): the curvature after group-delay
-removal is ≈0.70° rms per metre of differential air path in H and ≈0.33°/m in K, mostly
-from dry air; humidity changes it by 5–10% (Q = 1–6 g m⁻³). Cart differences of tens
-of metres give tens of degrees of curvature on the calibrators, with a humidity
-signature of a few degrees, so humidity is fittable from the calibrators once P and T
-are taken from the night's weather keywords.
+Orders of magnitude at CHARA (820 mbar, 290 K): the curvature after group-delay
+removal is ≈0.5° rms per metre of differential air path in H (1.4° at the band edge),
+mostly from dry air; humidity changes it by about 0.6% per g m⁻³. Cart differences of
+tens of metres give tens of degrees of curvature on the calibrators, with a humidity
+signature of a few degrees, so humidity is fittable from the calibrators.
 
-**Rest of the module (planned):** air paths from the headers when present, otherwise
-from the array geometry and PoP settings, or with PoPs inferred from the dispersion
-curvature itself (old MIRC data; `gui_plan.md` §8.6); VISAMP calibrated like V2 with |V| = √(V2 model);
-per-record group delay removed and stored in `NS_MI_GDT`; a fixed per-baseline fibre
-polynomial (STS prior); the calibrator transfer phase interpolated like T3PHI. The
-`NS_MI_*` tables store every parameter (ΔL, τ, offset per record; P, T, Q, σ₀ and the
-fibre coefficients once) so the raw phases can be rebuilt from the calibrated ones. A
-separate validation PDF per night (`DISPERSION.<night>.pdf`) will show the model fitted
-to the calibrators step by step, the residuals, and the expected error of the calibrated
-differential phases.
+**Air paths and the laboratory air (`instruments.py`).** What depends on the combiner
+sits in one instrument profile, chosen from OI_ARRAY.ARRNAME, not in case statements
+through the code. CHARA (MIRC-X, MYSTIC): the differential air path of a record is
+2 × (cart_B − cart_A) in metres from the header CARTPOS keywords (`NS_MI_AIRPATH`, one
+snapshot per file, interpolated in time; the IDL took the nearest file, line 547); the
+long pipes and the PoPs are in vacuum. The STS (internal source) bypasses the delay
+lines, so its records have equal air paths whatever the carts read. The air that matters
+is the laboratory's, nearly constant through a night (JDM): pressure and temperature are
+per-night constants (defaults 820 mbar and 290 K, `--air-pressure`, `--air-temp`) and
+the water-vapour density Q is the one free air parameter, fitted on the calibrators. For
+an unknown array the air term is zero. The sign of the air phase in the pipeline's VISPHI
+convention is part of the profile (CHARA: −1; checked on 2023Jul26 below).
+
+**The model (`dispersion.py`).** For one OI_VIS record on baseline (i, j) with
+differential air path ΔL, at channel k of wavenumber σ_k (x_k = σ_k − σ₀), in degrees:
+
+    φ_k = s (ΔL + L₀(tel_j) − L₀(tel_i)) D_k + s ΔL Q V_k
+          + Σ_j (f_j(tel_j) − f_j(tel_i)) F_jk + a + b x_k
+
+D_k and V_k are the curvature of 2π σ N(σ) L per metre of air, dry part at (P, T) and
+water-vapour part per g m⁻³, after removing their value and slope on the channel grid;
+ΔL = ΔL_lab + ΔL_atm: the delay-line air (2 × the cart difference, `NS_MI_AIRPATH`
+interpolated in time) plus the atmospheric column (h_i − h_j)/sin(alt), h the station
+heights (the z of `OI_ARRAY.STAXYZ`: W1 10.8 m and E1 5.9 m below S1) and alt the star's
+altitude. The light to the lower telescope crosses a deeper column of ground air; the
+delay lines compensate that extra optical path with laboratory air, and both airs are
+taken to disperse alike (same P, T and Q, constant over the night; the term is at most
+11 m × sec z against up to 90 m of cart air, so a few per cent of outdoor density
+change is a few tenths of a metre). Internal-source rows have ΔL = 0.
+L₀(tel) is a fixed air path per telescope (metres, one reference) between the sky beam
+and the STS beam in the laboratory, fitted on the calibrators when the fibre term comes
+from the STS (its water-vapour part is neglected; without STS the fibre polynomial
+absorbs it); F_jk is x^j (j = 2, 3; fewer with fewer than 4 channels) orthogonalised to
+{1, x}; f_j(tel) is the fibre dispersion term of each telescope's beam (one telescope is
+the reference, f = 0; a baseline sees only the difference); a and b are the record's
+offset and residual group delay (τ = b/360 µm). Everything is linear in the parameters;
+the fit is a Gauss–Newton on angle differences (the circular least squares of
+`mpfit_dphase_wavenumber.pro`), weights 1/VISPHIERR² (floor 0.2°), with a and b of every
+record eliminated analytically, so a night of thousands of records with Q, 5 air paths
+and 10 fibre coefficients solves in a fraction of a second. The law fit is robust: a
+record's weight falls as (2 s/rms)² once its residual rms exceeds twice the median s
+over records, and is zero beyond 6 s (such records, typically poorly tracked fringes with
+tens of degrees of structure, stay in the data but not in the law).
+
+**Order of operations (JDM).** (1) The fibre polynomial is fitted on the STS records
+(ΔL = 0, so they carry the fibre term alone), when the night has them for every
+telescope; otherwise on the calibrators together with Q. (2) Q and the fixed air paths
+L₀ are fitted on the calibrators (uniform disks: model phase 0) with the fibre term
+fixed. A calibrator-only fit of the fibre polynomial is always made beside, and the PDF
+compares it with the STS fibre term plus the fixed air paths (the whole sky-beam term).
+(3) The law is removed from every star with the star's own ΔL. (4) Then, per record,
+only the offset and the residual group delay are fitted and removed (`NS_MI_GDT`: ΔL, τ
+and its error, offset and its error, χ², channels used, method); stars named in
+`--no-gd-cleanup` (binaries, whose photocentre shift is a slope) keep their slope and
+lose the offset only. A calibrator record whose residual exceeds its errors has its
+VISPHIERR inflated by √(χ²/dof), as the block averages do, so it weighs less in the
+transfer phase; targets keep their errors (their residual may be signal).
+A target never gets a free curvature term, so 2nd-order and higher structure that
+survives in a target's phase was never fitted out. (5) What remains on the calibrators,
+the transfer phase, goes through the cell engine like T3PHI ("vphi" cells with unit
+amplitude, the T3 scales and the 10 h/90° fallback) and is subtracted from the targets
+in SPLIT, errors in quadrature; AVG averages the calibrated phases circularly in the V²
+blocks with the mean transfer-phase error added in quadrature, as for T3PHI. Every removed
+quantity is recorded: the law in the header (`NS_MIDSP` version, `NS_MIP`, `NS_MIT`,
+`NS_MIQ`/`NS_MIQER`, `NS_MISG0`, `NS_MIFSR` STS/CALS/NONE, `NS_MIFOR`, `NS_MIATM`
+HEIGHT/NONE, `NS_MF<tel>_<j>` coefficients, `NS_ML0_<tel>` fixed air paths, `NS_MIGDT`
+mean |τ| of the target) and the per-record part in `NS_MI_GDT` (AIRPATH and AIRATM),
+so a reader rebuilds the raw phases. The errors of the law and of the per-record cleanup
+are not propagated into VISPHIERR (follow-up: analytic model errors).
+
+**Validation (`DISPERSION.<night>.pdf`, written with the products).** Page 1: the law,
+the air check (the measured curvature per metre of air path on the calibrator records
+used, beside the model's), the fixed air paths, per baseline the rms of the calibrator
+and STS phases after the group delay, after the air term and after the fibre term, χ²;
+the fibre terms per station from the STS and from the calibrators. Then per baseline:
+the x² coefficient of a polynomial fitted to each calibrator record (JDM's proxy for the
+air delay; records left out of the law in grey) against ΔL with the law and the rms
+about it; the residual phases against wavelength after the full model (mean ± rms per
+channel); the group delay removed against time for every star; and the sky-beam term
+per station over the band (STS fibre, plus fixed air path, against the calibrators'
+own polynomial).
+
+**Result on 2023Jul26 (Shepard, MIRC-X H, 8 channels, 10 STS files).** The measured
+curvature per metre of air path on the calibrator records used is −838 ± 2 deg/µm⁻²
+against −828 from the dry-air table at 820 mbar, 290 K: the size agrees to 1%, and the
+sign (opposite to 2π σ N ΔL with ΔL = 2 (cart_B − cart_A)) fixes the profile's phase
+sign. Without the fixed air paths the calibrator visits sat off the law by up to ±20° at
+the band edge on some baselines, and the misfits decomposed per telescope (rms 11.8° to
+2.0°). Fitted per visit, those air paths then changed with the star: W1 +17.9, E1 +9.8,
+E2 +4.8 m for HD 189462 at 35° altitude against +9.0, +6.4, +2.5 m for the stars near
+the zenith, every difference carrying the dry-air spectral shape (misfit ≤ 0.4°) and
+equal to −h_tel × Δ(sec z) for the five telescopes: that is the atmospheric column term
+above, which has no free parameter. With it the per-visit air paths of the stars at sec z
+1.0–1.7 agree to ~1 m and the night's L₀ are −2.7, +0.2, −0.4, −2.0, −1.6 m (S2, E1, E2,
+W1, W2 vs S1; errors 0.1 m), Q = 1.13 ± 0.10 g m⁻³ (about 8% relative humidity at
+17 °C). The law uses 1043 of 1059 calibrator records (the four database calibrators);
+after the fibre term their phases have 0.8–2.4° rms per baseline (STS 1.1°). What is
+left, from the residual dissection of 2026-10-27 (every calibrator-like star, 1952
+records): rms 1.8° over the records used against a median VISPHIERR of 0.8°, i.e. about
+twice the pipeline error, uniformly over the channels on the STS and worst at the band
+edges and at 1.57 µm on sky; a per-telescope curvature wandering by 1–3° at the band
+edge on a timescale of minutes (lag-1 correlation 0.5 between files 36 s apart), larger
+on the fainter stars and not of the water-vapour shape; a static +1.2° step at the
+1.57 µm channel common to all sky baselines (absent on the STS, 40% correlated with the
+group delay, i.e. a 1–2 nm wavelength-table effect), which the transfer phase removes;
+and SAO 52164 (H = 6.3) sitting 1–3 m of air off the other stars at the same airmass.
+HD 166126 (H = 6.1, τ₀ 5–12 ms in the headers) has 25–75° of structure per record and
+is left out of the law. Calibrated target phases (HD 198288): channel means within
+±0.3°, rms 1.9° per point against a median error of 0.8°.
+
+**Result on 2022Aug21 (MYSTIC K, 10 channels, 36 STS files).** Q = 4.80 ± 0.03 g m⁻³,
+fixed air paths −13.1, −13.5, −12.7, −4.3, −6.1 m (S2, E1, E2, W1, W2 vs S1; a different
+beam train from MIRC-X), 986 of 1036 calibrator records used, air check −368 ± 2 against
+−357 deg/µm⁻² per metre. The calibrators all sit at sec z 1.02–1.18, so the atmospheric
+term has no lever arm there (≤ 1.6 m on W1) and the visits still sit 2–5 m apart per
+telescope (E1 −7.8 to −12.1 m across four visits, four PoP configurations; not ordered by
+airmass): open. Calibrated target phases (DL Cas, SU Cyg, two calibrators as targets)
+scatter 1.6–2.3° per point against errors of 1.1–1.8°, channel means within 0.2–1.2°,
+1–2 µm of group delay removed per record.
+
+**Known K-band limit: water-vapour seeing (planned).** After the law, MYSTIC K phases keep a
+per-telescope curvature that wanders on 5-10 min timescales; its difference between telescopes
+grows with their separation as a Kolmogorov structure function (index 0.6-0.9 on three nights) and
+it is absent in H, i.e. differential atmospheric water vapour over the array (25-40 g/m^2 rms at
+300 m). It cancels in closure phases, cannot be removed with calibrators, and is a floor of a few
+degrees at the K band edge per record; a per-record per-telescope vapour-column self-calibration
+(5 parameters per file, vapour spectral shape) removes about a third of the residual variance at
+the cost of the object's telescope-based chromatic phase projection. Offered as an explicit option
+*(planned)*; otherwise the K phase errors are inflated to the calibrator scatter *(planned)*.
 
 ## Validation
 

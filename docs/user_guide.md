@@ -28,9 +28,14 @@ pycal /path/to/night/oifits_dir            # or: python -m mircx_pycal.cli ...
 Automatic mode asks no questions and opens no windows. It runs every step and writes calibrated OIFITS 2 files,
 `<INSTR>_L2.<date>.<star>.MIFRINGES_PYCAL.<id>.SPLIT.oifits` and `...AVG<n>m.oifits`, to
 `<night>/MIFRINGES_PYCAL/` (or `--out-dir`), each with a PDF summary of the same name
-(see *Reading the PDF summaries*). `--legacy-quirks` reproduces the IDL pipeline
-exactly instead. *(Some planned improvements to the default calibration are still to
-come; see the methods.)*
+(see *Reading the PDF summaries*). The files hold calibrated V², closure quantities,
+visibility amplitudes and differential phases (OI_VIS VISAMP and VISPHI; the phases
+through the dispersion model, see *Differential phases*). A third file per target,
+`...XFER.oifits`, holds the transfer function at the target's own points (what the
+SPLIT values were divided by, or had subtracted), and one `DISPERSION.<date>...pdf` per
+night shows the dispersion model on the calibrators. `--legacy-quirks` reproduces the IDL pipeline
+exactly instead (no OI_VIS calibration, no XFER files). *(Some planned improvements to
+the default calibration are still to come; see the methods.)*
 
 Useful options:
 
@@ -51,6 +56,10 @@ Useful options:
 | `--no-pdf` | skip the PDF summaries (about 5–10 s per file) |
 | `--rng-stream N U` | validation only, with `--legacy-quirks`: read the random draws from the IDL oracle's files |
 | `--decisions pycal_decisions.json` | apply saved review decisions and settings (see *Review decisions*) |
+| `--air-pressure MBAR`, `--air-temp K` | the laboratory air for the dispersion model (defaults from the instrument: CHARA 820 mbar, 290 K); humidity is always fitted |
+| `--fibre-source auto\|sts\|cals\|none` | where the fibre dispersion term comes from: the STS when the night has it (auto), the calibrators, or no fibre term |
+| `--no-gd-cleanup STAR1,STAR2` | keep the slope of these stars' differential phases (binaries: a photocentre shift is a slope); the offset is still removed |
+| `--no-xfer-files` | do not write the XFER files |
 
 Lines starting with `## WARNING` point to suspected problems in the reduction pipeline's
 output (e.g. infinite values, error bars far larger than usual); they never stop the run.
@@ -231,6 +240,35 @@ edge.
 
 Any number of telescopes works: rows (at most 15) and time blocks (at most 5) are spread
 evenly over as many pages as needed.
+
+## Differential phases
+
+VISPHI is calibrated by the dispersion model (methods §10): per night, the air
+dispersion of the delay lines plus the atmospheric column from the station heights and
+the star's altitude (pressure and temperature fixed, humidity fitted on the
+calibrators) and a fixed fibre term per telescope (from the STS records when the night
+has them, else from the calibrators) are removed from every star; then each record loses
+its offset and its residual group delay; then the calibrators' remaining phase, the
+transfer phase, is subtracted as for closure phases. What was removed is in the file:
+the law in the primary header (`NS_MIQ` humidity, `NS_MIP`, `NS_MIT`, `NS_MIFSR` STS or
+CALS, `NS_MIATM` HEIGHT when the atmospheric column is in, `NS_MF<station>_<order>`
+fibre terms, `NS_ML0_<station>` fixed air paths in metres, `NS_MIGDT` mean group delay
+removed) and the per-record part in the `NS_MI_GDT` table (AIRPATH delay-line air and
+AIRATM atmospheric air in metres, GD in microns, OFFSET in degrees, with errors and χ²). The night's `DISPERSION.<date>.MIFRINGES_PYCAL.<id>.pdf`
+is the check to read before trusting the phases: page 1 gives the fitted humidity, the
+measured-against-model air curvature (they should agree to a few per cent), and per
+baseline the rms of the calibrator phases after each step; the following pages show the
+curvature of every calibrator record against its air path with the law (records the
+law left out in grey), the residuals against wavelength, the group delays removed
+against time, and the fibre terms. Records with poorly tracked fringes carry phase
+structure the model does not describe; they are left out of the law and, if they are
+calibrator records, get their phase errors inflated so they weigh little in the
+transfer phase.
+
+For a binary or any target whose signal is a phase slope, run with `--no-gd-cleanup
+STAR`: its records keep their slope. The STS use and the cart-based air paths are
+CHARA (MIRC-X, MYSTIC) facts held in `instruments.py`; another array gets no air term
+and the fibre term from its calibrators.
 
 ## Troubleshooting
 

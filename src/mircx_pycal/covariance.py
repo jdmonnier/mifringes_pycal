@@ -13,7 +13,8 @@ import numpy as np
 
 from .merge import read_tables
 
-QUANTITIES = (("OI_VIS2", "VIS2DATA", "VIS2ERR"), ("OI_T3", "T3AMP", "T3AMPERR"))
+QUANTITIES = (("OI_VIS2", "VIS2DATA", "VIS2ERR"), ("OI_T3", "T3AMP", "T3AMPERR"),
+              ("OI_VIS", "VISAMP", "VISAMPERR"))     # OI_VIS only where NS_MI_DIAMERR has it
 
 
 def lowrank(tables):
@@ -28,9 +29,10 @@ def lowrank(tables):
     cals = sorted(set(str(c).strip() for c in tab["CALIBRATOR"])) if tab is not None else []
     col_of = {c: i for i, c in enumerate(cals)}
     vals, errs, good, blocks, index = [], [], [], [], []
+    has_vis = tab is not None and bool(np.any(np.char.strip(np.asarray(tab["EXTNAME"], str)) == "OI_VIS"))
     for ext, col, ecol in QUANTITIES:
         t = tables.get(ext)
-        if t is None or not len(t):
+        if t is None or not len(t) or (ext == "OI_VIS" and not has_vis):
             continue
         v = np.asarray(t[col], float)
         e = np.asarray(t[ecol], float)

@@ -673,6 +673,10 @@ t3phi; keep the group-delay offsets but remove the 2nd-order term". The new modu
    water-vapour density Q (humidity) as the free parameter** (decision 4.2, §13); one Q
    per night, or slowly varying if the residuals demand it. Size at CHARA: ≈0.7° rms
    curvature per metre of ΔL in H, ≈0.33°/m in K, of which humidity moves 5–10%.
+   **Built (2026-10-27):** ΔL also carries the atmospheric column (h_A − h_B)/sin(alt)
+   from the station heights (STAXYZ z); the delay lines compensate the extra ground air
+   of the lower telescope with laboratory air, and the fixed air paths of the first
+   build were mostly this term at the stars' airmasses (methods §10).
 4. **Fibre polynomial.** A fixed per-baseline polynomial in (σ − σ₀), 2nd or 3rd order,
    from differential dispersion in the fibres (decision 4.3, §13). Fitted once per
    night from the calibrators together with Q, and compared with the value from the
@@ -813,7 +817,7 @@ allow "no delay cleanup for this star".
 | **G3 — wavelengths and ranges** | all-channels colour mode with colour bar, Range and Box selections, scope panel and modifiers, reasons, detail view | JDM demo: range and channel flagging |
 | **G3b — spectrum view** | spectrum view with block mode, channel flagging, "purge edge channels"; `L` input-flag display | JDM demo: edge channels purged per star and block |
 | **G4 — T3 and VIS** | two-panel views (amp/phase) with linked panels and hover; quantity-only invalidation; linked flagging (§5.6); VISAMP calibrated; VISPHI raw | T3 and VIS reviewed and flagged |
-| **G4b — dispersion (engine, Qt-free)** | `dispersion.py`: group delay + `NS_MI_GDT`, air model (`airindex.py`, built) with humidity free, fibre polynomial, STS prior, VISPHI transfer; `--auto` writes calibrated OI_VIS; `DISPERSION.<night>.pdf` validation report; dispersion view | calibrator VISPHI residuals flat within errors on both reference nights; the validation PDF reviewed by JDM; recorded in methods.md |
+| **G4b — dispersion (engine, Qt-free)** | `dispersion.py`: group delay + `NS_MI_GDT`, air model (`airindex.py`, built) with humidity free, fibre polynomial, STS prior, VISPHI transfer; `--auto` writes calibrated OI_VIS; `DISPERSION.<night>.pdf` validation report; dispersion view | calibrator VISPHI residuals flat within errors on both reference nights; the validation PDF reviewed by JDM; recorded in methods.md. *Steps 1-6 built 2026-10-27 (decisions.md "G4b step 1", "G4b steps 2-6"; XFER product and `instruments.py` added); the dispersion view (§6.1.13) and JDM's review of the PDFs remain* |
 | **G5 — recompute, calibrators, flux** | worker thread, dirty cells, stale display; scale controls; weight lens; calibrator check view; setup view (replaces the terminal form); flux view; make-products button; resume token | change scales or calibrators live; leave-one-out check; resume a paused session |
 | **G6 — overview, waterfall, log** | overview grid with quality badges and "next unreviewed"; waterfall for high resolution; log view, decisions merge and export | usable on a MYSTIC R≈500 night |
 | **G7 — polish** | preferences (reason presets, colours, sizes), help overlay, export PDF (§7.7), uv view, docs (user guide chapter with screenshots) | release candidate |
@@ -911,13 +915,17 @@ restyling later costs more than deciding now.
 9. **No hidden gestures:** buttons, pull-downs and arrow buttons for everything; keys are
    accelerators printed on the controls (§7).
 
+**Answered 2026-10-27 (JDM; decisions.md "G4b steps 2-6"):** T and P are the
+laboratory's, constant per night (defaults, overridable), humidity fitted; the STS has
+equal air paths (dL = 0) and trains a per-telescope fibre term, fixed (calibrator-only
+fit shown beside it), CHARA-specific; offsets: differential OPD and offset removed per
+record and recorded, T3PHI closing left for later; XFER product per target; group-delay
+switch per star, default on; combiner facts in one instrument profile.
+
 **Still open (science, for G4b):**
-- which air-dispersion formula and where the night's T and P come from (CHARA weather
-  keywords in the L1 headers?);
-- the STS procedure for the fibre polynomial: which STS files, cart positions during
-  them, and whether to fix or merely prior the polynomial;
-- whether to force the VISPHI offsets to close to T3PHI;
-- group-delay removal on binaries (per-star switch proposed);
+- whether to force the VISPHI offsets to close to T3PHI (when the triangles exist);
+- the per-record phase scatter against the pipeline's VISPHIERR (chi2/dof ~13 on
+  Shepard): errors or structure;
 - air paths for combiners without cart keywords, and the CHARA PoP settings of old MIRC
   data (inferred from the dispersion curvature, §8.6 item 9).
 
@@ -932,7 +940,7 @@ G0 (engine) also delivers the "seeded, vectorised bootstrap" already planned for
 default path.
 
 Later, independent of the GUI:
-- the open dispersion questions of §13 (air formula, STS procedure, T3PHI-closed offsets);
+- the open dispersion questions of §13 (T3PHI-closed offsets, phase error budget);
 - closure amplitudes;
 - shared databases;
 - automatic transfer-function scale tuning (the calibrator-check view will show the

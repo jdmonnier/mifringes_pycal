@@ -416,3 +416,212 @@ def make_pdf(path, tables, title=""):
                         ax.xaxis.set_tick_params(labelbottom=True, labelsize=5)
                         ax.xaxis.set_major_locator(MaxNLocator(nbins=3, prune="both"))
                     save(fig)
+
+
+# --- dispersion validation (docs/gui_plan.md 8.6 item 8) ----------------------------------
+def make_dispersion_pdf(path, disp, names, title=""):
+    """DISPERSION.<night>.pdf: the dispersion law (dispersion.calibrate_phases output)
+    proven on the night's calibrators and internal source. Pages: the law and a per-
+    baseline table; curvature against differential air path with the model; residual
+    phase against wavelength after the full model; group delay removed against time;
+    the fibre polynomials (STS against calibrators)."""
+    plt = _plt()
+    from matplotlib.backends.backend_pdf import PdfPages
+
+    rows, law, diag, rec = disp["rows"], disp["law"], disp["diag"], disp["records"]
+    x, wmu = rows["x"], rows["wave_um"]
+    edge = float(np.max(np.abs(x)))
+    sel_cal, sel_sts = diag["sel_cal"], diag["sel_sts"]
+    sel_fit = np.concatenate([sel_cal, sel_sts]).astype(int)
+    bkeys, bidx = _groups(rows["sta"])
+    foot = str(path)
+
+    def save(fig):
+        fig.suptitle(f"dispersion model   {title}", fontsize=11, y=0.985)
+        _footer(fig, foot)
+        pdf.savefig(fig)
+        plt.close(fig)
+
+    def rms(res, valid):
+        v = res[valid]
+        return float(np.sqrt(np.mean(v ** 2))) if len(v) else np.nan
+
+    with PdfPages(path) as pdf:
+        # 1. the law and the per-baseline table
+        fig = plt.figure(figsize=PORTRAIT)
+        lines = [f"P = {law['pressure_mbar']:.0f} mbar, T = {law['temp_k']:.0f} K (laboratory, fixed); "
+                 f"Q = {law['q_gm3']:.2f} +- {law['q_err']:.2f} g/m3 (water vapour, fitted)",
+                 f"fibre polynomial from {law['fibre_source']} (orders {law['fibre_orders']}, "
+                 f"sigma0 = {law['sigma0']:.4f} 1/um; reference station {law['tels'][0]})",
+                 f"law fitted on {law['n_cal_used']} of {law['n_cal_rows']} calibrator records and "
+                 f"{law['n_sts_used']} of {law['n_sts_rows']} STS records; reduced chi2 {law['red_chi2']:.2f}",
+                 f"per-record cleanup: group delay + offset ({int((rec['METHOD'] == 'GD+OFFSET').sum())} records), "
+                 f"offset only ({int((rec['METHOD'] == 'OFFSET').sum())}); model {law['version']}",
+                 "air check: curvature per metre of air path on the calibrators, measured "
+                 f"{law['air_check']['measured']:.0f} +- {law['air_check']['error']:.0f} deg/um^2, "
+                 f"model {law['air_check']['model']:.0f} ({law['air_check']['n']} records)",
+                 "", "records used in the law per baseline (calibrators / STS) and the rms of their phases",
+                 "after the group delay, after the air term and after the fibre term (deg); chi2/dof of",
+                 "their per-record cleanup with the pipeline's errors",
+                 "baseline      n_cal   n_sts   after GD   after air   after fibre   chi2/dof"]
+        used = diag["used"]
+        for b, key in enumerate(bkeys):
+            inb = np.flatnonzero(bidx == b)
+            ic, is_ = np.intersect1d(inb, sel_cal), np.intersect1d(inb, sel_sts)
+            ic, is_ = ic[used[ic]], is_[used[is_]]
+            both = np.concatenate([ic, is_]).astype(int)
+            v = rows["valid"][both]
+            chi = rec["CHI2"][both].sum() / max(rec["NDOF"][both].sum(), 1)
+            lines.append(f"{_label(key, names):<12} {len(ic):5d} {len(is_):7d}   "
+                         f"{rms(diag['resid_gd'][both], v):8.2f} {rms(diag['resid_air'][both], v):11.2f} "
+                         f"{rms(diag['resid_full'][both], v):11.2f}   {chi:9.2f}")
+        lines += ["", "fixed air path per station (m, sky beam minus STS beam, reference 0):",
+                  "   " + ", ".join(f"{names.get(t, t)} {v:+.1f} +- {law['airpath0_err'][t]:.1f}"
+                                    for t, v in law["airpath0"].items()),
+                  "atmospheric air term (h_A - h_B) / sin(alt): " + (
+                      "on; station heights (m) " + ", ".join(f"{names.get(t, t)} {h:+.1f}" for t, h in law["heights"].items())
+                      if law.get("atmosphere") == "HEIGHT" else "off (no heights / generic instrument)"),
+                  "", "fibre terms per station (deg at the band edge, x = %.3f 1/um): quadratic, cubic" % edge]
+        alt = law.get("theta_cals")
+        from .dispersion import _fibre_dict
+        fib_err = (_fibre_dict(np.sqrt(np.abs(np.diag(law["cov_sts"]))), law["names"], law["tels"], law["fibre_orders"])
+                   if "cov_sts" in law else law["fibre_err"])
+        for tel in law["tels"]:
+            f, fe = law["fibre"][tel], fib_err[tel]
+            txt = "  ".join(f"{c * edge ** j:7.2f} +- {e * edge ** j:5.2f}" for c, e, j in zip(f, fe, law["fibre_orders"]))
+            line = f"station {names.get(tel, tel):<4} {law['fibre_source']}: {txt}"
+            if alt is not None:
+                from .dispersion import _fibre_dict
+                fa = _fibre_dict(alt, law["names"], law["tels"], law["fibre_orders"])[tel]
+                line += "   CALS: " + "  ".join(f"{c * edge ** j:7.2f}" for c, j in zip(fa, law["fibre_orders"]))
+            lines.append(line)
+        fig.text(0.06, 0.93, "\n".join(lines), family="monospace", fontsize=7.5, va="top")
+        save(fig)
+
+        # 2. curvature against differential air path, per baseline
+        q_scale = edge ** 2       # deg/um^-2 -> deg at the band edge
+        per = 15
+        for page in range(0, len(bkeys), per):
+            keys = list(range(page, min(page + per, len(bkeys))))
+            ncol, nrow = 3, int(np.ceil(len(keys) / 3))
+            fig, axs = plt.subplots(nrow, ncol, figsize=PORTRAIT, squeeze=False)
+            fig.subplots_adjust(left=0.08, right=0.98, top=0.93, bottom=0.06, hspace=0.35, wspace=0.3)
+            used = diag["used"]
+            for n, b in enumerate(keys):
+                ax = axs[n // ncol, n % ncol]
+                inb = np.flatnonzero(bidx == b)
+                ic, is_ = np.intersect1d(inb, sel_cal), np.intersect1d(inb, sel_sts)
+                dl = rows["airpath"] + rows.get("airpath_atm", 0.0)      # delay lines + atmosphere
+                qd, qm = diag["quad_data"] * q_scale, diag["quad_model"] * q_scale
+                iu, ix = ic[used[ic]], ic[~used[ic]]
+                ax.plot(dl[iu], qd[iu], **_marker(b, 3))
+                ax.plot(dl[ix], qd[ix], marker=".", ls="none", color="0.6", ms=3)
+                if len(is_):
+                    ax.plot(dl[is_], qd[is_], marker="x", ls="none", color="0.3", ms=4)
+                if len(ic):
+                    o = np.argsort(dl[ic])
+                    ax.plot(dl[ic][o], qm[ic][o], color="k", lw=0.8)
+                res = (qd - qm)[iu]
+                res = res[np.isfinite(res)]
+                ax.set_title(f"{_label(bkeys[b], names)}  rms {np.sqrt(np.mean(res ** 2)) if len(res) else np.nan:.1f} deg",
+                             fontsize=8)
+                ax.set_xlabel("differential air path (m)", fontsize=7)
+                ax.set_ylabel("quadratic term at band edge (deg)", fontsize=7)
+                fin = iu[np.isfinite(qd[iu])]
+                if len(fin):
+                    lo, hi = np.percentile(qd[fin], [2, 98])
+                    pad = 0.3 * (hi - lo) + 2.0
+                    lim = (min(lo, np.nanmin(qm[ic])) - pad, max(hi, np.nanmax(qm[ic])) + pad)
+                    if np.all(np.isfinite(lim)):
+                        ax.set_ylim(*lim)
+                _tidy(ax)
+            for n in range(len(keys), nrow * ncol):
+                axs[n // ncol, n % ncol].set_axis_off()
+            fig.text(0.5, 0.955, "x^2 coefficient of a polynomial fitted to each calibrator record (symbols; grey: "
+                     "left out of the law; STS crosses at 0) and the law (line: air at P, T, Q, fixed air "
+                     "paths, fibre term)", ha="center", fontsize=8)
+            save(fig)
+
+        # 3. residual phase against wavelength after the full model
+        for page in range(0, len(bkeys), per):
+            keys = list(range(page, min(page + per, len(bkeys))))
+            ncol, nrow = 3, int(np.ceil(len(keys) / 3))
+            fig, axs = plt.subplots(nrow, ncol, figsize=PORTRAIT, squeeze=False)
+            fig.subplots_adjust(left=0.08, right=0.98, top=0.93, bottom=0.06, hspace=0.35, wspace=0.3)
+            for n, b in enumerate(keys):
+                ax = axs[n // ncol, n % ncol]
+                inb = np.intersect1d(np.flatnonzero(bidx == b), sel_fit)
+                res = np.where(rows["valid"][inb], diag["resid_full"][inb], np.nan)
+                for r in res:
+                    ax.plot(wmu, r, color=_colour(b), lw=0.4, alpha=0.35)
+                if len(inb):
+                    with np.errstate(all="ignore"):
+                        m, sd = np.nanmean(res, axis=0), np.nanstd(res, axis=0)
+                    ax.errorbar(wmu, m, sd, color="k", lw=1.0, capsize=2)
+                    ax.set_title(f"{_label(bkeys[b], names)}  rms {rms(diag['resid_full'][inb], rows['valid'][inb]):.1f} deg",
+                                 fontsize=8)
+                ax.axhline(0, color="0.5", lw=0.5)
+                ax.set_xlabel("wavelength (um)", fontsize=7)
+                ax.set_ylabel("residual phase (deg)", fontsize=7)
+                _tidy(ax)
+            for n in range(len(keys), nrow * ncol):
+                axs[n // ncol, n % ncol].set_axis_off()
+            fig.text(0.5, 0.955, "calibrator and STS phases after group delay, air, fibre and offset removal "
+                     "(thin: records; black: mean +- rms per channel)", ha="center", fontsize=8)
+            save(fig)
+
+        # 4. group delay removed against time (all stars), per baseline
+        stars = sorted(set(rows["target"].tolist()))
+        for page in range(0, len(bkeys), per):
+            keys = list(range(page, min(page + per, len(bkeys))))
+            ncol, nrow = 3, int(np.ceil(len(keys) / 3))
+            fig, axs = plt.subplots(nrow, ncol, figsize=PORTRAIT, squeeze=False)
+            fig.subplots_adjust(left=0.08, right=0.98, top=0.93, bottom=0.06, hspace=0.35, wspace=0.3)
+            for n, b in enumerate(keys):
+                ax = axs[n // ncol, n % ncol]
+                inb = np.flatnonzero(bidx == b)
+                for i, star in enumerate(stars):
+                    sel = inb[rows["target"][inb] == star]
+                    if len(sel):
+                        ax.plot((rows["mjd"][sel] % 1) * 24.0, rec["GD"][sel], **_marker(i, 3), label=star)
+                ax.axhline(0, color="0.5", lw=0.5)
+                ax.set_title(_label(bkeys[b], names), fontsize=8)
+                ax.set_xlabel("UT (h)", fontsize=7)
+                ax.set_ylabel("group delay removed (um)", fontsize=7)
+                _tidy(ax)
+            for n in range(len(keys), nrow * ncol):
+                axs[n // ncol, n % ncol].set_axis_off()
+            if len(stars):
+                h, l = axs[0, 0].get_legend_handles_labels()
+                fig.legend(h, l, loc="upper right", fontsize=6, frameon=False, ncol=min(len(stars), 6))
+            fig.text(0.5, 0.955, "residual group delay per record (NS_MI_GDT.GD), after the air term",
+                     ha="center", fontsize=8)
+            save(fig)
+
+        # 5. fibre polynomials per station
+        fig, axs = plt.subplots(2, 3, figsize=PORTRAIT, squeeze=False)
+        fig.subplots_adjust(left=0.08, right=0.98, top=0.9, bottom=0.08, hspace=0.35, wspace=0.3)
+        basis = diag["basis"]
+        sign = disp["law"].get("phase_sign", 1.0)
+        for n, tel in enumerate(law["tels"]):
+            if n >= 6:
+                break
+            ax = axs[n // 3, n % 3]
+            fib = basis @ law["fibre"][tel]
+            ax.plot(wmu, fib, color="k", lw=1.0, label=f"fibre ({law['fibre_source']})")
+            if law["fibre_source"] == "STS":
+                ax.plot(wmu, fib + sign * law["airpath0"][tel] * diag["dry"], color="k", lw=1.0, ls=":",
+                        label=f"+ fixed air path {law['airpath0'][tel]:+.1f} m")
+            if alt is not None:
+                from .dispersion import _fibre_dict
+                ax.plot(wmu, basis @ _fibre_dict(alt, law["names"], law["tels"], law["fibre_orders"])[tel], color=_colour(1),
+                        lw=1.0, ls="--", label="calibrators alone")
+            ax.axhline(0, color="0.5", lw=0.5)
+            ax.set_title(f"station {names.get(tel, tel)}", fontsize=8)
+            ax.set_xlabel("wavelength (um)", fontsize=7)
+            ax.set_ylabel("fibre phase term (deg)", fontsize=7)
+            ax.legend(fontsize=6, frameon=False)
+            _tidy(ax)
+        fig.text(0.5, 0.94, "sky-beam phase term per station (reference station 0): fibre from the STS, plus the "
+                 "fixed air path, against the calibrators' own polynomial", ha="center", fontsize=8)
+        save(fig)

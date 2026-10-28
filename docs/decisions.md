@@ -338,6 +338,295 @@ GUI phase G0 (`docs/gui_plan.md` section 8). Fixed path only; the legacy path is
   61 / 18 s. Follow-ups: analytic model errors (already listed) would remove the 5 s;
   the chunk Monte-Carlo errors are the remaining per-evaluation cost.
 
+## G4b step 1: VISAMP calibrated (2026-10-27)
+
+Decision 4 of `docs/gui_plan.md` section 13 ("calibrate OI_VIS now; VISAMP from V2
+models; VISPHI through the dispersion module"). Default path only; the legacy path copies
+OI_VIS raw, as IDL did.
+
+- **Engine.** VISAMP is a third kind of cell ("vis", seed code 5) through the V2 machinery
+  with the V2 scales: model |V| = sqrt(V2 model) from the same diameter draws (so the
+  diameter sensitivities are half the V2 ones and correlated with them), systematic error
+  per calibrator on VISAMP/model, chunk averages, bootstrap. Floors halved, since the
+  fractional errors of an amplitude are half those of V2: transfer-function error floor
+  0.0125 (V2 0.025), systematic-search floor 0.005 (V2 0.01). A non-finite VISAMP or
+  VISAMPERR excludes the record from the amplitude cells only (FLAG_IN keeps the input
+  flag); VISPHI is never touched here.
+- **SPLIT.** OI_VIS keeps the input rows (minus those with nothing left), VISAMP divided
+  by the transfer function with the error combination of V2 and the diameter components
+  (NS_MI_DIAMERR rows for OI_VIS, OI_CORR over VIS2DATA, T3AMP, VISAMP), NaN where the
+  amplitude cannot be calibrated; VISPHI, VISPHIERR and FLAG as input.
+- **AVG (provisional).** One OI_VIS row per V2 block (VIS records take the group of the V2
+  record with the same uv, time and channel): VISAMP averaged like V2; VISPHI as the
+  1/err^2-weighted circular mean of the raw phases, error inflated by sqrt(chi2) when
+  chi2 > 1.25. Raw differential phases carry a group-delay slope per record, so this
+  average is a placeholder: on Shepard the median VISPHIERR of the blocks is ~11 deg
+  against 2.5 deg per record. The dispersion module (G4b steps 2-6) replaces it.
+- **Checked** on the synthetic night of `tests/test_vis_calibration.py` (VISAMP =
+  sqrt(V2) + noise): calibrated VISAMP^2 equals calibrated V2 at the noise level, the
+  fractional error ratio is ~0.5, the OI_VIS diameter sensitivities are half the V2 ones,
+  a NaN VISAMP keeps its phase. Shepard end to end: 400 cells in 1.7 s.
+- `covariance.lowrank` includes OI_VIS only when NS_MI_DIAMERR has OI_VIS rows (legacy
+  files: raw VISAMP, left out).
+- **Deepclean validity rule, built 2026-10-27 (JDM: "fix this!").** The fixed path now
+  judges input data per quantity and channel (`deepclean.invalid_quantities`): VISAMP,
+  VISPHI, T3AMP, T3PHI, V2 invalid where the value or error is not finite or the error is
+  <= 0; one of a pair invalid -> NaN with its error, record kept; both, V2 or T3PHI
+  invalid -> FLAG (T3PHI is the record: the GUI's quantity model has NAN_T3AMP only).
+  The result carries `nan_mask` {table: {column: (nrow, nw)}}, applied by `apply_clean`
+  and logged per star; `replay.clean_layers` (GUI) still reads only the row sets in
+  `nan`, so these input NaNs do not appear in its auto-NaN layer yet (a 3-line change
+  for the GUI session). Legacy path unchanged (section C oracle still passes). Shepard:
+  W Ser, 1 VISAMP and 9 VISPHI points kept as NaN; MYSTIC 2022Aug21: TIC 216880966, 20
+  and 17.
+
+## G4b steps 2-6: differential phases through the dispersion model (2026-10-27)
+
+JDM's answers to the open questions of `docs/gui_plan.md` section 13 (2026-10-27):
+1. **T and P:** the relevant air is the laboratory's (delay lines), nearly constant over
+   a night; the model is tuned on the calibrators anyway, so precise T and humidity are
+   not critical. Decision: per-night constants (CHARA defaults 820 mbar, 290 K;
+   `--air-pressure`, `--air-temp`), humidity Q fitted.
+2. **STS:** both reference nights do have STS files (2023Jul26: 10, OBJECT set from
+   STS_IR_FOLD; 2022Aug21: 36); my earlier statement that they had none was wrong. The STS
+   bypasses the delay lines, so its records have equal air paths: dL = 0 whatever the
+   carts read. The fibre mismatch is constant all night; it is modelled per telescope
+   (one reference), a baseline seeing the difference. Without STS: a polynomial per
+   telescope fitted on the calibrators. This STS use is CHARA/MIRC-X/MYSTIC specific;
+   other combiners never get it. (JDM: STS may also serve closure phases when the on-sky
+   calibration is noisy; not built.)
+3. **VISPHI offsets:** closing the offsets on T3PHI is "cool if possible" but not always
+   possible (baselines without triangles); for now fit out a differential OPD and record
+   what was removed in the header. Decision: offset + residual group delay per record,
+   recorded in `NS_MI_GDT` and the header; T3PHI closing left open.
+   **XFER product (JDM):** an OIFITS per target holding every reference quantity used
+   (V2, VISAMP, T3AMP, T3PHI, VISPHI transfer functions at the target's points): doubles
+   the file count but is a tangible record. Built: `...XFER.oifits` (off with
+   `--no-xfer-files`).
+4. **Group-delay cleanup on binaries:** explained (a photocentre shift puts a slope into
+   VISPHI that the per-record delay removal would absorb); per-star switch built
+   (`--no-gd-cleanup STARS`, offset only), default on for every star.
+5. **Combiner case statements:** JDM expects them in places. Decision: one instrument
+   profile (`instruments.py`, from OI_ARRAY.ARRNAME: cart keywords and factor, phase
+   sign, internal source and its uses, laboratory air defaults) read by generic code,
+   not branches through the code. GENERIC profile: no air term, fibre from calibrators.
+
+Built (`dispersion.py`, `instruments.py`, "vphi" cells in `transfer.py`, SPLIT/AVG/XFER
+in `calibrate.py`, `report.make_dispersion_pdf`; methods.md section 10 has the model):
+- model per record: s dL (D + Q V) + fibre polynomial per telescope (orders 2, 3;
+  fewer with < 4 channels) + offset + slope, all linear; circular Gauss-Newton on angle
+  differences with the per-record nuisance eliminated analytically (a night in < 1 s);
+  reduced-chi2 outliers (25x median) left out of the law only;
+- order of operations as agreed: fibre from STS (when present for every telescope),
+  Q from the calibrators with the fibre fixed (plus a calibrator-only fibre fit for
+  comparison), law removed from every star with its own dL, then offset + residual
+  group delay per record; targets never get a free curvature term;
+- transfer phase: the calibrators' residual phase through the cell engine as a fourth
+  kind "vphi" (seed code 6; T3PHI machinery with unit amplitude, T3 scales, 10 h/90 deg
+  fallback), subtracted in SPLIT, circular mean in AVG with the transfer error in
+  quadrature;
+- recorded: header cards NS_MIDSP, NS_MIP, NS_MIT, NS_MIQ, NS_MIQER, NS_MISG0, NS_MIFSR,
+  NS_MIFOR, NS_MF<tel>_<j>, NS_MIGDT; table NS_MI_GDT (MJD, STA_INDEX, AIRPATH m, GD um,
+  GD_ERR, OFFSET deg, OFFSET_ERR, CHI2, NDOF, NVALID, METHOD, USED_IN_LAW);
+- `DISPERSION.<night>.MIFRINGES_PYCAL.<id>.pdf`: the law, the air check, per-baseline
+  rms after each step and chi2, fibre terms STS vs CALS; curvature vs dL with the law;
+  residuals vs wavelength; group delay vs time; fibre terms per station.
+- **Air check and phase sign (Shepard).** Measured curvature per metre of air path on
+  the calibrators -819 +- 10 deg/um^-2 against +835 from the dry table at 820 mbar,
+  290 K: the dry-air model is right to 2%, and the pipeline's VISPHI sign is opposite to
+  2 pi sigma N dL with dL = 2 (cart_B - cart_A). Profile `phase_sign` = -1 (CHARA). With
+  it Q = 3.3 +- 0.3 g/m3 (23% RH at 17 C); without, the fit had pushed Q to 119 g/m3.
+  The check is printed on page 1 of the PDF for every night.
+- **JDM's review of the first PDF (2026-10-27): "didn't look good at all; I would
+  expect a much better fit"; suggested fitting a 2nd/3rd-degree polynomial per record
+  and plotting its x^2 coefficient against the air delay, plus a fixed offset per
+  telescope pair.** Done, and it found two things. (a) The calibrator visits sat off the
+  STS-based law by up to +-20 deg at the band edge per baseline, and the offsets
+  decompose per telescope (rms 11.8 -> 2.0 deg at the edge): a fixed air path per
+  telescope between the sky beam and the STS beam, L0 = -3.2, 6.7, 2.7, 9.3, -2.2 m
+  (S2, E1, E2, W1, W2 vs S1), now a law parameter fitted on the calibrators with the STS
+  fibre fixed (header NS_ML0_<tel>; the water-vapour part of L0 is neglected; without
+  STS the fibre polynomial absorbs it). (b) About 18% of the calibrator records carry
+  7-15 deg of structure (mostly large negative group delays: poorly tracked fringes);
+  the chi2-relative outlier cut (25x a median itself inflated by them) kept most of them
+  in the law. Now robust reweighting: a record's weight falls as (2 s/rms)^2 beyond
+  twice the median residual rms s and is 0 beyond 6 s; calibrator records get VISPHIERR
+  inflated by sqrt(chi2/dof) of their cleanup so they weigh little in the transfer phase
+  (targets keep their errors). With both: Q = 1.8 +- 0.1 g/m3, air check -818 +- 2 vs
+  -825 (1%), 1652 of 2016 calibrator records used, residual rms 2.2 deg over them (STS
+  1.1 deg), per baseline 2-6 deg rms at the band edge about the law. Also fixed on the
+  way: the normal matrix is solved on a column-scaled system (the x^3 column is 1e-13
+  of the Q column in size; the pseudo-inverse was dropping it), and only exactly
+  unconstrained parameters are dropped. The Colavita table is used to 1.998 um (MYSTIC
+  K) by extrapolating the spline 0.03 um past a band edge. W Ser (interacting binary):
+  rms 27 deg, real signal. MYSTIC 2022Aug21 (K, 10 channels, 36 STS files): Q = 4.9 +-
+  0.03 g/m3, L0 = -13.5, -9.6, -10.7, 3.2, -5.9 m, calibrated phases 1.6-2.3 deg rms
+  against 1.1-1.8 deg errors. A PDF failure no longer aborts a run (logged error).
+  **For JDM to judge from the two PDFs:** the per-record chi2/dof (3-12 per baseline
+  with the pipeline's VISPHIERR), the physical meaning of L0 per beam, and the K-band
+  humidity error (0.03 g/m3 is the formal error of a linear fit).
+- **JDM, 2026-10-27, on the fixed air paths:** "there is indeed a bit more air in each
+  telescope that is fixed compared to STS", of order metres, constant per night; PoPs
+  are in vacuum; the double pass of the carts is accounted for (dL = 2 x delta cart; the
+  air check confirms the factor). The headers carry the CHARA baseline model per
+  telescope: `CHARA <tel>_AIRPATH` (S2 0.57, E1 4.25, E2 3.68, W1 1.84, W2 2.41 m,
+  identical on both nights and in every PoP configuration), `_LIGHTPIPE`, `_POPPATH`,
+  `_BEAMPATH`; the fitted L0 do not match AIRPATH on either night (the STS path is not
+  in that model), so AIRPATH is a prior at best, not used yet. Per-visit fits: on
+  Shepard the four visits after UT 7.5 agree to ~0.5 m per telescope; the two before
+  (other PoP configuration) give W1 +17.5 and E1 +9.2 instead of +8.7 and +6.0, with
+  0.1 m errors. Not the PoPs (vacuum), not the LDCs (LDC_<tel> keywords constant all
+  night, zero on MYSTIC; 1 mm of fused silica mimics ~4.4 m of air at H, ~24 m at K,
+  so the LDC glass is part of the per-night term). **Resolved the same day (JDM:
+  "keep digging"):** the per-visit offsets have the dry-air spectral shape (misfit
+  <= 0.4 deg) and equal -h_tel x delta(sec z) for all five telescopes, h the station
+  heights (OI_ARRAY STAXYZ z: W1 -10.8, E1 -5.9, E2 -2.8, S2 +0.6, W2 +0.5 m vs S1):
+  the light to a lower telescope crosses (h_ref - h_tel) sec z more ground air, which
+  the delay lines compensate with laboratory air. Added to dL with no free parameter
+  (same P, T, Q as the lab, constant over the night; JDM: outdoor air changes more than
+  the lab's but a per-night constant is what we can assume; a free scale came out
+  1.10 +- 0.01 and a separate outdoor vapour density did not lower the residual).
+  Shepard: per-visit air paths now agree to ~1 m from sec z 1.0 to 1.7, residual rms
+  2.23 -> 1.82 deg over the records used, the night's L0 -2.7, +0.2, -0.4, -2.0, -1.6 m,
+  Q 1.13 +- 0.10 g/m3 (`NS_MIATM` HEIGHT, `NS_MI_GDT.AIRATM`; model pycal-dispersion-2).
+  MYSTIC 2022Aug21: all calibrators at sec z 1.02-1.18, no lever arm; its visits still
+  sit 2-5 m apart per telescope across four PoP configurations (open).
+- **Residual dissection of the calibrator phases (2026-10-27, JDM: "there still seems
+  a lot of residual... keep digging").** After the law (16 global parameters: Q, 10
+  fibre coefficients, 5 fixed air paths; offset + slope per record), per-file
+  decomposition of the residual into telescope terms, closure on triangles, spectral
+  shape tests (dry, vapour, x^2, x^3, free), regression on the group delay, per-star
+  and per-visit refits and a header scan gave: (a) the atmospheric height term above
+  (the dominant structured residual); (b) HD 166126 (H 6.1, tau0 5-12 ms) is bad data
+  (25-75 deg per record), rightly excluded; HIP 101341 a binary; (c) what is left:
+  rms 1.8 deg over the records used vs median VISPHIERR 0.8 (STS 1.1 vs 0.45, uniform
+  over channels: the pipeline's phase errors are ~2x too small); a per-telescope
+  curvature wandering by 1-3 deg at the band edge on minute timescales (lag-1
+  correlation 0.5 at 36 s), larger on fainter stars, not of the vapour shape (so not
+  atmospheric water vapour); a +1.2 deg static step at the 1.57 um channel on all sky
+  baselines (not STS; 40% correlated with the group delay: a 1-2 nm wavelength-table
+  effect), removed by the transfer phase anyway; SAO 52164 (H 6.3) 1-3 m of air off the
+  others at the same airmass; MYSTIC's visit offsets. Not modelled: a per-channel
+  wavelength correction (explains 6% of the residual variance) and per-channel error
+  inflation (candidates if JDM wants them).
+- **HIP 101341 (Shepard calibrator) is a binary (JDM: "good catch").** Its calibrated
+  differential phases show smooth, repeatable +-20-40 deg structure across the H band
+  on the long baselines (E1-S1, E1-W1, E1-W2, S1-E2, W1-E2; about one cycle over the
+  band at 300 m, i.e. a separation of several mas) and nothing on the short ones; V2
+  0.4-0.5 on the long baselines. It should leave the calibrator list (phases and V2);
+  not done in the calibrator database yet (JDM's call).
+- **Closure-phase (T3PHI) systematics, PRIME:** the spectral-window-smearing memo tests, the
+  closure-drift model (per-baseline wavelength offset x smoothed VISPHI group delay), the Gardner
+  alt/az comparison and the Shuai polarisation-model work moved to `~/AI/PRIME` (HANDOFF.md) on
+  2026-10-27; pycal keeps only the VISPHI calibration. Lesson kept here: never close VISPHI; T3PHI and
+  VISPHI share per-file noise (lag test); sky files are `*_oifits.fits` only.
+- **Two-combiner night 2023Oct04 (ups And, 9 h, three PoP configurations; 2026-10-27).**
+  H (MIRC-X H_GRISM190, 34 ch): red chi2 1.17 over 7895 records, L0 constant to 0.4 m across
+  the PoP changes (PoPs are in vacuum and do not matter), air check -830 vs -818, wavelength
+  table right to 0.4 nm. K (MYSTIC K_PRISM100, 21 ch): red chi2 8.3; fitted humidity 5.65 vs
+  3.15 g/m3 in H for the same lab air (Mathar 2007 and the Colavita table agree in shape to
+  1e-4, so this is not the table); a per-file per-telescope curvature term (40% of the K
+  variance, lag-1 autocorrelation 0.8 at 30 s, uncorrelated with H file by file, so after the
+  dichroic, not atmospheric water-vapour seeing and not lab T/P/RH drift, which the hourly Q
+  and the white per-file air scale exclude); and a static sky-vs-STS term of +7 to +11 m of
+  K-air equivalent on every S1 baseline that is absent in H. Air is excluded by H; fused
+  silica/BK7 fit worse than air in K; a CaF2-like material (weak H dispersion, strong K
+  dispersion, K/H air-equivalent ratio 17) of ~1.5 mm in the S1 sky path fits both bands.
+  JDM's list of sky-only per-beam glass: switchyard vis/IR dichroic, lab-AO dichroic,
+  telescope WFS dichroic (IR dichroic normally, 50/50 when SPICA runs), possibly the LDC
+  (used with SPICA, not always in the headers). STST (Six Telescope Star Tracker, 4%
+  beamsplitter per beam, installed mid-Aug 2022; header `MIRC STEPPER STST_IR_FOLD POS`
+  3000000 = in) is in during the STS and out on sky on 2023Jul26 and 2023Oct04, in for both on
+  2022Aug21; not the L0 cause (2022Aug21 offsets are the largest). Beam order identical on
+  the two MYSTIC nights. Open: which upstream element is CaF2-like and per beam; whether the
+  K per-telescope minute-scale term is in MYSTIC's warm optics. Scripts: ~/AI/PRIME/scripts/.
+- **Wollaston night 2022Oct21 (ups And, both polarisations reduced separately, both combiners;
+  2026-10-27).** The K per-telescope per-file curvature term is the same in each polarisation
+  alone (per-file correlation 0.6-0.9, difference rms 1 m vs 2.4-3.9 m signal, autocorr 0.5-0.7)
+  and as large as in natural light, so it is not a polarisation-mix / fibre-birefringence effect
+  (fibre thermo-optic and length-mismatch temperature effects are also negligible: 0.1 m and
+  1e-4 relative for 5 K). It is weakly shared with H (per-file corr 0.1-0.3, slope ~1 m/m on
+  S1, S2; H term 0.6-1.3 m), so a minor achromatic part may be real air and the rest is K-only.
+  The static sky-vs-STS K term is the same a year apart and in both polarisations (S2 -12.8,
+  E1 -5 to -8, E2 -8 to -10, W1 -5 to -7, W2 -6 to -7 m vs S1; i.e. S1 +7 and S2 -6 relative to
+  the E/W four), absent in H, with LDC headers zero on 2022Oct21/2022Aug21 and nonzero constant
+  on 2023Oct04 (so not the LDC as recorded) and identical beam order: a permanent per-beam
+  K-dispersive element on the S1 and S2 trains (candidate: their telescope/WFS dichroics or
+  windows being a different substrate, CaF2-like). The K "humidity" is 5.65, 5.65, 5.73 g/m3 on
+  three K datasets a year apart while H gives 1.1-3.4: the K vapour term absorbs a constant
+  air-path-proportional dispersion, not humidity. Per-polarisation static differences are 1-2 m
+  (K) and 2-4 m (H), handled by the per-polarisation transfer function. Scripts: ~/AI/PRIME/scripts/pol_test.py.
+- **Closure-phase bias trick on ups And 2023Oct04, both combiners (2026-10-27).** T3PHI after
+  a static per-(triangle, channel) transfer: H 2.3 deg rms (34 ch, R=190, median error 2.75,
+  white in time, channel errors fully correlated so the per-record offset scatter equals the
+  per-channel error), K 0.79 deg (21 ch, error 0.56). K has a real slow component: per-record
+  offsets binned to 20 min have rms 0.42 deg against 0.14 expected (3x), lag-1 autocorrelation
+  0.55, and are correlated between triangles whether or not they share a baseline (+0.27 /
+  +0.17), i.e. largely common-mode. None of the VISPHI-derived predictors explains it: the memo
+  terms (K*O, S*mO, S*D, exact R at S=0.25, per-channel K_c, S_c) remove <= 3% of the variance,
+  the closure of the smooth VISPHI fit nothing, the closure of the group delays nothing for the
+  offsets (slope series corr +0.25 in K, 3% of variance), and the three telescopes' VISPHI
+  curvature wander 6% (K) / 1% (H). The predicted memo bias at S=0.25 is 0.02-0.15 deg on this
+  bright, well-tracked star, an order of magnitude below the T3PHI noise and drift, so the
+  trick has nothing to correct here; the K closure drift of ~0.4 deg on 20-min scales is a
+  separate, common-mode effect (cf. Shuai et al. on pipeline/detector closure biases). Scripts:
+  scratchpad dig/t3_upsand.py, t3_analysis.py; figure dig/t3_upsand.png.
+- **K wander: correlation hunt (ups And 2023Oct04, 2026-10-27).** The per-file per-telescope
+  curvature term (2.5 m air-equivalent, 3.2 deg at the K band edge, decorrelation 5-10 min, so
+  not removable by calibrator interpolation; per-telescope self-calibration at the record's own
+  time removes 40% of the K residual variance, 10% in H) was correlated, after removing hour-scale
+  trends from both sides, with OI_FLUX level and spectral slope per telescope, header seeing and r0
+  per telescope, the group delays, VISAMP and VIS2 of its baselines, the pipeline coherence times,
+  the lab and dewar temperatures (which vary by < 1 K / 0.02 K): nothing above |r| 0.33, no dominant
+  correlate. Cross-talk between fringe peaks: correlations with the amplitudes of fringe-frequency
+  neighbours (MYSTIC v-groove positions 4, 6, 13, 18, 24, 28) are lower (median |r| 0.06) than with
+  non-neighbours (0.13), so no cross-talk signature. The per-baseline fast scatter scales with
+  1/VISAMP (r 0.83), i.e. is measurement noise; the weak 0.2-0.4 correlations of several baselines
+  with the E1 long-baseline amplitudes are a common fringe-quality (seeing) proxy with
+  baseline-dependent sign, the only lead left. Without an STS the static term per telescope fitted
+  from the calibrators does as well or better (H 2.48 vs 2.56 deg, K 2.23 vs 2.31). Scripts:
+  ~/AI/PRIME/scripts/k_correlates.py.
+- **The K per-telescope curvature wander is atmospheric water-vapour seeing (2026-10-27, JDM's
+  question "some kind of water vapor on the mountain?"); this RETRACTS the earlier "not atmospheric
+  water vapour" statements above.** The slow (5-30 min) part of the wander difference between two
+  telescopes grows with their physical separation as a power law: index +0.87 (log-log corr 0.98)
+  on 2023Oct04 K, +0.54 (0.88) on 2022Aug21 K, +0.69 / +0.62 (0.98) on 2022Oct21 K pol1/pol2;
+  Kolmogorov gives +0.83. From 0.6 m of air-equivalent at 34 m (S1-S2) to 4.8 m at 331 m (S1-E1)
+  on 2023Oct04; telescopes 34-66 m apart wander together (r 0.9). In H the slow part is zero on
+  every pair on every night (index ~0.1), as expected since a vapour column disperses 11x less in H
+  in air-equivalent metres; that is also why the H-vs-K file-by-file correlation (0.1-0.3) was
+  consistent with full sharing at H's noise and did not exclude vapour, which I had mis-read. The
+  differential column at 300 m is 25-40 g/m2 rms (0.03-0.04 mm of precipitable water), a few
+  degrees at the K band edge per record, decorrelating in 5-10 min. Being telescope-based it
+  cancels in closure phases, cannot be calibrated by calibrators (decorrelation faster than any
+  cadence) and is the K differential-phase floor per record unless self-calibrated: fitting one
+  vapour column per telescope per record (5 params/file, Colavita vapour spectral shape) removes
+  31% of the K residual variance (2.30 -> 1.92 deg), the dry shape 22%, free x2+x3 per telescope
+  47% (2.30 -> 1.68). Cost of the self-calibration: the object's own chromatic phase loses its
+  telescope-based projection at those shapes (5 of 15 baseline dof). Decision proposal: offer it as
+  an explicit K option in the dispersion step ("wet-seeing self-calibration", vapour shape), off by
+  default; document the floor and inflate K VISPHIERR otherwise. Scripts: ~/AI/PRIME/scripts/
+  (structure-function test in the pycal decisions thread; k_correlates.py).
+- **Correction on the K "humidity" (2026-10-27, late).** Across twelve ups And K data sets (2021Oct
+  17/18/20/21, 2022Aug21, 2022Oct21 pol1/pol2, 2023Oct03-07) the fitted Q ranges 2.6-6.3 g/m3 and the
+  water-vapour-seeing amplitude at 331 m tracks it (r = +0.83 over nine long nights). So Q does measure
+  the night's humidity after all; the three equal values (5.65) were the same season. The K air term
+  still needs the per-night empirical shape for the residual the tables do not reproduce, but the
+  vapour amplitude itself is physical. The wet-seeing structure function appears on every night with
+  Q >= 3.5 and is absent on the two driest. Full analysis: ~/AI/2026Water_Vapor_Seeing (paper project).
+- **K humidity Q is the outdoor vapour density (2026-10-28).** ERA5 reanalysis 2 m dew point at Mount Wilson
+  (no station archive covers 2021-2023: NWS KMWS has a 2016-2023 gap in NOAA, the observatory stations keep no
+  public history) averaged over each night's observing window gives 0.9-8.1 g/m3; the fitted lab Q follows it
+  at r = +0.91 over nine ups And nights, the wet-seeing amplitude at r = +0.73; with the Mount Harvard station
+  1 km from the array (summit-equivalent to 0.6 g/m3) the two become r = +0.94 and +0.89. So Q is physical and could be
+  seeded from a weather record when a night has too few calibrators to fit it. Details:
+  ~/AI/2026Water_Vapor_Seeing (README, memo §10, `scripts/weather_vs_amplitude.py`).
+
+- **Not propagated:** the errors of the law and of the per-record cleanup (follow-up,
+  analytic model errors); dispersion view in the GUI (G4b item 7, with the GUI session).
+- Timing: the dispersion step is ~4 s on Shepard (2700 records); the XFER files add
+  ~1 s per target; the 20 s per target of a full run is the SPLIT/AVG PDF plotting.
+
 ## Sections H-K: block averaging and calibrated products (legacy port done 2026-10-25)
 
 - IDL quirks reproduced: AVG T3 rows matched by u/v only (tautological `t3.mjd eq t3.mjd`);

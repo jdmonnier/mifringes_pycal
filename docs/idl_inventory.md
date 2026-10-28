@@ -20,7 +20,7 @@ S4 (transfer function) routines exist twice: the IDL-exact port, frozen in `mirc
 | Deferred (plots/GUI/fitting/unfinished) | `mircx_smartgroups_helper` | 93 | `MIRCX/DRS/mircx_smartgroups_helper.pro` | todo |
 | Deferred (plots/GUI/fitting/unfinished) | `uniform_ellipse_mpfunc` | 50 | `Libraries/OI-Fitting/uniform_ellipse_mpfunc.pro` | todo |
 | Deferred (plots/GUI/fitting/unfinished) | `goodplot` | 20 | `Libraries/JDM_Misc/goodplot.pro` | todo |
-| Not ported (unfinished IDL placeholder) | `mircx_cvis_transferfunction` | 1057 | `MIRCX/DRS/mircx_cvis_transferfunction.pro` | replaced by `dispersion.py` (planned, `docs/gui_plan.md` §8.6) |
+| Not ported (unfinished IDL placeholder) | `mircx_cvis_transferfunction` | 1057 | `MIRCX/DRS/mircx_cvis_transferfunction.pro` | replaced by `dispersion.py` + the "vis"/"vphi" cells of `transfer.py` (built 2026-10-27, `docs/methods.md` §10; prior art `~/IDLstuff` STS/dispersion scripts ported) |
 | S1 OIFITS I/O, merge, flatten | `write_oidata` | 552 | `Libraries/OI-data/write_oidata.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `read_oidata` | 544 | `Libraries/OI-data/read_oidata.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `merge_oidata` | 309 | `Libraries/OI-data/merge_oidata.pro` | ported (D) |
@@ -50,6 +50,7 @@ S4 (transfer function) routines exist twice: the IDL-exact port, frozen in `mirc
 | (new) covariance | — | — | — | `covariance.py`: low-rank covariance from NS_MI_DIAMERR, Woodbury chi2, OI_CORR expansion (not in IDL) |
 | (new) review core (GUI G1) | — | — | `docs/gui_plan.md` §5 | `gui/` flags, commands (undo), session, persist (decisions file, merge, BADFLAG import, resume token), replay (`--decisions`, `NS_MI_CLEANLOG`); synthetic tests (not in IDL) |
 | (new) air refractivity | — | — | Colavita et al. 2004 (`docs/references/`) | `airindex.py`: IR refractivity of air with humidity, dispersion, air-path phase; tests against the paper (not in IDL) |
+| (new) dispersion model | — | — | `~/IDLstuff/MYSTIC_MIRCx/2024May03_STS_Tests.script`, `mpfit_dphase_wavenumber.pro`, `MIRC/mirc_dispersion_test.script` | `dispersion.py`: VISPHI law (delay-line air plus the atmospheric column from the station heights and the star's altitude, humidity free, fixed air path and fibre term per telescope from STS or calibrators, offset + group delay per record), `NS_MI_GDT`, header cards; `instruments.py`: per-combiner facts; `report.make_dispersion_pdf` |
 | K CALINFO | script lines 1504-1535 | 32 | `MIRCX/DRS/mircx_cal.script` | ported + extended (`calibrate.calinfo`; distances, diameters, references match IDL; adds weights, time separation, `NS_MI_CALINFO`) |
 | S1 OIFITS I/O, merge, flatten | `ri2at_fast` | 22 | `Libraries/OI-Fitting/ri2at_fast.pro` | todo |
 | S1 OIFITS I/O, merge, flatten | `readcalinfo` | 22 | `MIRCX/DRS/readcalinfo.pro` | ported (E, legacy) |

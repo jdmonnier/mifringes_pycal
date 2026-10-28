@@ -8,6 +8,15 @@ import pytest
 from mircx_pycal import airindex as ai
 
 
+def test_band_edge_padding():
+    """A channel just outside a tabulated band (MYSTIC K: 1.998 um) is extrapolated; one
+    well inside an absorption gap is refused."""
+    n = ai.refractivity(np.array([1.998, 2.00, 2.42]), 820.0, 290.0, 3.0)
+    assert np.all(np.isfinite(n)) and abs(n[0] / n[1] - 1) < 1e-4
+    with pytest.raises(ValueError):
+        ai.refractivity(1.85, 820.0, 290.0, 3.0)
+
+
 def test_table_matches_ciddor_dry_air():
     waves = np.array([1.50, 1.60, 1.70, 1.75, 2.00, 2.20, 2.40])
     table = ai.dry_term(waves, ai.P_REF, ai.T_REF)

@@ -56,6 +56,8 @@ TABLE1 = np.array([
     (13.00, 26794.07, 46.33, -61.04), (13.50, 26792.46, 41.95, -65.42),
 ])
 BANDS = [(1.16, 1.32), (1.50, 1.75), (2.00, 2.40), (3.50, 4.10), (4.50, 4.90), (8.00, 13.50)]
+BAND_PAD = 0.03     # um: a channel this close to a band edge takes the spline's extrapolation
+                    # (MYSTIC K starts at 1.998 um; the table's next point is 2.00)
 
 
 def _splines(column):
@@ -76,7 +78,7 @@ def _evaluate(splines, wave_um, derivative=0):
     wave = np.atleast_1d(np.asarray(wave_um, float))
     out = np.full(wave.shape, np.nan)
     for lo, hi, spl in splines:
-        sel = (wave >= lo) & (wave <= hi)
+        sel = (wave >= lo - BAND_PAD) & (wave <= hi + BAND_PAD) & np.isnan(out)
         out[sel] = spl(1.0 / wave[sel], derivative)
     if np.isnan(out).any():
         raise ValueError(f"wavelength outside the tabulated bands {BANDS}: "

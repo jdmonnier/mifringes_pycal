@@ -32,9 +32,19 @@ log = logging.getLogger(__name__)
 MAS2RAD = 4.8481368110953594e-09       # JDM_Misc/mas2rad.pro
 V2_COLS = ("VIS2DATA", "VIS2ERR")
 T3_COLS = ("T3AMP", "T3AMPERR", "T3PHI", "T3PHIERR")
+VIS_COLS = ("VISAMP", "VISAMPERR")
+VPHI_COLS = ("VISPHI", "VISPHIERR")
+# kinds: v2, t3 (IDL); vis = VISAMP calibrated like V2 and vphi = VISPHI calibrated like
+# T3PHI with unit amplitude (both not in IDL, docs/methods.md section 10); vis and vphi
+# are the same records (flat OI_VIS) with their own flags, cells and seeds
+KIND_COLS = {"v2": V2_COLS, "t3": T3_COLS, "vis": VIS_COLS, "vphi": VPHI_COLS}
 CELL_COLS = ("TIME", "MJD", "ALT", "AZ", "TARGET", "TYPE", "FLAG")
 MINWTS = np.exp(-9.0)                  # caltables: no penalty beyond 3 smoothing lengths
 V2_ERR_FLOOR = 0.025                   # caltables_vis2_v2.pro line 60
+# VISAMP (not in IDL): the V2 machinery on |V| = sqrt(V2 model); fractional errors of an
+# amplitude are half those of V2, so its floors are half (docs/decisions.md, G4b step 1)
+ERR_FLOOR = {"v2": V2_ERR_FLOOR, "vis": V2_ERR_FLOOR / 2}
+SYS_MINERR = {"v2": 0.01, "t3": 0.03, "vis": 0.005}     # mircx_transferfunction.pro
 T3_SWITCH_SCALES = (10.0, 90.0)        # mircx_transferfunction.pro: median CP error > 10 deg
 
 
@@ -52,7 +62,7 @@ class NumpyRNG:
         return self.g.random(n)
 
 
-KIND_CODE = {"v2": 1, "t3": 2}
+KIND_CODE = {"v2": 1, "t3": 2, "vis": 5, "vphi": 6}
 MODEL_CODE = 3
 AVERAGE_CODE = 4
 
@@ -156,10 +166,11 @@ def _ud_visibility(diams_mas, rad, block=20000):
     return vis, phase
 
 
-def calibmodels_ud(diam, diam_err, rng, v2uv=None, t3uv=None, nboot=100):
+def calibmodels_ud(diam, diam_err, rng, v2uv=None, t3uv=None, nboot=100, visuv=None):
     """MIRCX/DRS/mircx_calibmodels.pro lines 1-120, cal_type 0 (uniform disk).
 
-    v2uv = (u, v); t3uv = (u1, v1, u2, v2, u3, v3) in inverse radians. Draw 0 is the
+    v2uv = (u, v); t3uv = (u1, v1, u2, v2, u3, v3) in inverse radians; visuv = (u, v) of
+    the OI_VIS records (not in IDL): the amplitude |V| and its error from the same draws. Draw 0 is the
     nominal model; draws 1..nboot perturb the diameter by randomn * diam_err (one
     randomn((nboot, 4)) draw, first column used, as IDL perturbs 4 ellipse parameters
     with sigma 0 for all but the diameter). Returns a dict with the model values and
@@ -184,6 +195,9 @@ def calibmodels_ud(diam, diam_err, rng, v2uv=None, t3uv=None, nboot=100):
         out["t3amp"], out["t3amperr"] = amp[0], _stdev(amp, axis=0)
         out["t3phi"] = phi[0]
         out["t3phierr"] = _stdev(angle_diff(phi[1:], phi[:1]), axis=0)
+    if visuv is not None and len(visuv[0]):
+        vis, _ = _ud_visibility(diams, np.hypot(np.asarray(visuv[0], float), np.asarray(visuv[1], float)))
+        out["visamp"], out["visamperr"] = vis[0], _stdev(vis, axis=0)
     return out
 
 
@@ -193,51 +207,58 @@ def _hash_arrays(h, named):
         h.update(np.ascontiguousarray(named[name]).tobytes())
 
 
-def calibrator_models(v2, t3, headers, seed, cache=None, nboot=100):
+def calibrator_models(v2, t3, headers, seed, cache=None, nboot=100, vis=None):
     """mircx_transferfunction.pro lines 56-101: calibrator models and data types.
 
-    Returns (cal2, cal3, type2, type3): model arrays over every V2/T3 record (1 and 0 where
-    the star is not a calibrator) and the type per record (0 unused, 1 target, 2
-    calibrator, 3 both). Models depend only on (star, diameter, error, uv points, seed,
-    nboot), so they are cached under that key when `cache` is given.
+    Returns a dict {kind: (models, types)} for kind "v2", "t3" and, when `vis` records
+    are given, "vis": model arrays over every record (1 and 0 where the star is not a
+    calibrator) and the type per record (0 unused, 1 target, 2 calibrator, 3 both).
+    Models depend only on (star, diameter, error, uv points, seed, nboot), so they are
+    cached under that key when `cache` is given.
     """
-    n2, n3 = len(v2["MJD"]), len(t3["MJD"])
-    cal2 = {"VIS2DATA": np.ones(n2), "VIS2ERR": np.zeros(n2)}
-    cal3 = {"T3AMP": np.ones(n3), "T3AMPERR": np.zeros(n3), "T3PHI": np.zeros(n3),
-            "T3PHIERR": np.zeros(n3)}
-    type2, type3 = np.zeros(n2, int), np.zeros(n3, int)
+    recs = {"v2": v2, "t3": t3}
+    if vis is not None:
+        recs["vis"] = vis
+        recs["vphi"] = vis
+    cal = {"v2": {"VIS2DATA": np.ones(len(v2["MJD"])), "VIS2ERR": np.zeros(len(v2["MJD"]))},
+           "t3": {c: (np.ones if c == "T3AMP" else np.zeros)(len(t3["MJD"])) for c in T3_COLS}}
+    if vis is not None:
+        cal["vis"] = {"VISAMP": np.ones(len(vis["MJD"])), "VISAMPERR": np.zeros(len(vis["MJD"]))}
+        cal["vphi"] = {"VISPHI": np.zeros(len(vis["MJD"])), "VISPHIERR": np.zeros(len(vis["MJD"]))}
+    typ = {k: np.zeros(len(r["MJD"]), int) for k, r in recs.items()}
+    names = {"v2": ("vis2data", "vis2err"), "t3": ("t3amp", "t3amperr", "t3phi", "t3phierr"),
+             "vis": ("visamp", "visamperr"), "vphi": ()}        # UD: phase model 0
     for h in headers:
-        i2 = np.flatnonzero(v2["TARGET"] == h["source"])
-        i3 = np.flatnonzero(t3["TARGET"] == h["source"])
+        idx = {k: np.flatnonzero(r["TARGET"] == h["source"]) for k, r in recs.items()}
         if h["calib"] == 1:
-            v2uv = (v2["U"][i2], v2["V"][i2]) if len(i2) else None
-            t3uv = tuple(t3[k][i3] for k in ("U1", "V1", "U2", "V2", "U3", "V3")) if len(i3) else None
+            i2, i3 = idx["v2"], idx["t3"]
+            uv = {"v2uv": (v2["U"][i2], v2["V"][i2]) if len(i2) else None,
+                  "t3uv": tuple(t3[k][i3] for k in ("U1", "V1", "U2", "V2", "U3", "V3")) if len(i3) else None}
+            if vis is not None and len(idx["vis"]):
+                uv["visuv"] = (vis["U"][idx["vis"]], vis["V"][idx["vis"]])
             m = None
             if cache is not None:
                 hh = hashlib.blake2b(digest_size=16)
                 hh.update(repr(("model", h["source"], float(h["calsize"]),
                                 float(h["calsizeerr"]), int(nboot), int(seed))).encode())
-                _hash_arrays(hh, {f"v2uv{i}": a for i, a in enumerate(v2uv or ())})
-                _hash_arrays(hh, {f"t3uv{i}": a for i, a in enumerate(t3uv or ())})
+                for name, arrs in uv.items():
+                    _hash_arrays(hh, {f"{name}{i}": a for i, a in enumerate(arrs or ())})
                 key = hh.hexdigest()
                 m = cache.get(key)
             if m is None:
                 m = calibmodels_ud(h["calsize"], h["calsizeerr"], model_rng(seed, h["source"]),
-                                   v2uv=v2uv, t3uv=t3uv, nboot=nboot)
+                                   nboot=nboot, **uv)
                 if cache is not None:
                     cache[key] = m
-            if len(i2):
-                cal2["VIS2DATA"][i2], cal2["VIS2ERR"][i2] = m["vis2data"], m["vis2err"]
-                type2[i2] = 2
-            if len(i3):
-                for c, k in zip(T3_COLS, ("t3amp", "t3amperr", "t3phi", "t3phierr")):
-                    cal3[c][i3] = m[k]
-                type3[i3] = 2
+            for k in recs:
+                if len(idx[k]):
+                    for c, nm in zip(KIND_COLS[k], names[k]):
+                        cal[k][c][idx[k]] = m[nm]
+                    typ[k][idx[k]] = 2
         if h["target"] == 1:
-            type2[i2], type3[i3] = 1, 1
-        if h["target"] == 1 and h["calib"] == 1:
-            type2[i2], type3[i3] = 3, 3
-    return cal2, cal3, type2, type3
+            for k in recs:
+                typ[k][idx[k]] = 3 if h["calib"] == 1 else 1
+    return {k: (cal[k], typ[k]) for k in recs}
 
 
 # --- systematic errors and calibrator chunks ------------------------------------------
@@ -397,9 +418,13 @@ def calchunkavg(recs, npts=3, kind="v2", rng=None, gap_min=20.0):
     records and the averaged values (dict of arrays)."""
     starts, ends = chunk_blocks(recs["MJD"], recs["TARGET"], npts, gap_min)
     rep_idx = (starts + ends) // 2                    # IDL fix(mean([in0, in1]))
-    if kind == "v2":
-        m, e = wtd_mean_blocks(recs["VIS2DATA"], recs["VIS2ERR"], starts)
-        out = {"VIS2DATA": m, "VIS2ERR": e}
+    if kind == "vphi":                 # circular, unit amplitude (not IDL)
+        r = complex_avg_blocks(np.ones(len(recs["MJD"])), np.zeros(len(recs["MJD"])),
+                               recs["VISPHI"], recs["VISPHIERR"], starts, ends, rng)
+        out = {"VISPHI": r[2], "VISPHIERR": r[3]}
+    elif kind != "t3":
+        d, e = KIND_COLS[kind]
+        out = dict(zip((d, e), wtd_mean_blocks(recs[d], recs[e], starts)))
     else:
         r = complex_avg_blocks(recs["T3AMP"], recs["T3AMPERR"], recs["T3PHI"], recs["T3PHIERR"],
                                starts, ends, rng)
@@ -494,7 +519,7 @@ def _star_codes(cal):
 
 
 def caltables_vis2(tgt, cal, model, sysv, time_scale, sky_scale, rng, nsamps=20,
-                   errweight=True):
+                   errweight=True, cols=V2_COLS, err_floor=V2_ERR_FLOOR):
     """MIRCX/DRS/caltables_vis2_v2.pro lines 1-130, vectorised: V2 transfer function at
     each target point = weighted mean of calibrator value/model (time, sky and 1/err^2
     weights) with a bootstrap error (nsamps draws over the chunks, each draw also
@@ -506,17 +531,19 @@ def caltables_vis2(tgt, cal, model, sysv, time_scale, sky_scale, rng, nsamps=20,
     VIS2ERR) at the chunks. Returns a dict: value, err (per target), shares (targets x
     stars: weight fraction per calibrator star), dfrac (targets x stars: fractional change
     of the value for a 1-sigma change of that star's diameter; docs/methods.md section 7).
-    Not in IDL: shares, dfrac, the diameter term left out of the bootstrap.
+    Not in IDL: shares, dfrac, the diameter term left out of the bootstrap; cols and
+    err_floor make the same machinery calibrate VISAMP (cols VIS_COLS, floor halved).
     """
     star, nstar = _star_codes(cal)
-    val = cal["VIS2DATA"] / model["VIS2DATA"]
-    pe1 = np.abs(cal["VIS2ERR"] / cal["VIS2DATA"])
-    pe2 = np.abs(model["VIS2ERR"] / model["VIS2DATA"])
+    d, e = cols
+    val = cal[d] / model[d]
+    pe1 = np.abs(cal[e] / cal[d])
+    pe2 = np.abs(model[e] / model[d])
     val_err = val * pe1
     diam_err = val * pe2
-    sys_err = sysv["VIS2ERR"] / sysv["VIS2DATA"] * val
+    sys_err = sysv[e] / sysv[d] * val
     raw = np.hypot(val * np.hypot(pe1, pe2), sys_err)
-    err = np.maximum(raw, V2_ERR_FLOOR)
+    err = np.maximum(raw, err_floor)
     w = weight_matrix(tgt, cal, time_scale, sky_scale)
     if errweight:
         w = w / err ** 2
@@ -525,7 +552,7 @@ def caltables_vis2(tgt, cal, model, sysv, time_scale, sky_scale, rng, nsamps=20,
     shares = _per_star(w, star, nstar, tot)
     # errors scale with val above the floor, so the weights move with the values:
     # dT = sum w dval (1 - 2 (val - T) / val) / sum w, with dval = diam_err
-    lever = np.where((errweight & (raw > V2_ERR_FLOOR))[None, :],
+    lever = np.where((errweight & (raw > err_floor))[None, :],
                      1.0 - 2.0 * (val[None, :] - value[:, None]) / val[None, :], 1.0)
     safe = np.where(value == 0, 1.0, value)
     dfrac = _per_star(w * diam_err[None, :] * lever, star, nstar, tot) / safe[:, None]
@@ -597,6 +624,7 @@ def caltables_t3(tgt, cal, model, sysv, time_scale, sky_scale, rng, nsamps=20, e
 
 
 # --- one cell -------------------------------------------------------------------------
+ERR_ZERO_COL = {"v2": "VIS2ERR", "t3": "T3PHIERR", "vis": "VISAMPERR", "vphi": "VISPHIERR"}   # leave-one-out impossible
 def _station_matrix(sta_index):
     sta = np.asarray(sta_index)
     if sta.dtype == object:
@@ -637,7 +665,8 @@ def transfer_cell(kind, recs, group, wave, headers, models, scales, rng, nsamps=
     """mircx_transferfunction.pro lines 500-700 and 1080-1230 (one baseline or triangle and
     channel), fixed path: the transfer function of one cell.
 
-    kind: "v2" or "t3"; recs: dict of the cell's arrays (TIME s, MJD, ALT, AZ, TARGET,
+    kind: "v2", "t3", "vis" (VISAMP, calibrated like V2) or "vphi" (VISPHI, like T3PHI
+    with unit amplitude and the T3 scales); recs: dict of the cell's arrays (TIME s, MJD, ALT, AZ, TARGET,
     TYPE, FLAG and the data columns); group: station indices; wave: channel id (both only
     name the cell); headers: dicts with source, calib, target (order sets the order of the
     leave-one-out evaluations); models: calibrator model arrays over the cell's records;
@@ -657,7 +686,7 @@ def transfer_cell(kind, recs, group, wave, headers, models, scales, rng, nsamps=
     share and dfrac (object arrays: {calibrator: fraction} or None), scales (the ones
     last used).
     """
-    cols = V2_COLS if kind == "v2" else T3_COLS
+    cols = KIND_COLS[kind]
     n = len(recs["MJD"])
     flag = np.array(recs["FLAG"], bool)
     typ = np.asarray(recs["TYPE"], int)
@@ -684,15 +713,16 @@ def transfer_cell(kind, recs, group, wave, headers, models, scales, rng, nsamps=
         if any_cal:
             flag[base & ((typ == 1) | (typ == 3))] = True
         return out
-    key_d, key_e = ("VIS2DATA", "VIS2ERR") if kind == "v2" else ("T3AMP", "T3AMPERR")
-    minerr = 0.01 if kind == "v2" else 0.03
-    sel_m = sel_c[code[sel_c] >= 0]                      # modelled calibrator records
-    sel_s = sel_m[np.isfinite(data[key_d][sel_m])]       # ... with a finite amplitude
-    v = data[key_d][sel_s] / models[key_d][sel_s]
-    e = data[key_e][sel_s] / models[key_d][sel_s]
-    s0, _ = calc_syserr_groups(v, e, code[sel_s], len(stars), minerr)
-    s1, wm = calc_syserr_groups(v, e, code[sel_s], len(stars), np.nan_to_num(s0))
-    sysd[key_e][sel_m], sysd[key_d][sel_m] = s1[code[sel_m]], wm[code[sel_m]]   # NaN: no finite point
+    key_d, key_e = cols[:2]
+    if kind != "vphi":                  # systematic amplitude error per calibrator star
+        minerr = SYS_MINERR[kind]
+        sel_m = sel_c[code[sel_c] >= 0]                      # modelled calibrator records
+        sel_s = sel_m[np.isfinite(data[key_d][sel_m])]       # ... with a finite amplitude
+        v = data[key_d][sel_s] / models[key_d][sel_s]
+        e = data[key_e][sel_s] / models[key_d][sel_s]
+        s0, _ = calc_syserr_groups(v, e, code[sel_s], len(stars), minerr)
+        s1, wm = calc_syserr_groups(v, e, code[sel_s], len(stars), np.nan_to_num(s0))
+        sysd[key_e][sel_m], sysd[key_d][sel_m] = s1[code[sel_m]], wm[code[sel_m]]   # NaN: no finite point
     evals = []                              # (targets, shares, dfrac) per evaluation
     owner = np.full(n, -1)                  # which evaluation a record's shares come from
 
@@ -707,8 +737,15 @@ def transfer_cell(kind, recs, group, wave, headers, models, scales, rng, nsamps=
         model = {c: models[c][ridx] for c in cols}
         sysv = {c: sysd[c][ridx] for c in cols}
         tgt = {c: recs[c][sel_tgt] for c in ("TIME", "ALT", "AZ")}
-        if kind == "v2":
-            r = caltables_vis2(tgt, cal, model, sysv, ts, ss, rng, nsamps=nsamps)
+        if kind == "vphi":              # T3PHI machinery with unit amplitudes
+            one, zero = np.ones(len(ridx)), np.zeros(len(ridx))
+            cal.update({"T3AMP": one, "T3AMPERR": zero, "T3PHI": cal["VISPHI"], "T3PHIERR": cal["VISPHIERR"]})
+            model = {"T3AMP": one, "T3AMPERR": zero, "T3PHI": model["VISPHI"], "T3PHIERR": model["VISPHIERR"]}
+            r = caltables_t3(tgt, cal, model, {"T3AMP": one, "T3AMPERR": zero}, ts, ss, rng, nsamps=nsamps)
+            res = (r["phi"], r["phierr"])
+        elif kind != "t3":
+            r = caltables_vis2(tgt, cal, model, sysv, ts, ss, rng, nsamps=nsamps, cols=cols,
+                               err_floor=ERR_FLOOR[kind])
             res = (r["value"], r["err"])
         else:
             r = caltables_t3(tgt, cal, model, sysv, ts, ss, rng, nsamps=nsamps)
@@ -719,7 +756,7 @@ def transfer_cell(kind, recs, group, wave, headers, models, scales, rng, nsamps=
 
     def evaluate(sel_tgt, sel_cal, mult):
         res = xfer_at(sel_tgt, sel_cal, state["ts"] * mult, state["ss"] * mult)
-        if kind == "t3" and np.median(res[3]) > 10.0:
+        if kind in ("t3", "vphi") and np.median(res[-1]) > 10.0:
             state["ts"], state["ss"] = T3_SWITCH_SCALES
             res = xfer_at(sel_tgt, sel_cal, state["ts"] * mult, state["ss"] * mult)
         for c, r in zip(cols, res):
@@ -738,7 +775,7 @@ def transfer_cell(kind, recs, group, wave, headers, models, scales, rng, nsamps=
             if len(sel_o):
                 evaluate(sel_h, sel_o, 2)
             else:
-                err_col = "VIS2ERR" if kind == "v2" else "T3PHIERR"
+                err_col = ERR_ZERO_COL[kind]
                 data[err_col][sel_h] = 0.0
                 err_zero[sel_h] = True
     for k, (sel, sh, df, present) in enumerate(evals):   # last evaluation of a record wins
@@ -762,28 +799,52 @@ def _altaz(recs, hor):
     return np.asarray(alt, float)[inv], np.asarray(az, float)[inv]
 
 
-def prepare_night(v2, t3, headers, target_id_of, seed, hor, cache=None):
-    """The inputs of the cells: copies of the V2/T3 records with non-finite data flagged
-    (mircx_transferfunction.pro lines 40-46; T3 amplitudes excepted, see below), TARGET stripped, TARGET_ID, ALT, AZ and TYPE
-    added, the data columns as float64, plus the calibrator models (calibrator_models).
-    Returns (v2, t3, cal2, cal3)."""
+def prepare_night(v2, t3, headers, target_id_of, seed, hor, cache=None, vis=None):
+    """The inputs of the cells: copies of the V2/T3 (and VIS) records with non-finite data
+    flagged (mircx_transferfunction.pro lines 40-46; T3 amplitudes excepted, see below),
+    TARGET stripped, TARGET_ID, ALT, AZ and TYPE added, the data columns as float64, plus
+    the calibrator models (calibrator_models). VIS records (not in IDL) come out twice:
+    "vis" (FLAG_IN keeps the input flag, FLAG adds a non-finite VISAMP/VISAMPERR) for the
+    amplitude cells and "vphi" (FLAG adds a non-finite or non-positive VISPHIERR, or a
+    non-finite VISPHI) for the phase cells.
+    Returns {"v2": recs, "t3": recs, "v2_cal": models, "t3_cal": models[, "vis", "vis_cal",
+    "vphi", "vphi_cal"]}."""
     v2 = {k: np.array(v) for k, v in v2.items()}
     t3 = {k: np.array(v) for k, v in t3.items()}
     v2["FLAG"] = v2["FLAG"].astype(bool) | ~np.isfinite(v2["VIS2DATA"]) | ~np.isfinite(v2["VIS2ERR"])
+    if vis is not None:
+        vis = {k: np.array(v) for k, v in vis.items()}
+        vis["FLAG_IN"] = vis["FLAG"].astype(bool)
+        vis["FLAG"] = vis["FLAG_IN"] | ~np.isfinite(vis["VISAMP"]) | ~np.isfinite(vis["VISAMPERR"])
     t3["FLAG"] = t3["FLAG"].astype(bool) | ~np.isfinite(t3["T3PHI"]) | ~np.isfinite(t3["T3PHIERR"])
     # not IDL (which flags the record): a non-finite T3AMP or T3AMPERR invalidates the
     # amplitude only; the record and its closure phase stay (docs/decisions.md, G0)
     amp_bad = ~np.isfinite(t3["T3AMP"]) | ~np.isfinite(t3["T3AMPERR"])
     t3["T3AMP"], t3["T3AMPERR"] = t3["T3AMP"].astype(float), t3["T3AMPERR"].astype(float)
     t3["T3AMP"][amp_bad], t3["T3AMPERR"][amp_bad] = np.nan, np.nan
-    for recs, cols in ((v2, V2_COLS), (t3, T3_COLS)):
-        recs["TARGET"] = np.array([str(s).strip() for s in recs["TARGET"]])
-        recs["TARGET_ID"] = np.array([target_id_of[s] for s in recs["TARGET"]])
-        recs["ALT"], recs["AZ"] = _altaz(recs, hor)
-        for c in cols:
-            recs[c] = recs[c].astype(float)
-    cal2, cal3, v2["TYPE"], t3["TYPE"] = calibrator_models(v2, t3, headers, seed, cache)
-    return v2, t3, cal2, cal3
+    recs = {"v2": v2, "t3": t3}
+    if vis is not None:
+        recs["vis"] = vis
+        vphi = {k: np.array(v) for k, v in vis.items()}
+        vphi["VISPHI"], vphi["VISPHIERR"] = vphi["VISPHI"].astype(float), vphi["VISPHIERR"].astype(float)
+        vphi["FLAG"] = (vis["FLAG_IN"] | ~np.isfinite(vphi["VISPHI"]) | ~np.isfinite(vphi["VISPHIERR"])
+                        | (vphi["VISPHIERR"] <= 0))
+        recs["vphi"] = vphi
+    for kind, r in recs.items():
+        r["TARGET"] = np.array([str(s).strip() for s in r["TARGET"]])
+        r["TARGET_ID"] = np.array([target_id_of[s] for s in r["TARGET"]])
+        if kind == "vphi":
+            r["ALT"], r["AZ"] = recs["vis"]["ALT"], recs["vis"]["AZ"]
+        else:
+            r["ALT"], r["AZ"] = _altaz(r, hor)
+        for c in KIND_COLS[kind]:
+            r[c] = r[c].astype(float)
+    models = calibrator_models(v2, t3, headers, seed, cache, vis=vis)
+    out = {}
+    for kind, (cal, typ) in models.items():
+        recs[kind]["TYPE"] = typ
+        out[kind], out[f"{kind}_cal"] = recs[kind], cal
+    return out
 
 
 def _cell_job(job):
@@ -797,11 +858,14 @@ CELL_BATCH = 256     # cells in flight per worker batch (bounds the pickled inpu
 
 
 def transfer_function(v2, t3, headers, target_id_of, seed, hor, nsamps=20,
-                      v2_scales=(2.0, 20.0), t3_scales=(3.0, 30.0), cache=None, workers=1):
+                      v2_scales=(2.0, 20.0), t3_scales=(3.0, 30.0), cache=None, workers=1,
+                      vis=None):
     """MIRCX/DRS/mircx_transferfunction.pro (scriptmode, no clicks) for V2 and T3, as a
     loop over cells (transfer_cell).
 
-    v2/t3: dicts of flat arrays (flatten.py columns, FLAG as bool); headers: dicts with
+    v2/t3: dicts of flat arrays (flatten.py columns, FLAG as bool); vis (optional, not in
+    IDL): the OI_VIS records, whose VISAMP is calibrated like V2 with the V2 scales and
+    the model |V| = sqrt(V2 model); headers: dicts with
     source, calib, target, calsize, calsizeerr (UD only); target_id_of: star -> TARGET_ID
     (kept in the returned records); seed: the night seed (None: a fresh one, returned as
     "seed"); hor(ra, dec, mjd) -> (alt, az, ha). cache: optional dict; cells and models
@@ -812,23 +876,30 @@ def transfer_function(v2, t3, headers, target_id_of, seed, hor, nsamps=20,
     arrays), v2_xfer/t3_xfer, v2_cal/t3_cal (models), v2_sys/t3_sys, v2_type/t3_type,
     v2_share/t3_share and v2_dfrac/t3_dfrac (per record {calibrator: weight fraction /
     fractional diameter sensitivity} or None), seed, cells ({kind: cell_index}) and
-    cache_stats ({"computed", "cached"}).
+    cache_stats ({"computed", "cached"}); with vis, the same under vis, vis_xfer, ... for
+    the amplitude and under vphi, vphi_xfer, ... for the phase (VISPHI calibrated like
+    T3PHI with the T3 scales; model phase 0 for uniform disks).
     """
     seed = night_seed(seed)
-    v2, t3, cal2, cal3 = prepare_night(v2, t3, headers, target_id_of, seed, hor, cache)
-    out = {"v2": v2, "t3": t3, "v2_cal": cal2, "t3_cal": cal3, "v2_type": v2["TYPE"],
-           "t3_type": t3["TYPE"], "seed": seed, "cells": {}}
+    out = prepare_night(v2, t3, headers, target_id_of, seed, hor, cache, vis=vis)
+    kinds = [("v2", v2_scales), ("t3", t3_scales)]
+    if vis is not None:
+        kinds += [("vis", v2_scales), ("vphi", t3_scales)]
+    for kind, _ in kinds:
+        out[f"{kind}_type"] = out[kind]["TYPE"]
+    out.update({"seed": seed, "cells": {}})
     stats = {"computed": 0, "cached": 0}
     pool = ProcessPoolExecutor(max_workers=workers) if workers > 1 else None
-    for kind, recs, cal, scales in (("v2", v2, cal2, v2_scales), ("t3", t3, cal3, t3_scales)):
-        cols = V2_COLS if kind == "v2" else T3_COLS
+    for kind, scales in kinds:
+        recs, cal = out[kind], out[f"{kind}_cal"]
+        cols = KIND_COLS[kind]
         n = len(recs["MJD"])
         xfer = {c: recs[c].copy() for c in cols}
         sysd = {c: recs[c].copy() for c in cols}
         share, dfr = np.empty(n, object), np.empty(n, object)
         share[:], dfr[:] = None, None
         any_cal = bool((recs["TYPE"] >= 2).any())
-        err_col = "VIS2ERR" if kind == "v2" else "T3PHIERR"
+        err_col = ERR_ZERO_COL[kind]
         cells = cell_index(recs)
         results, jobs = {}, []
         for i, (group, wave, idx) in enumerate(cells):
@@ -873,7 +944,7 @@ def transfer_function(v2, t3, headers, target_id_of, seed, hor, nsamps=20,
             dfr[idx] = res["dfrac"]
         if not any_cal:
             for c in cols:
-                xfer[c][:] = 1.0 if c in ("VIS2DATA", "T3AMP") else 0.0
+                xfer[c][:] = 1.0 if c in ("VIS2DATA", "T3AMP", "VISAMP") else 0.0
         out[f"{kind}_xfer"], out[f"{kind}_sys"] = xfer, sysd
         out[f"{kind}_share"], out[f"{kind}_dfrac"] = share.tolist(), dfr.tolist()
         out["cells"][kind] = cells
