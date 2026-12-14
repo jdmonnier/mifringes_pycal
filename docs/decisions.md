@@ -153,7 +153,8 @@ Compared on intermediates, so these do not affect acceptance.
   (5 x max(error, scatter), iterated), flux dropouts and GDT fringe-lock loss do. Flux
   dropouts: V2/VIS removed, OI_T3 only T3AMP NaN (Shepard residuals/error: V2 -0.77,
   T3AMP +4.12, T3PHI -0.07). Error summaries use the mean over channels. Errors > 10x
-  typical and above usefulness floors (0.1; 20 deg) are warnings only. Shepard: V2 10.8%,
+  typical and above usefulness floors (0.1; 20 deg) are warnings only. (Superseded 2026-12-12, see
+  "Closure-phase cleaning and averaging".) Shepard: V2 10.8%,
   closure phases 0.0% removed (IDL 27.0 / 22.6); T3AMP-only NaN 10.2%.
   Side findings: pipeline errors look ~1.5x too small for V2, ~2x for T3AMP, ~1.5x too
   large for T3PHI (residual widths); T3AMP jumps 2-4x in dropout files (report upstream).
@@ -457,8 +458,9 @@ in `calibrate.py`, `report.make_dispersion_pdf`; methods.md section 10 has the m
   1.1 deg), per baseline 2-6 deg rms at the band edge about the law. Also fixed on the
   way: the normal matrix is solved on a column-scaled system (the x^3 column is 1e-13
   of the Q column in size; the pseudo-inverse was dropping it), and only exactly
-  unconstrained parameters are dropped. The Colavita table is used to 1.998 um (MYSTIC
-  K) by extrapolating the spline 0.03 um past a band edge. W Ser (interacting binary):
+  unconstrained parameters are dropped. The Colavita table is used to 1.970 um (MYSTIC
+  K_GRISM981; science lead 2026-12-13: extrapolate) by extrapolating the spline up to
+  0.05 um past a band edge (was 0.03, for 1.998 um). W Ser (interacting binary):
   rms 27 deg, real signal. MYSTIC 2022Aug21 (K, 10 channels, 36 STS files): Q = 4.9 +-
   0.03 g/m3, L0 = -13.5, -9.6, -10.7, 3.2, -5.9 m, calibrated phases 1.6-2.3 deg rms
   against 1.1-1.8 deg errors. A PDF failure no longer aborts a run (logged error).
@@ -627,6 +629,25 @@ in `calibrate.py`, `report.make_dispersion_pdf`; methods.md section 10 has the m
 - Timing: the dispersion step is ~4 s on Shepard (2700 records); the XFER files add
   ~1 s per target; the 20 s per target of a full run is the SPLIT/AVG PDF plotting.
 
+## Closure-phase cleaning and averaging, default path (2026-12-12, science lead)
+
+Found on W Ser (Shepard): AVG T3PHIERR twice IDL's (median 11.8 against 7.3 deg) and phases
+pulled, although per-record SPLIT errors were identical to IDL's. Cause: deepclean v1 kept
+66 T3 records IDL removed (lost-fringe records, phases random across channels, erratic
+errors), and the average (mircx_complex_avg) is not error-weighted.
+- Error rule restored to what was agreed 2026-10-25: cut when the error is above its floor
+  (0.1; 20 deg) AND more than 3x typical (`ERR_FACTOR = 3`). The "warnings only, 10x" rule
+  of the v1 summary was never agreed. T3AMPERR failures NaN only T3AMP.
+- New test `t3coherence`: circular scatter of T3PHI across channels > 40 deg and > 3x the
+  local median removes the record (>= 4 channels).
+- AVG T3 (default path): `transfer.complex_avg_robust` replaces the port of
+  mircx_complex_avg: phase from unit phasors weighted by 1/err^2, errors floored at the
+  block median (as the V2 average), 4-sigma clip from the median phasor when >= 4 points;
+  amplitude as before over the kept points. Calibrator chunk averages unchanged.
+- Shepard after the change: removed V2 9.6%, T3 1.0% (W Ser T3 27/188; calibrators 0, HD
+  218393 5). W Ser AVG median T3PHIERR 4.9 deg (IDL 7.3), T3AMP 1.134 (IDL 1.144); other
+  targets within 0.1 deg and 2% of before. Legacy path untouched.
+
 ## Sections H-K: block averaging and calibrated products (legacy port done 2026-10-25)
 
 - IDL quirks reproduced: AVG T3 rows matched by u/v only (tautological `t3.mjd eq t3.mjd`);
@@ -723,6 +744,8 @@ the SIMBAD answers recorded from IDL, so it runs offline. A mirror switch cannot
 results: both serve the same database.
 Seen the same evening once CDS was back: the Harvard mirror's TAP endpoint answered 504,
 so the mirror is a weak backup; the cache is the reliable one.
+VizieR lookups (JSDC, Kervella) use the same order, CDS then `vizier.cfa.harvard.edu`
+(2026-12-13: CDS VizieR returned 404 while Harvard answered).
 
 ## Air refractivity for VIS calibration (2026-10-26)
 
@@ -734,6 +757,20 @@ formula converts relative humidity to vapour density. Verified against the paper
 numbers (tests). Dry air cross-checked against Ciddor 1996 (2×10⁻⁴). Decision: the free
 parameter of the dispersion fit is the water-vapour density Q, with P and T from the
 night's weather keywords (to be identified in the L1 headers). Design: `gui_plan.md` §8.6.
+Band edges (science lead, 2026-12-13: extrapolate). Table 1 has a gap from 1.75 to
+2.00 um (1.9 um water band) and no formula for the vapour term, so channels below 2.00 um
+have no coefficients. MYSTIC K_GRISM981 reaches 1.970 um (13 channels); they take the
+K-band spline continued up to 0.05 um past its first point (`airindex.BAND_PAD`, was 0.03
+for 1.998 um). Dry air is safe there (Ciddor to 2.5 um); the vapour term changes slowly at
+the edge but in-band lines, ignored by the table, grow toward 1.9 um. Only VISPHI is
+affected. Alternative checked 2026-12-13 and not adopted: Mathar 2007 (J. Opt. A 9, 470;
+arXiv physics/0610256 v2, Table I), one 5th-order polynomial in wavenumber over 1.3-2.5 um,
+so no gap, but it is a smooth fit through the 1.4 and 1.9 um bands, not data inside them.
+At 820 mbar, 290 K, Q = 3 g m^-3 it agrees with Colavita on dry air (1e-4 in N; curvature
+within 0.5% in H, 6% in K) but its water-vapour curvature in K is 1.8x Colavita's (0.20
+against 0.11 deg per metre rms over 2.0-2.4 um). The two cannot both be right; adopting
+Mathar would rescale every fitted Q by ~0.55. Open test: fitted Q against a measured lab
+humidity. A HITRAN line sum of our own would settle the 1.97-2.00 um channels.
 JDM's own earlier work on this lives in `~/IDLstuff` (MIRC/mirc_dispersion_test.script,
 Play/chara_ldc.script, MYSTIC_MIRCx/2024May03_STS_Tests.script, the CHARA PoP table in
 CHARA/CHARA_PLAN_V1.1.0/chara_plan.pro); the two-decimal N_d column comes from his CSV.

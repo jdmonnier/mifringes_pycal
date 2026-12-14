@@ -9,10 +9,10 @@ from mircx_pycal import airindex as ai
 
 
 def test_band_edge_padding():
-    """A channel just outside a tabulated band (MYSTIC K: 1.998 um) is extrapolated; one
-    well inside an absorption gap is refused."""
-    n = ai.refractivity(np.array([1.998, 2.00, 2.42]), 820.0, 290.0, 3.0)
-    assert np.all(np.isfinite(n)) and abs(n[0] / n[1] - 1) < 1e-4
+    """A channel just outside a tabulated band (MYSTIC K: 1.998 um; K_GRISM981: 1.970 um,
+    science lead 2026-12-13) is extrapolated; one well inside an absorption gap is refused."""
+    n = ai.refractivity(np.array([1.998, 2.00, 2.42, 1.970]), 820.0, 290.0, 3.0)
+    assert np.all(np.isfinite(n)) and abs(n[0] / n[1] - 1) < 1e-4 and abs(n[3] / n[1] - 1) < 1e-3
     with pytest.raises(ValueError):
         ai.refractivity(1.85, 820.0, 290.0, 3.0)
 

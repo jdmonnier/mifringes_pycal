@@ -11,6 +11,16 @@ Papers used by the code are cited here by DOI; the PDFs themselves are not distr
   the visible and near infrared", DOI 10.1364/AO.35.001566. Dry-air cross-check in
   `airindex.ciddor_dry`.
 
+- Mathar, R. J. 2007, J. Opt. A: Pure Appl. Opt., 9, 470, "Refractive index of humid air
+  in the infrared: model fits", DOI 10.1088/1464-4258/9/5/008, arXiv:physics/0610256 (use
+  v2: corrected exponents in Table I). Not used by the code. Compared with Colavita in
+  `mathar2007_vs_colavita.py` (its K-band water-vapour curvature is 1.8x Colavita's; see
+  `docs/decisions.md`).
+- For a possible line-by-line water-vapour refractivity of our own (to fill the
+  1.75-2.00 um gap in Colavita's table): the HITRAN database, hitran.org; both papers
+  above are HITRAN line sums (Mathar: HITRAN 2004, Rothman et al. 2005, JQSRT, 96, 139).
+  *(planned, not started)*
+
 ## Instrument references (`instruments/`, PDFs git-ignored; re-download from the links)
 
 - Anugu, N., Le Bouquin, J.-B., Monnier, J. D., et al. 2020, AJ, 160, 158, "MIRC-X: a

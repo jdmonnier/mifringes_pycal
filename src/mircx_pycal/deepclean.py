@@ -15,10 +15,13 @@ per telescope, downward only, relative to that telescope's own file-to-file scat
 (`flux_dropouts`; IDL: two-sided 3 sigma on a 20-min running median), and a dropout
 invalidates only T3AMP in OI_T3 (closure phases are unaffected); row summaries use
 unflagged channels only; all tests use time windows (IDL: row-index windows for error
-tests); errors never remove data (noisier data is still useful and is down-weighted by
-its error); errors above ERR_FACTOR x the local median and above a usefulness floor are
-only reported (IDL: 3 sigma either side on VIS2ERR/VIS2DATA, T3AMPERR/T3AMP, VISAMPERR,
-VISPHIERR, T3PHIERR); value outliers are judged against max(error, local scatter) after
+tests); an error removes data only when it is both above a usefulness floor and more than
+ERR_FACTOR x the local median (keep all good data, not only the excellent; a T3AMPERR
+failure sets only T3AMP to NaN; IDL: 3 sigma either side on VIS2ERR/VIS2DATA,
+T3AMPERR/T3AMP, VISAMPERR, VISPHIERR, T3PHIERR); a closure-phase record whose phases
+scatter across channels (circular standard deviation) by more than COHERENCE_FLOOR and
+COHERENCE_FACTOR x its neighbours' is removed (fringes lost: the pipeline's errors are
+then noise themselves, so neither the error nor the value test can be trusted); value outliers are judged against max(error, local scatter) after
 iterating; T3AMP problems (and flux dropouts in OI_T3) set only T3AMP to NaN and keep
 the closure phase (OIFITS 2 per-quantity invalidation); input data are judged per
 quantity and channel (`invalid_quantities`): a VISAMP, VISPHI or T3AMP whose value or
@@ -197,7 +200,9 @@ def flux_dropouts(mjd, flux, window_min=FLUX_WINDOW_MIN, nsig=FLUX_NSIG,
         dev = np.full(len(x), np.nan)
         diffs = []
         for b in blocks:
-            ref = robust_smooth(x[b], fwhm, time=np.asarray(mjd)[b])[0] if len(b) > 1 else x[b]
+            if np.isfinite(x[b]).sum() < 2:   # telescope absent (no flux) in this block
+                continue
+            ref = robust_smooth(x[b], fwhm, time=np.asarray(mjd)[b])[0]
             dev[b] = x[b] - ref
             diffs.extend(np.diff(x[b]))
         scatter = max(1.4826 * np.nanmedian(np.abs(diffs)) / np.sqrt(2), floor) if diffs else floor
@@ -224,7 +229,10 @@ def _clip(values, fwhm, nsig, time=None):
     return None
 
 
-ERR_FACTOR = 10.0  # fixed path: errors this x the local median are reported (never cut)
+ERR_FACTOR = 3.0   # fixed path: an error this x the local median AND above its floor is cut
+COHERENCE_FACTOR = 3.0   # fixed path: T3PHI scatter across channels, x the local median
+COHERENCE_FLOOR = 40.0   # deg; below this a record's channel scatter never causes a cut
+COHERENCE_MIN_CHANNELS = 4
 VALUE_NSIG = 5.0   # fixed path: a value test fails beyond this x max(error, scatter)
 # Fixed path: an error below its "still useful" floor never causes a cut, however unusual
 # (keep all good data, not only the excellent). Errors are absolute (V2, amplitudes) or deg.
@@ -242,6 +250,14 @@ def circ_mean(deg):
     """Circular mean of angles in degrees (NaNs ignored)."""
     z = np.exp(1j * np.deg2rad(np.asarray(deg, float)))
     return float(np.rad2deg(np.angle(np.nanmean(z))))
+
+
+def circ_std(deg):
+    """Circular standard deviation of angles in degrees, sqrt(-2 ln R) (NaNs ignored):
+    about the ordinary standard deviation for small scatter, large for random phases."""
+    z = np.exp(1j * np.deg2rad(np.asarray(deg, float)))
+    r = min(max(abs(np.nanmean(z)), 1e-12), 1.0)
+    return float(np.rad2deg(np.sqrt(-2.0 * np.log(r))))
 
 
 def _clip_fixed(values, fwhm, nsig, time, side="both", trace=None, errors=None,
@@ -506,9 +522,9 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
                 perr = np.array([err_summary(dd, "VISPHIERR", r, f_dd) for r in rows], F32)
                 phi = np.array([phase_summary(dd, "VISPHI", r, f_dd) for r in rows])
                 tests = [("visamperr", aerr, True, ERR_FACTOR,
-                          {"side": "factor", "floor": USEFUL_ERROR["VISAMPERR"], "action": "warn"}),
+                          {"side": "factor", "floor": USEFUL_ERROR["VISAMPERR"]}),
                          ("visphierr", perr, True, ERR_FACTOR,
-                          {"side": "factor", "floor": USEFUL_ERROR["VISPHIERR"], "action": "warn"}),
+                          {"side": "factor", "floor": USEFUL_ERROR["VISPHIERR"]}),
                          ("visamp", med("VISAMP"), True, VALUE_NSIG, {"errors": aerr}),
                          ("visphi", phi, True, VALUE_NSIG, {"errors": perr, "circular": True})]
             run_tests(rows, valid, tests, pdd, rdd, hits["OI_VIS"])
@@ -534,7 +550,7 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
             else:
                 err = np.array([err_summary(ee, "VIS2ERR", r, f_ee) for r in rows], F32)
                 err_test = ("vis2err", err, True, ERR_FACTOR,
-                            {"side": "factor", "floor": USEFUL_ERROR["VIS2ERR"], "action": "warn"})
+                            {"side": "factor", "floor": USEFUL_ERROR["VIS2ERR"]})
             v2 = np.array([summary(ee, "VIS2DATA", r, f_ee) for r in rows], F32)
             v2_test = (("vis2", v2, True, nsig) if legacy_quirks else
                        ("vis2", v2, True, VALUE_NSIG, {"errors": err}))
@@ -563,6 +579,7 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
                     n = len(rows)
                     rp, ip, aerr, perr = (np.zeros(n, F32) for _ in range(4))
                     amp, phi = np.full(n, np.nan), np.full(n, np.nan)
+                    coh = np.full(n, np.nan)
                     valid = np.zeros(n, bool)
                     for k, r in enumerate(rows):
                         amps = np.asarray(ff["T3AMP"][r], float)
@@ -582,6 +599,8 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
                             perr[k] = F32(np.nanmean(np.asarray(ff["T3PHIERR"][r])[good]))
                         amp[k] = idl_median(amps[good])
                         phi[k] = circ_mean(phis[good])
+                        if good.sum() >= COHERENCE_MIN_CHANNELS:
+                            coh[k] = circ_std(phis[good])
                     for k in np.flatnonzero(~valid):
                         if not pff[rows[k]]:
                             _mark(pff, rff, "no_valid_channels", rows[k])
@@ -594,10 +613,11 @@ def deepclean(tables, flux_rows, dtime=20.0, nsig=3, strict=False, legacy_quirks
                     else:
                         tests = [("t3amperr", aerr, True, ERR_FACTOR,
                                   {"side": "factor", "floor": USEFUL_ERROR["T3AMPERR"],
-                                   "action": "warn"}),
+                                   "action": "T3AMP"}),
                                  ("t3phierr", perr, True, ERR_FACTOR,
-                                  {"side": "factor", "floor": USEFUL_ERROR["T3PHIERR"],
-                                   "action": "warn"}),
+                                  {"side": "factor", "floor": USEFUL_ERROR["T3PHIERR"]}),
+                                 ("t3coherence", coh, True, COHERENCE_FACTOR,
+                                  {"side": "factor", "floor": COHERENCE_FLOOR}),
                                  ("t3amp", amp, True, VALUE_NSIG,
                                   {"errors": aerr, "action": "T3AMP"}),
                                  ("t3phi", phi, True, VALUE_NSIG,

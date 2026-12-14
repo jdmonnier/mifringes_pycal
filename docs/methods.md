@@ -156,9 +156,17 @@ down-weights the point.
    already contains the measurement noise, so the two are not added; the error acts as a
    floor where few rows are available. Each test iterates: the reference is recomputed
    without the rows already failed (at most 3 passes). A T3AMP outlier invalidates only T3AMP.
-4. **Errors never remove data.** Errors larger than 10× the local median and above a
-   usefulness floor (0.1 for V², VISAMP, T3AMP; 20° for phases) are reported as possible
-   reduction-pipeline problems. Invalid errors (NaN, ≤ 0) make the quantity invalid.
+4. **Large errors.** Keep all good data, not only the excellent: an error removes a row
+   only when it is both above a usefulness floor (0.1 for V², VISAMP, T3AMP; 20° for
+   phases) and more than 3× the local median. A T3AMP error failure invalidates only
+   T3AMP. Each cut is also printed as a `## WARNING` line. Invalid errors (NaN, ≤ 0) make
+   the quantity invalid.
+4b. **Lost fringes in closure phases.** A record whose closure phases scatter across the
+   channels (circular standard deviation, at least 4 channels) by more than 40° and more
+   than 3× its neighbours in time is removed. When the fringes are lost the pipeline's
+   errors are noise themselves (W Ser 2023Jul26: 0.9° beside 70° in one record), so
+   neither the error test nor the value test can be relied on. A phase slope or structure
+   common to the neighbouring records does not trigger it.
 5. Closure phases are not removed because a baseline's V² or VIS failed: they are robust
    to baseline-based errors.
 
@@ -356,6 +364,10 @@ no good channel are dropped. OI_VIS is copied uncalibrated.
 **AVG** (one row per block): V² is the error-weighted mean of the calibrated values
 (errors floored at their median for more than two points, inflated by √χ² when χ² > 1.25);
 closure phases and T3 amplitudes are averaged as complex numbers with Monte-Carlo errors.
+In the default path the closure-phase average is robust (not IDL): unit phasors weighted
+by 1/error², errors floored at the block's median, and with four or more points those
+further than 4 × max(error, block scatter) from the median phasor are left out; the
+amplitude is the modulus of the mean complex number over the points kept.
 The transfer function's mean fractional error is then added in quadrature without
 averaging it down (it varies slowly, so it is shared by the block's points). Coordinates
 and time are block means; the integration time spans the block. OI_VIS rows are copied
@@ -447,7 +459,10 @@ temperature T (K) and water-vapour density Q (g m⁻³):
 
 with N_d, N_Q the Table 1 columns (dry air at 1013.25 mbar, 293.16 K, 450 ppm CO₂;
 water vapour displacing air for Q = 3 g m⁻³), interpolated by a cubic spline in
-wavenumber within each band. Q comes from the relative humidity through Buck's
+wavenumber within each band. The table has no entries between 1.75 and 2.00 µm (the
+1.9 µm water band), so a channel just outside a band, up to 0.05 µm, takes that band's
+spline continued past its edge: MYSTIC K starts at 1.998 µm in most modes and at
+1.970 µm with the R≈981 grism. Channels further into a gap are refused. Q comes from the relative humidity through Buck's
 saturation pressure and Q = 216.6 p_w/T. The phase of a differential air path L is
 φ(σ) = 2π σ N L; the group delay (linear in σ) and the offset are removed, and the
 curvature remains. Checks against the paper's own numbers (`tests/test_airindex.py`):

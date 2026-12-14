@@ -272,8 +272,9 @@ def average(split, wave, v2, v2x, t3, t3x, v2_groups, t3_groups, rng, legacy=Tru
 
     V2: error-weighted mean of V2/xfer (errors floored at their median if >2 points,
     inflated by sqrt(chi2) if chi2 > 1.25), plus the mean fractional transfer-function
-    error in quadrature (not averaged down). T3: complex average (mircx_complex_avg) plus
-    mean transfer-function errors. One row per group (later rows of a group come out
+    error in quadrature (not averaged down). T3: complex average (mircx_complex_avg; fixed
+    path: transfer.complex_avg_robust, error-weighted phase with a clip) plus mean
+    transfer-function errors. One row per group (later rows of a group come out
     empty and are dropped). Legacy: T3 rows matched ignoring MJD (IDL 't3.mjd eq t3.mjd').
     Returns new OI_VIS2, OI_T3 and the mean TIME of each kept row.
 
@@ -288,7 +289,8 @@ def average(split, wave, v2, v2x, t3, t3x, v2_groups, t3_groups, rng, legacy=Tru
     """
     out, times = {}, {}
     lib = legacy_transfer if legacy else transfer    # IDL-exact helpers on the legacy path
-    wtd_mean, complex_avg = lib.wtd_mean, lib.complex_avg
+    wtd_mean = lib.wtd_mean
+    complex_avg = lib.complex_avg if legacy else transfer.complex_avg_robust
     cals = dfrac["cals"] if dfrac else []
     e = split["OI_VIS2"].copy()
     d2 = np.zeros((len(e), len(wave), len(cals)))

@@ -1,7 +1,7 @@
 {
  "format": "mifringes-aliases",
  "version": 1,
- "converted_from": "/Users/monnier/Subversion/Users/MIRCX_files/mircx_aliasfile.txt on 2026-10-24",
+ "converted_from": "/Users/monnier/Subversion/Users/MIRCX_files/mircx_aliasfile.txt on 2026-10-24; HD 25030, HD 25099 added 2026-12-14 from the same file (IDL additions of 2026-11-05)",
  "stars": {
   "11 Lac": {
    "names": [
@@ -4173,6 +4173,16 @@
   "{HD} 132254": {
    "names": [
     "{HD} 132254"
+   ]
+  },
+  "HD 25030": {
+   "names": [
+    "HD 25030"
+   ]
+  },
+  "HD 25099": {
+   "names": [
+    "HD 25099"
    ]
   }
  }

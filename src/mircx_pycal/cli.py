@@ -157,10 +157,13 @@ def run(args):
                         log.info("  %-14s %-7s %s invalid in the input on %d points (kept, NaN)",
                                  star, ext, col, int(mask.sum()))
             for ext, hits in res["hits"].items():
-                for test in ("visamperr", "visphierr", "vis2err", "t3amperr", "t3phierr"):
+                for test in ("visamperr", "visphierr", "vis2err", "t3amperr", "t3phierr",
+                             "t3coherence"):
                     if test in hits and not legacy:
-                        pipeline_warning(log, "%s %s: %d rows with %s > %gx typical",
-                                         star, ext, len(hits[test]), test, deepclean.ERR_FACTOR)
+                        pipeline_warning(log, "%s %s: %d rows cut by %s (> %gx typical and "
+                                         "above its floor)", star, ext, len(hits[test]), test,
+                                         deepclean.COHERENCE_FACTOR if test == "t3coherence"
+                                         else deepclean.ERR_FACTOR)
             for ext in ("OI_VIS", "OI_VIS2", "OI_T3"):
                 n_inf = int(sum(np.isinf(np.asarray(tables[ext][c], float)).sum()
                                 for c in tables[ext].colnames

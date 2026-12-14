@@ -17,7 +17,8 @@ corresponding step is ported.
   diameters (Mérand, JSDC) are used for stars not in it.
 - Internet access for SIMBAD name lookups, or a filled `--simbad-cache` file. pycal asks
   CDS first and the Harvard mirror second, 30 s each; when neither answers it stops with
-  `SimbadUnavailable` and tells you to rerun with the cache.
+  `SimbadUnavailable` and tells you to rerun with the cache. Catalogue lookups (VizieR) use
+  the same two sites, or a filled `--catalog-cache` file.
 
 ## Quick start (automatic mode)
 
@@ -62,7 +63,12 @@ Useful options:
 | `--no-xfer-files` | do not write the XFER files |
 
 Lines starting with `## WARNING` point to suspected problems in the reduction pipeline's
-output (e.g. infinite values, error bars far larger than usual); they never stop the run.
+output (e.g. infinite values, rows cut for error bars far larger than usual); they never
+stop the run. On the default path a row is cut when its error is above a floor (20° for
+phases, 0.1 for amplitudes) and more than 3× typical for its neighbours in time, and a
+closure-phase record is cut when its phases are scattered across channels (fringes
+lost); the log gives the counts per star and per rule. AVG closure phases are
+error-weighted with outlier rejection. See methods.md.
 
 ## Step by step
 

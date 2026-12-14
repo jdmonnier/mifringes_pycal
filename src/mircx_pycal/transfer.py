@@ -410,6 +410,69 @@ def complex_avg(t3amp, t3amperr, t3phi, t3phierr, rng, n_mc=100):
     return tuple(float(x[0]) for x in r)
 
 
+ROBUST_NSIG = 4.0        # complex_avg_robust: clip beyond this x max(error, block scatter)
+ROBUST_ERR_FLOOR = 1.0   # complex_avg_robust: phase errors floored at this x the block median
+
+
+def complex_avg_robust(t3amp, t3amperr, t3phi, t3phierr, rng, n_mc=100):
+    """Not in IDL (docs/decisions.md 2026-12-12): average of one block of T3 points that
+    survives a few bad records, for the calibrated AVG products of the default path.
+
+    Phase: argument of the sum of unit phasors weighted by 1/error^2, the errors floored
+    at ROBUST_ERR_FLOOR x the block's median error (as the V2 average does; pipeline errors
+    of noisy records are themselves noisy, so one implausibly small error must not capture
+    the average). With 4 or more points, points further than ROBUST_NSIG x max(error,
+    robust block scatter) from the median phasor, then from the weighted mean, are dropped
+    (two passes, at least 3 points kept). Error: Monte Carlo
+    (n_mc draws) of the same estimator, inflated by sqrt(chi2) when chi2 > 1.25.
+    Amplitude: as mircx_complex_avg (modulus of the mean complex number) over the kept
+    points with a finite amplitude; NaN if none. Returns (amp, amperr, phi, phierr)."""
+    amp, amperr = np.asarray(t3amp, float), np.asarray(t3amperr, float)
+    phi, phierr = np.asarray(t3phi, float), np.asarray(t3phierr, float)
+    n = len(phi)
+    deg = np.pi / 180.0
+    err = np.maximum(phierr, ROBUST_ERR_FLOOR * np.median(phierr))
+    w = 1.0 / err ** 2
+    keep = np.ones(n, bool)
+
+    def mean_phase(p, k):
+        z = np.sum(w[k] * np.exp(1j * p[..., k] * deg), axis=-1)
+        return np.degrees(np.angle(z))
+
+    p0 = mean_phase(phi, keep)
+    if n >= 4:
+        # start from the median phasor, which bad records cannot move far
+        z = np.exp(1j * phi * deg)
+        p0 = np.degrees(np.angle(np.median(z.real) + 1j * np.median(z.imag)))
+        for _ in range(2):
+            resid = np.abs(angle_diff(phi, p0))
+            scatter = 1.4826 * np.median(resid[keep])
+            new = resid <= ROBUST_NSIG * np.maximum(err, scatter)
+            if new.sum() < 3:
+                break
+            same = np.array_equal(new, keep)
+            keep = new
+            p0 = mean_phase(phi, keep)
+            if same:
+                break
+    amp_mc = amp + amperr * rng.randomn((n_mc, n))
+    phi_mc = phi + err * rng.randomn((n_mc, n))
+    phi_err = _stdev(angle_diff(mean_phase(phi_mc, keep), p0))
+    chi2 = np.mean((angle_diff(phi[keep], p0) / err[keep]) ** 2)
+    if chi2 > 1.25:
+        phi_err *= np.sqrt(chi2)
+    fin = keep & np.isfinite(amp) & np.isfinite(amperr)
+    if not fin.any():
+        return np.nan, np.nan, float(mod360(p0)), float(phi_err)
+    a0 = abs(np.mean(amp[fin] * np.exp(1j * phi[fin] * deg)))
+    a_mc = np.abs(np.mean(amp_mc[:, fin] * np.exp(1j * phi_mc[:, fin] * deg), axis=1))
+    amp_err = _stdev(a_mc)
+    chi2_a = np.mean(((amp[fin] - a0) / amperr[fin]) ** 2)
+    if chi2_a > 1.25:
+        amp_err *= np.sqrt(chi2_a)
+    return float(a0), float(amp_err), float(mod360(p0)), float(phi_err)
+
+
 def calchunkavg(recs, npts=3, kind="v2", rng=None, gap_min=20.0):
     """mircx_v2_calchunkavg.pro / mircx_t3_calchunkavg.pro: each calibrator visit (chunk)
     split into <= npts blocks; a block is represented by its middle record with the data

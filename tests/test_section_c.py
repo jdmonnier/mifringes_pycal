@@ -97,6 +97,19 @@ def test_flux_dropouts_downward_only_per_block():
     assert not bad[:, 1].any()
 
 
+def test_flux_dropouts_telescope_absent_in_a_block():
+    """A telescope with no flux in a whole block (MYSTIC 2024Jul02) is skipped, not a crash."""
+    rng = np.random.default_rng(2)
+    mjd = np.concatenate([60000 + np.arange(10) * 0.5 / 1440,
+                          60000 + (10 + np.arange(10) * 0.5) / 1440])
+    flux = np.exp(rng.normal(0, 0.03, (20, 2)))
+    flux[10:, 0] = np.nan
+    flux[4, 0] *= 0.4
+    bad = deepclean.flux_dropouts(mjd, flux)
+    assert bad[:, 0].tolist() == [i == 4 for i in range(20)]
+    assert not bad[:, 1].any()
+
+
 def test_circular_value_test_ignores_wrap():
     t = 60000 + np.arange(12) * 0.5 / 1440
     phi = np.array([179., -179., 178., -178., 179.5, -179.5, 179., -179., 178.5, -178.5, 179., 90.])
@@ -113,8 +126,54 @@ def test_error_factor_rule_with_useful_floor():
     assert deepclean._clip_fixed(err, 20 / 1440, 10.0, t, side="factor", floor=0.3).tolist() == []
 
 
+def _one_triangle(phi_of, err_of, seed=3):
+    """Synthetic star (tests/test_gui_core.raw_star); the records of its first triangle get
+    T3PHI = phi_of(n, nchan) and T3PHIERR = err_of(n, nchan). Returns tables, flux, rows."""
+    from test_gui_core import raw_star
+    raw = raw_star("CAL", ntime=12, seed=seed)
+    flux = [[m, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0] for m in np.unique(raw["OI_VIS2"]["MJD"])]
+    t3 = raw["OI_T3"]
+    sta = np.asarray(t3["STA_INDEX"])
+    rows = np.flatnonzero((sta == sta[0]).all(axis=1))
+    rows = rows[np.argsort(np.asarray(t3["MJD"])[rows])]
+    nchan = np.asarray(t3["T3PHI"]).shape[1]
+    t3["MJD"][rows] = t3["MJD"][rows[0]] + np.arange(len(rows)) * 0.5 / 1440   # 30 s apart
+    t3["T3PHI"][rows] = phi_of(len(rows), nchan)
+    t3["T3PHIERR"][rows] = err_of(len(rows), nchan)
+    return raw, flux, rows
+
+
+def test_error_above_floor_and_3x_typical_removes_the_record():
+    """Agreed rule (science lead, 2026-10-25; restored 2026-12-12): an error cuts only when
+    above its floor (20 deg) AND more than 3x typical."""
+    def errs(n, nchan):
+        e = np.full((n, nchan), 5.0)
+        e[3], e[7] = 18.0, 45.0            # 3.6x typical but below the floor; above both
+        return e
+    tables, flux, rows = _one_triangle(lambda n, c: np.zeros((n, c)), errs)
+    res = deepclean.deepclean(tables, flux)
+    assert np.flatnonzero(~res["OI_T3"][0][rows]).tolist() == [7]
+    assert res["reasons"]["OI_T3"]["t3phierr"] == {int(rows[7])}
+
+
+def test_incoherent_record_fails_the_coherence_test():
+    """A record whose phases are random across channels (fringes lost) fails whatever its
+    quoted errors; a phase slope common to all records does not (deepclean test
+    't3coherence': circular scatter across channels > 40 deg and > 3x its neighbours')."""
+    t = 60000 + np.arange(12) * 0.5 / 1440
+    phi = np.linspace(-30, 30, 8) + np.random.default_rng(3).normal(0, 4, (12, 8))
+    phi[9] = [-170.0, 60.0, -40.0, 150.0, -100.0, 10.0, 110.0, -140.0]
+    coh = np.array([deepclean.circ_std(p) for p in phi])
+    assert coh[9] > 100 and np.delete(coh, 9).max() < 30
+    bad = deepclean._clip_fixed(coh, 20 / 1440, deepclean.COHERENCE_FACTOR, t, side="factor",
+                                floor=deepclean.COHERENCE_FLOOR)
+    assert bad.tolist() == [9]
+    assert deepclean.circ_std([10.0, 10.0, 10.0]) < 1e-3
+
+
 def test_fixed_path_shepard_rates(cleaned):
-    """Regression for the agreed fixed path (deepclean v1, 2026-10-24): rows removed on
+    """Regression for the agreed fixed path (deepclean v1, 2026-10-24; error cut and
+    channel-coherence test of 2026-12-12: 239/2478 V2, 32/3188 T3): rows removed on
     Shepard, excluding rows already empty (closure phases: T3AMP-only NaN not counted)."""
     if cleaned["_night"] != "shepard":
         pytest.skip("rates recorded for Shepard")
@@ -129,5 +188,5 @@ def test_fixed_path_shepard_rates(cleaned):
             nonempty = ~flag.all(axis=1)
             cut[ext][0] += int((~keep & nonempty).sum())
             cut[ext][1] += int(nonempty.sum())
-    assert cut["OI_VIS2"][0] / cut["OI_VIS2"][1] == pytest.approx(0.093, abs=0.005)
-    assert cut["OI_T3"][0] / cut["OI_T3"][1] == pytest.approx(0.0, abs=0.005)
+    assert cut["OI_VIS2"][0] / cut["OI_VIS2"][1] == pytest.approx(0.096, abs=0.005)
+    assert cut["OI_T3"][0] / cut["OI_T3"][1] == pytest.approx(0.010, abs=0.003)

@@ -56,8 +56,17 @@ TABLE1 = np.array([
     (13.00, 26794.07, 46.33, -61.04), (13.50, 26792.46, 41.95, -65.42),
 ])
 BANDS = [(1.16, 1.32), (1.50, 1.75), (2.00, 2.40), (3.50, 4.10), (4.50, 4.90), (8.00, 13.50)]
-BAND_PAD = 0.03     # um: a channel this close to a band edge takes the spline's extrapolation
-                    # (MYSTIC K starts at 1.998 um; the table's next point is 2.00)
+# Why extrapolate at all: Table 1 has no entries between 1.75 and 2.00 um (the authors left
+# a gap at the 1.9 um water band) and the paper has no formula for the vapour term, so
+# there are no coefficients for a channel below 2.00 um. MYSTIC K starts at 1.998 um in
+# most modes and at 1.970 um in K_GRISM981 (13 channels, night 2024Jul02). Those channels
+# take the K-band spline continued past its first point. Science lead, 2026-12-13:
+# extrapolate. The dry term is smooth there (Ciddor's formula holds to 2.5 um); the vapour
+# term changes slowly at the edge (1e8 N_Q -16.61 at 2.00, -16.76 at 2.05 um), but the
+# table ignores in-band line structure, which grows toward 1.9 um. Mathar 2007 (J. Opt. A
+# 9, 470) has no gap, but is one smooth polynomial over 1.3-2.5 um and its K-band vapour
+# curvature is 1.8x this table's; checked 2026-12-13 and not adopted (docs/decisions.md).
+BAND_PAD = 0.05     # um: a channel this close to a band edge takes the spline's extrapolation
 
 
 def _splines(column):

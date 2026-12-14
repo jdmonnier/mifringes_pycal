@@ -17,6 +17,8 @@ from .idlstr import string_vector
 from .log import get_logger
 
 log = get_logger(__name__)
+
+VIZIER_SERVERS = ("vizier.cds.unistra.fr", "vizier.cfa.harvard.edu")
 DB_FORMAT = "mifringes-calibrators"
 DATA = Path(__file__).parent / "data"
 MERAND_CSV = DATA / "catalogs" / "merand2005_calib.csv"
@@ -106,18 +108,21 @@ class Catalogs:
         from astropy.coordinates import SkyCoord
         from astroquery.vizier import Vizier
 
-        for attempt in (1, 2):   # one retry on a network timeout
+        # CDS first, then the Harvard mirror (same order as the SIMBAD lookups)
+        for attempt, server in enumerate(VIZIER_SERVERS, 1):
             try:
                 with warnings.catch_warnings():
                     warnings.simplefilter("ignore")
-                    r = Vizier(columns=["**", "_r"], row_limit=20).query_region(
+                    r = Vizier(columns=["**", "_r"], row_limit=20,
+                               vizier_server=server).query_region(
                         SkyCoord(ra, dec, unit="deg"), radius=self.radius * u.arcsec,
                         catalog=catalog)
                 break
-            except Exception as exc:  # requests/urllib timeouts
-                if attempt == 2:
+            except Exception as exc:  # requests/urllib timeouts, server errors
+                if attempt == len(VIZIER_SERVERS):
                     raise
-                log.warning("VizieR %s query failed (%s); retrying", catalog, exc)
+                log.warning("VizieR %s query failed at %s (%s); trying next server",
+                            catalog, server, exc)
         if not r:
             return []
         t = r[0]

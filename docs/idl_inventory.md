@@ -56,7 +56,7 @@ S4 (transfer function) routines exist twice: the IDL-exact port, frozen in `mirc
 | S1 OIFITS I/O, merge, flatten | `readcalinfo` | 22 | `MIRCX/DRS/readcalinfo.pro` | ported (E, legacy) |
 | S1 OIFITS I/O, merge, flatten | `searchcalinfo` | 20 | `MIRCX/DRS/searchcalinfo.pro` | ported (E, legacy) |
 | S1 OIFITS I/O, merge, flatten | `mircx_mjd2sec` | 18 | `MIRCX/DRS/mircx_mjd2sec.pro` | ported (B) |
-| S2 Conditioning | `deepclean_oifits` | 906 | `Libraries/OI-data/deepclean_oifits.pro` | ported (C, legacy + v1) |
+| S2 Conditioning | `deepclean_oifits` | 906 | `Libraries/OI-data/deepclean_oifits.pro` | ported (C, legacy + v1; v1 error cut and lost-fringe test 2026-12-12) |
 | S2 Conditioning | `purge_oiwavelength` | 152 | `Libraries/OI-Fitting/purge_oiwavelength.pro` | ported (C, legacy) |
 | S2 Conditioning | `oidata_robust_smooth` | 95 | `Libraries/OI-data/oidata_robust_smooth.pro` | ported (C, legacy) |
 | S2 Conditioning | `mircx_gdt` | 50 | `MIRCX/DRS/mircx_gdt.pro` | ported (C, legacy) |
@@ -90,7 +90,7 @@ S4 (transfer function) routines exist twice: the IDL-exact port, frozen in `mirc
 | S4 Transfer function | `mirc_uniq_blocks` | 32 | `MIRCX/DRS/mirc_uniq_blocks.pro` | todo |
 | S4 Transfer function | `mircxblocksplitter` | 30 | `MIRCX/DRS/mircxblocksplitter.pro` | ported (G, legacy) |
 | S5 SPLIT/AVG calibration | `mircx_blockavg` | 125 | `MIRCX/DRS/mircx_blockavg.pro` | ported (H-K, legacy) |
-| S5 SPLIT/AVG calibration | `mircx_complex_avg` | 50 | `MIRCX/DRS/mircx_complex_avg.pro` | ported (G, legacy) |
+| S5 SPLIT/AVG calibration | `mircx_complex_avg` | 50 | `MIRCX/DRS/mircx_complex_avg.pro` | ported (G, legacy); default path AVG uses `transfer.complex_avg_robust` |
 | S9 Utility (XC_Misc etc.; likely NumPy idiom) | `which` | 281 | `Libraries/XC_Misc/which.pro` | todo |
 | S9 Utility (XC_Misc etc.; likely NumPy idiom) | `str_replace` | 113 | `MIRCX/DRS/str_replace.pro` | ported (A) |
 | S9 Utility (XC_Misc etc.; likely NumPy idiom) | `ellipse` | 112 | `Libraries/XC_Misc/ellipse.pro` | todo |

@@ -17,6 +17,21 @@ so** (he had not yet when the session closed); at commit time audit `docs/method
 `docs/user_guide.md`, `docs/decisions.md`, `docs/idl_inventory.md` against the code (CLAUDE.md rule).
 `.claude/` is untracked on purpose; `docs/references/**/*.pdf` is git-ignored.
 
+**Update 2026-12-11.** The paragraph above is stale: G4b was committed as c94771e and the tree is
+clean. Checked at that commit: slow legacy oracle gate 22 passed (both nights, 23 min); default path
+runs end to end on Shepard (`--auto`, 8 stars: SPLIT, AVG, XFER, CALINFO, PDFs, DISPERSION PDF, 162 s),
+V2, T3AMP and T3PHI all calibrated. Fast suite: 1 failure, `test_json_db_matches_old_text_file`
+(`KeyError: 'HD 25030'`): the IDL tree changed on 2026-11-05 (`mircx_aliasfile.txt`,
+`mircx_calibrators.txt`, `mircx_aliascheck.pro`), so the JSON alias database and the section A oracle
+are behind. Milestone 1 is NOT closed (no both-ways comparison written, no default-path regression
+baseline, legacy path still present); JDM chose to move on to the GUI (G2) regardless. G2 needs
+PySide6 + pyqtgraph in the `mifringes` env (not installed; ask first).
+
+**2026-12-12, uncommitted:** default-path fix for the W Ser closure-phase errors (deepclean error cut
+restored to "above floor and 3x typical", new `t3coherence` test, `transfer.complex_avg_robust` for AVG
+T3; `docs/decisions.md` "Closure-phase cleaning and averaging"). Fast suite green except the alias-file
+test above. Commit on JDM's go-ahead; then G2.
+
 ## 2. Where the VISPHI (dispersion) modelling stands
 
 - **H band (MIRC-X)**: the dispersion law reproduces calibrator and STS VISPHI within errors (reduced
@@ -53,3 +68,22 @@ install into the mifringes env; SIMBAD/VizieR outages break the CLI name step (l
 ## 5. Chat history
 
 `docs/chat_history/chat_history_2026-10-24_to_28.md` (git-ignored): the user/assistant text of the two sessions, tool output omitted, secrets redacted.
+
+**2026-12-13, uncommitted: two more nights against IDL products.** Default path run on
+MIRCX 2024Aug02 R600 (iota Peg; calibrators gam Lyr, sig Cyg) and MYSTIC 2024Jul02
+K_GRISM981 (VV Cep, Albireo; calibrators HD 192944, HD 206842); IDL L2 from each night's
+`MIRCX_IDL/` folder (IDL of 2024, not current). SPLIT closure phases match on every shared
+row (0.5-1 deg rms, error ratio 1.00); AVG agrees within errors (pycal/IDL error ratio
+0.9-1.07). pycal keeps 15-60% more rows than those IDL runs; not yet traced. Three fixes
+found on the way: VizieR falls back to the Harvard mirror (`calibrators.VIZIER_SERVERS`);
+`flux_dropouts` skips a block where a telescope has no flux; `airindex.BAND_PAD` 0.03 ->
+0.05 um for K_GRISM981 (1.970 um) — extrapolation, science lead to confirm. No tests yet
+for these three. Night folders with IDL products: 230, list by
+`find <REDUCED> -maxdepth 3 -name "MIRCX_IDL*"`. Some folder names hold control characters
+(2024Aug02_R600): use globs.
+
+**2026-12-14:** all of the above committed. Alias database synced with the IDL alias file
+(HD 25030, HD 25099 added by JDM on 2026-11-05); fast suite fully green. A 22-night batch
+against IDL products was started (driver and `summary.tsv` in the session scratchpad
+`batch/`, not kept); next: calibrator-against-calibrator check of the extra rows the
+default path keeps, then GUI G2 (PySide6 + pyqtgraph, install needs JDM's yes).

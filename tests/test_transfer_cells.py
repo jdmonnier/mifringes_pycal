@@ -281,3 +281,27 @@ def test_amplitude_only_invalid_t3(night_inputs, night):
     a, _, ph, _ = transfer.complex_avg(np.full(2, np.nan), np.full(2, 0.02), np.array([10.0, 12.0]),
                                        np.full(2, 2.0), transfer.NumpyRNG(0))
     assert np.isnan(a) and abs(ph - 11.0) < 1e-9
+
+
+def test_complex_avg_robust_survives_bad_records():
+    """Not IDL: the AVG closure phase of the default path is error-weighted and clipped, so
+    a noisy record and a record with an implausibly small error do not capture it (W Ser
+    2023Jul26, triangle E1-W1-S1... of docs/decisions.md 2026-12-12)."""
+    phi = np.array([9.8, 9.2, -5.8, -7.7, -4.0, -15.7, 0.1, -9.7, -48.7, -3.5, -6.4, -83.7])
+    err = np.array([5.4, 5.3, 8.9, 7.6, 8.2, 6.1, 4.5, 14.1, 23.0, 3.6, 90.7, 0.9])
+    amp, amperr = np.ones(12), np.full(12, 0.1)
+    a, ae, p, pe = transfer.complex_avg_robust(amp, amperr, phi, err, transfer.NumpyRNG(1))
+    p = (p + 180) % 360 - 180
+    assert abs(p + 3.0) < 3.0 and 1.0 < pe < 4.0
+    # the IDL estimator on the same points is captured by the bad records
+    _, _, p_idl, pe_idl = transfer.complex_avg(amp, amperr, phi, err, transfer.NumpyRNG(1))
+    assert pe_idl > 20
+    # clean data: same answer as the plain average, to within the error
+    good = slice(0, 8)
+    r = transfer.complex_avg_robust(amp[good], amperr[good], phi[good], err[good], transfer.NumpyRNG(1))
+    i = transfer.complex_avg(amp[good], amperr[good], phi[good], err[good], transfer.NumpyRNG(1))
+    assert abs(((r[2] - i[2] + 180) % 360) - 180) < r[3] and np.isfinite(r[0])
+    # amplitude-only invalid points keep their phase
+    amp2 = amp.copy(); amp2[:3] = np.nan
+    r2 = transfer.complex_avg_robust(amp2[good], amperr[good], phi[good], err[good], transfer.NumpyRNG(1))
+    assert np.isfinite(r2[0]) and abs(r2[2] - r[2]) < 1e-9
