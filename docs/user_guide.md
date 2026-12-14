@@ -13,8 +13,10 @@ corresponding step is ported.
 - A directory of reduced MIRC-X or MYSTIC OIFITS files (`*_oifits.fits`) for one night.
 - The alias database `mifringes_aliases.json` and the calibrator database
   `mifringes_calibrators.json` (both ship with the package; `--alias-db` and
-  `--calibrator-db` to use your own). The calibrator database starts empty: catalogue
-  diameters (Mérand, JSDC) are used for stars not in it.
+  `--calibrator-db` to use your own). The calibrator database holds the hand-derived
+  H-band diameters of the IDL calibrator file; catalogue diameters (Mérand, JSDC) are
+  used for other stars and other bands. Each entry has `notes`, `author` and `status`
+  fields: write there how a diameter was obtained, especially for unpublished work.
 - Internet access for SIMBAD name lookups, or a filled `--simbad-cache` file. pycal asks
   CDS first and the Harvard mirror second, 30 s each; when neither answers it stops with
   `SimbadUnavailable` and tells you to rerun with the cache. Catalogue lookups (VizieR) use

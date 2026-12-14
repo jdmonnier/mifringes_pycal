@@ -203,6 +203,19 @@ Compared on intermediates, so these do not affect acceptance.
   (ud, ellipse, binary, ...; any parameters with errors), reference/source, date.
   Models are per band. Entry choice: user choice > CHARA catalogue (future) > Merand >
   JSDC; within a source, matching band, then newest. Choice recorded in the output.
+- 2026-12-14 (science lead): the database is seeded from `mircx_calibrators.txt` (369
+  lines, 368 stars) by `calibrators.import_idl_txt` and stays in this repository for now
+  (no separate personal directory yet). Hand-derived lines (53) are source `user`;
+  catalogue look-ups (316: Bourges2017/JMMC/SearchCal/Merand, most appended by IDL
+  itself) are source `idl-catalogue`, which ranks after every live source, so they are a
+  record, not a choice. All are H-band UD: for K data the catalogues still decide.
+  Each entry keeps `notes` (how it was derived: data, nights, method), `author`, and
+  `status`: published / internal (our unpublished work; 19 so far, from the reference
+  text JDM_*, MIRCX*) / caution (4: 37 And, 7 And, HD 19267, HD 183793; never
+  pre-selected as calibrators) / empty. A star may hold entries from several people;
+  `calibrators.merge_db` appends another file's entries. The status labels of the import
+  are a guess from the reference text (Claude), to be reviewed. Still planned: limb-
+  darkened, ellipse and binary (with orbit) models, entries for several bands.
 - Merand et al. 2005 (A&A 433, 1155; VizieR J/A+A/433/1155/calib): 948 bright stars
   (K 2.0-4.8, UD 0.5-1.8 mas) with UD per band J/H/Ks + error, var/mult flags. Saved
   unchanged in src/mircx_pycal/data/catalogs/merand2005_calib.csv (published reference

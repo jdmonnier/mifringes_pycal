@@ -87,3 +87,14 @@ for these three. Night folders with IDL products: 230, list by
 against IDL products was started (driver and `summary.tsv` in the session scratchpad
 `batch/`, not kept); next: calibrator-against-calibrator check of the extra rows the
 default path keeps, then GUI G2 (PySide6 + pyqtgraph, install needs JDM's yes).
+
+**Batch result (2026-12-14, uncommitted note):** 15 nights ran against their `MIRCX_IDL/`
+products (87 star-nights; 5 more failed only because both SIMBAD sites were down, 2 had no
+IDL calibration record). Closure phases: SPLIT identical on 99% of IDL rows (error ratio
+1.00), AVG within errors on every star (median difference 0.5 of the error). pycal keeps
+1.17x (T3) and 1.23x (V2) the IDL rows, every night. V2 is NOT uniformly consistent:
+differences above the errors on MIRCX 2021Aug08 (most stars; pycal errors 0.55-0.8x IDL),
+2022Sep22, 2022Jun20, 2024May09 AU Mic, MYSTIC 2025Jun11 iot And (pycal error 0.1x IDL),
+2024Apr28. Not diagnosed: candidates are calibrator diameters (pycal's database is empty,
+so JSDC/Merand values, against the IDL calibrator file), the per-cell transfer function,
+and hand edits in the IDL runs. Next: calibrator-against-calibrator test on these nights.

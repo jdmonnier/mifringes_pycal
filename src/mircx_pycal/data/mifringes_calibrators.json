@@ -1,6 +1,6648 @@
 {
  "format": "mifringes-calibrators",
  "version": 1,
- "stars": {},
- "description": "MIFRINGES calibrator models: per star, any number of entries, each for one band with a model (ud, ellipse, binary, ...), parameters and errors (mas, deg), source (user, chara, merand, jsdc) and reference. Catalogues (JSDC, Merand) are used when a star has no entry here."
+ "stars": {
+  "gam Lyr": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.737
+    },
+    "errors": {
+     "diameter": 0.015
+    },
+    "source": "user",
+    "reference": "JDM_MIRC_PAVO_Joint",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "internal",
+    "author": ""
+   }
+  ],
+  "ups Peg": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.987
+    },
+    "errors": {
+     "diameter": 0.02
+    },
+    "source": "user",
+    "reference": "JDM_MIRC_2012May25",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "internal",
+    "author": ""
+   }
+  ],
+  "HD 25642": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.45
+    },
+    "errors": {
+     "diameter": 0.03
+    },
+    "source": "idl-catalogue",
+    "reference": "JMMC",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "zet Cas": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.305
+    },
+    "errors": {
+     "diameter": 0.01
+    },
+    "source": "user",
+    "reference": "Maestro2013",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "37 And": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.68
+    },
+    "errors": {
+     "diameter": 0.03
+    },
+    "source": "user",
+    "reference": "Xiao_*binary*",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "caution",
+    "author": ""
+   }
+  ],
+  "HD 178596": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.54
+    },
+    "errors": {
+     "diameter": 0.04
+    },
+    "source": "idl-catalogue",
+    "reference": "JMMC",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD_195810": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.35
+    },
+    "errors": {
+     "diameter": 0.05
+    },
+    "source": "user",
+    "reference": "BEM_w/reddening",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 33167": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.5
+    },
+    "errors": {
+     "diameter": 0.04
+    },
+    "source": "idl-catalogue",
+    "reference": "JMMC",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 39283": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.34
+    },
+    "errors": {
+     "diameter": 0.03
+    },
+    "source": "idl-catalogue",
+    "reference": "JMMC",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "nu Tau": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.54
+    },
+    "errors": {
+     "diameter": 0.04
+    },
+    "source": "idl-catalogue",
+    "reference": "JMMC",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "gam Peg": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.41
+    },
+    "errors": {
+     "diameter": 0.03
+    },
+    "source": "user",
+    "reference": "BEM_Xiao",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "gam Tri": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.47
+    },
+    "errors": {
+     "diameter": 0.033
+    },
+    "source": "idl-catalogue",
+    "reference": "SearchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "zet Per": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.53
+    },
+    "errors": {
+     "diameter": 0.03
+    },
+    "source": "user",
+    "reference": "Challouf_et_al._2014._with_bigger_errors.",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "zet Peg": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.51
+    },
+    "errors": {
+     "diameter": 0.05
+    },
+    "source": "user",
+    "reference": "BEM_butfastrotator",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 210702": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.788
+    },
+    "errors": {
+     "diameter": 0.032
+    },
+    "source": "user",
+    "reference": "JDM_MIRC_2012May25",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "internal",
+    "author": ""
+   }
+  ],
+  "omi Aql": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.7
+    },
+    "errors": {
+     "diameter": 0.04
+    },
+    "source": "idl-catalogue",
+    "reference": "JMMC",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 160915": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.68
+    },
+    "errors": {
+     "diameter": 0.05
+    },
+    "source": "idl-catalogue",
+    "reference": "JMMC",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 205776": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.79
+    },
+    "errors": {
+     "diameter": 0.055
+    },
+    "source": "idl-catalogue",
+    "reference": "JMMC",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "gam Oph": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.571
+    },
+    "errors": {
+     "diameter": 0.04
+    },
+    "source": "idl-catalogue",
+    "reference": "JMMC",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 152614": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.27
+    },
+    "errors": {
+     "diameter": 0.05
+    },
+    "source": "user",
+    "reference": "BEM",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 58142": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.35
+    },
+    "errors": {
+     "diameter": 0.03
+    },
+    "source": "idl-catalogue",
+    "reference": "JMMC",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "sig Cyg": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.542
+    },
+    "errors": {
+     "diameter": 0.021
+    },
+    "source": "user",
+    "reference": "Xiao_List/BEM",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "36 Per": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.55
+    },
+    "errors": {
+     "diameter": 0.03
+    },
+    "source": "user",
+    "reference": "xiao/Kervella",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "tet Cas": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.57
+    },
+    "errors": {
+     "diameter": 0.04
+    },
+    "source": "user",
+    "reference": "Xiao/Kervella",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "72 Oph": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.68
+    },
+    "errors": {
+     "diameter": 0.06
+    },
+    "source": "idl-catalogue",
+    "reference": "JMMC",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 132052": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.597
+    },
+    "errors": {
+     "diameter": 0.05
+    },
+    "source": "idl-catalogue",
+    "reference": "JMMC",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 208897": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.69
+    },
+    "errors": {
+     "diameter": 0.05
+    },
+    "source": "idl-catalogue",
+    "reference": "searchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 192696": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.48
+    },
+    "errors": {
+     "diameter": 0.033
+    },
+    "source": "idl-catalogue",
+    "reference": "searchcal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 184006": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.595
+    },
+    "errors": {
+     "diameter": 0.041
+    },
+    "source": "idl-catalogue",
+    "reference": "searchcal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "iot Cyg": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.586
+    },
+    "errors": {
+     "diameter": 0.04038
+    },
+    "source": "idl-catalogue",
+    "reference": "searchcal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "tet Cyg": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.726
+    },
+    "errors": {
+     "diameter": 0.014
+    },
+    "source": "user",
+    "reference": "Maestro",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 167304": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.69
+    },
+    "errors": {
+     "diameter": 0.05
+    },
+    "source": "idl-catalogue",
+    "reference": "searchcal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "tau Boo": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.925
+    },
+    "errors": {
+     "diameter": 0.064
+    },
+    "source": "idl-catalogue",
+    "reference": "searchcal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "bet Lib": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.645
+    },
+    "errors": {
+     "diameter": 0.045
+    },
+    "source": "idl-catalogue",
+    "reference": "searchcal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "ups And": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 1.097
+    },
+    "errors": {
+     "diameter": 0.009
+    },
+    "source": "user",
+    "reference": "Zhao_et_al._2011",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 182564": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.385
+    },
+    "errors": {
+     "diameter": 0.03
+    },
+    "source": "idl-catalogue",
+    "reference": "searchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 195556": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.235
+    },
+    "errors": {
+     "diameter": 0.02
+    },
+    "source": "idl-catalogue",
+    "reference": "searchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 20675": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.434
+    },
+    "errors": {
+     "diameter": 0.03
+    },
+    "source": "idl-catalogue",
+    "reference": "searchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 210839": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.419
+    },
+    "errors": {
+     "diameter": 0.03
+    },
+    "source": "idl-catalogue",
+    "reference": "searchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 214734": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.34
+    },
+    "errors": {
+     "diameter": 0.03
+    },
+    "source": "idl-catalogue",
+    "reference": "searchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 23338": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.307
+    },
+    "errors": {
+     "diameter": 0.03
+    },
+    "source": "idl-catalogue",
+    "reference": "searchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 200577": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.758
+    },
+    "errors": {
+     "diameter": 0.052
+    },
+    "source": "idl-catalogue",
+    "reference": "searchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "lam Aql": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.518
+    },
+    "errors": {
+     "diameter": 0.036
+    },
+    "source": "idl-catalogue",
+    "reference": "searchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 185124": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.514
+    },
+    "errors": {
+     "diameter": 0.04
+    },
+    "source": "idl-catalogue",
+    "reference": "searchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 198001": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.514
+    },
+    "errors": {
+     "diameter": 0.04
+    },
+    "source": "idl-catalogue",
+    "reference": "searchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 214200": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.79
+    },
+    "errors": {
+     "diameter": 0.05
+    },
+    "source": "user",
+    "reference": "MIRC_2012Jul27_with_HD200577",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 125161": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.491
+    },
+    "errors": {
+     "diameter": 0.034
+    },
+    "source": "idl-catalogue",
+    "reference": "searchcal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 106591": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.773
+    },
+    "errors": {
+     "diameter": 0.053
+    },
+    "source": "idl-catalogue",
+    "reference": "searchcal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 37329": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.709
+    },
+    "errors": {
+     "diameter": 0.049
+    },
+    "source": "idl-catalogue",
+    "reference": "searchcal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 63138": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.65
+    },
+    "errors": {
+     "diameter": 0.04
+    },
+    "source": "user",
+    "reference": "MIRC_2012Dec08_with_4_other_cals",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 69897": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.718
+    },
+    "errors": {
+     "diameter": 0.049
+    },
+    "source": "idl-catalogue",
+    "reference": "searchcal_Catalog",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "tet Gem": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.813
+    },
+    "errors": {
+     "diameter": 0.056
+    },
+    "source": "idl-catalogue",
+    "reference": "searchcal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "del Aql": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 1.333
+    },
+    "errors": {
+     "diameter": 0.092
+    },
+    "source": "idl-catalogue",
+    "reference": "searchcal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 33256": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.703
+    },
+    "errors": {
+     "diameter": 0.049
+    },
+    "source": "idl-catalogue",
+    "reference": "searchcal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 52711": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.615
+    },
+    "errors": {
+     "diameter": 0.042
+    },
+    "source": "idl-catalogue",
+    "reference": "SearchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 19845": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.788
+    },
+    "errors": {
+     "diameter": 0.056
+    },
+    "source": "idl-catalogue",
+    "reference": "SearchCal_G9III",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 199956": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.603
+    },
+    "errors": {
+     "diameter": 0.043
+    },
+    "source": "idl-catalogue",
+    "reference": "SearchCal_K0",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 207978": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.571
+    },
+    "errors": {
+     "diameter": 0.04
+    },
+    "source": "idl-catalogue",
+    "reference": "Searchcal_F6IV",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 218470": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.477
+    },
+    "errors": {
+     "diameter": 0.033
+    },
+    "source": "idl-catalogue",
+    "reference": "SearchCal_F5V",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 30825": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.564
+    },
+    "errors": {
+     "diameter": 0.04
+    },
+    "source": "idl-catalogue",
+    "reference": "SearchCal_G5",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 35940": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.615
+    },
+    "errors": {
+     "diameter": 0.044
+    },
+    "source": "idl-catalogue",
+    "reference": "SearchCal_K0",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 48682": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.616
+    },
+    "errors": {
+     "diameter": 0.043
+    },
+    "source": "idl-catalogue",
+    "reference": "SearchCal_G0V",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 192985": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.45
+    },
+    "errors": {
+     "diameter": 0.032
+    },
+    "source": "idl-catalogue",
+    "reference": "SearchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 173398": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.711
+    },
+    "errors": {
+     "diameter": 0.05
+    },
+    "source": "idl-catalogue",
+    "reference": "SearchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 133627": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.687
+    },
+    "errors": {
+     "diameter": 0.05
+    },
+    "source": "idl-catalogue",
+    "reference": "searchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 163955": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.4
+    },
+    "errors": {
+     "diameter": 0.03
+    },
+    "source": "idl-catalogue",
+    "reference": "searchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 156928": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.44
+    },
+    "errors": {
+     "diameter": 0.03
+    },
+    "source": "idl-catalogue",
+    "reference": "searchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 197950": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.343
+    },
+    "errors": {
+     "diameter": 0.03
+    },
+    "source": "idl-catalogue",
+    "reference": "searchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 8799": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.662
+    },
+    "errors": {
+     "diameter": 0.046
+    },
+    "source": "idl-catalogue",
+    "reference": "searchcal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 10975": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.802
+    },
+    "errors": {
+     "diameter": 0.055
+    },
+    "source": "idl-catalogue",
+    "reference": "searchcal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 160042": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.66
+    },
+    "errors": {
+     "diameter": 0.045
+    },
+    "source": "idl-catalogue",
+    "reference": "searchcal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 13013": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.628
+    },
+    "errors": {
+     "diameter": 0.045
+    },
+    "source": "idl-catalogue",
+    "reference": "SearchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 6920": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.539
+    },
+    "errors": {
+     "diameter": 0.037
+    },
+    "source": "idl-catalogue",
+    "reference": "JMMC",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 12216": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.467
+    },
+    "errors": {
+     "diameter": 0.033
+    },
+    "source": "idl-catalogue",
+    "reference": "JMMC",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 189849": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.51
+    },
+    "errors": {
+     "diameter": 0.036
+    },
+    "source": "idl-catalogue",
+    "reference": "JMMC",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 19267": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.586
+    },
+    "errors": {
+     "diameter": 0.042
+    },
+    "source": "user",
+    "reference": "SearchCal_BAD_CALIBRATOR",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "caution",
+    "author": ""
+   }
+  ],
+  "HD 198692": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.66
+    },
+    "errors": {
+     "diameter": 0.05
+    },
+    "source": "idl-catalogue",
+    "reference": "SearchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 34200": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.65
+    },
+    "errors": {
+     "diameter": 0.05
+    },
+    "source": "idl-catalogue",
+    "reference": "SearchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "zet Oph": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.48
+    },
+    "errors": {
+     "diameter": 0.05
+    },
+    "source": "user",
+    "reference": "MIRC_2012Jun12",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 214454": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.593
+    },
+    "errors": {
+     "diameter": 0.0413
+    },
+    "source": "idl-catalogue",
+    "reference": "None",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 43318": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.585
+    },
+    "errors": {
+     "diameter": 0.04018
+    },
+    "source": "idl-catalogue",
+    "reference": "None",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "eta Aur": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.453
+    },
+    "errors": {
+     "diameter": 0.012
+    },
+    "source": "user",
+    "reference": "Kloppenborg_analysis",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 166230": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.409
+    },
+    "errors": {
+     "diameter": 0.03
+    },
+    "source": "idl-catalogue",
+    "reference": "searchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 182807": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.457
+    },
+    "errors": {
+     "diameter": 0.031
+    },
+    "source": "idl-catalogue",
+    "reference": "searchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 192518": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.418
+    },
+    "errors": {
+     "diameter": 0.029
+    },
+    "source": "idl-catalogue",
+    "reference": "searchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 204153": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.44
+    },
+    "errors": {
+     "diameter": 0.03
+    },
+    "source": "idl-catalogue",
+    "reference": "searchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 205852": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.461
+    },
+    "errors": {
+     "diameter": 0.031
+    },
+    "source": "idl-catalogue",
+    "reference": "searchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 206860": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.53
+    },
+    "errors": {
+     "diameter": 0.015
+    },
+    "source": "user",
+    "reference": "Tabby/Search",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 190406": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.568
+    },
+    "errors": {
+     "diameter": 0.01
+    },
+    "source": "user",
+    "reference": "internal_cal_2013Aug21",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 55185": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.533
+    },
+    "errors": {
+     "diameter": 0.037
+    },
+    "source": "idl-catalogue",
+    "reference": "searchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 29248": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.251
+    },
+    "errors": {
+     "diameter": 0.017
+    },
+    "source": "idl-catalogue",
+    "reference": "searchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 43386": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.55
+    },
+    "errors": {
+     "diameter": 0.04
+    },
+    "source": "idl-catalogue",
+    "reference": "searchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "del UMa": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.773
+    },
+    "errors": {
+     "diameter": 0.053
+    },
+    "source": "idl-catalogue",
+    "reference": "searchcal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 32301": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.479
+    },
+    "errors": {
+     "diameter": 0.033
+    },
+    "source": "idl-catalogue",
+    "reference": "searchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 132254": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.554
+    },
+    "errors": {
+     "diameter": 0.04
+    },
+    "source": "idl-catalogue",
+    "reference": "SEARCHCAL",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 148543": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.94
+    },
+    "errors": {
+     "diameter": 0.07
+    },
+    "source": "idl-catalogue",
+    "reference": "SEARCHCAL",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 183124": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.66
+    },
+    "errors": {
+     "diameter": 0.05
+    },
+    "source": "idl-catalogue",
+    "reference": "SEARCHCAL",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 83098": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.68
+    },
+    "errors": {
+     "diameter": 0.05
+    },
+    "source": "idl-catalogue",
+    "reference": "SEARCHCAL",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "{HD} 132254": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.57
+    },
+    "errors": {
+     "diameter": 0.05
+    },
+    "source": "user",
+    "reference": "GETCAL",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 21019": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.609
+    },
+    "errors": {
+     "diameter": 0.042
+    },
+    "source": "idl-catalogue",
+    "reference": "SearchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 6976": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.112
+    },
+    "errors": {
+     "diameter": 0.008
+    },
+    "source": "idl-catalogue",
+    "reference": "SearchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 185264": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.801
+    },
+    "errors": {
+     "diameter": 0.055
+    },
+    "source": "idl-catalogue",
+    "reference": "SearchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 138852": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.995
+    },
+    "errors": {
+     "diameter": 0.069
+    },
+    "source": "idl-catalogue",
+    "reference": "SearchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "zet Del": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.51
+    },
+    "errors": {
+     "diameter": 0.18
+    },
+    "source": "user",
+    "reference": "getCal_(argh)",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "22 And": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.591
+    },
+    "errors": {
+     "diameter": 0.041
+    },
+    "source": "idl-catalogue",
+    "reference": "SearchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HR 653": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.646
+    },
+    "errors": {
+     "diameter": 0.045
+    },
+    "source": "idl-catalogue",
+    "reference": "SearchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "61 UMa": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.86
+    },
+    "errors": {
+     "diameter": 0.06
+    },
+    "source": "idl-catalogue",
+    "reference": "SearchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "sig And": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.37
+    },
+    "errors": {
+     "diameter": 0.03
+    },
+    "source": "idl-catalogue",
+    "reference": "SearchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 224870": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.661
+    },
+    "errors": {
+     "diameter": 0.046
+    },
+    "source": "idl-catalogue",
+    "reference": "searchcal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 118219": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.869
+    },
+    "errors": {
+     "diameter": 0.06
+    },
+    "source": "idl-catalogue",
+    "reference": "search_cal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 99211": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.702
+    },
+    "errors": {
+     "diameter": 0.049
+    },
+    "source": "idl-catalogue",
+    "reference": "search_cal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 108767": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.709
+    },
+    "errors": {
+     "diameter": 0.05
+    },
+    "source": "idl-catalogue",
+    "reference": "search_cal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "Dummy": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.0
+    },
+    "errors": {
+     "diameter": 0.1
+    },
+    "source": "user",
+    "reference": "Dummy",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 187013": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.721
+    },
+    "errors": {
+     "diameter": 0.051
+    },
+    "source": "idl-catalogue",
+    "reference": "SearchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 200253": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.714
+    },
+    "errors": {
+     "diameter": 0.051
+    },
+    "source": "idl-catalogue",
+    "reference": "SearchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 206842": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 1.21
+    },
+    "errors": {
+     "diameter": 0.02
+    },
+    "source": "idl-catalogue",
+    "reference": "Merand2005",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 210939": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 1.435
+    },
+    "errors": {
+     "diameter": 0.02
+    },
+    "source": "idl-catalogue",
+    "reference": "Merand2005",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 29645": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.521
+    },
+    "errors": {
+     "diameter": 0.036
+    },
+    "source": "idl-catalogue",
+    "reference": "searchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "38 Aur": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.779
+    },
+    "errors": {
+     "diameter": 0.053
+    },
+    "source": "idl-catalogue",
+    "reference": "searchCal_Catalog",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 215030": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.936
+    },
+    "errors": {
+     "diameter": 0.065
+    },
+    "source": "idl-catalogue",
+    "reference": "SearchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 9712": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.845
+    },
+    "errors": {
+     "diameter": 0.011
+    },
+    "source": "idl-catalogue",
+    "reference": "Merand2005",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "40 Leo": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.603
+    },
+    "errors": {
+     "diameter": 0.05
+    },
+    "source": "user",
+    "reference": "Bonneau",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   },
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.603
+    },
+    "errors": {
+     "diameter": 0.05
+    },
+    "source": "user",
+    "reference": "Bonneau",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 147474": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.327388
+    },
+    "errors": {
+     "diameter": 0.007898
+    },
+    "source": "user",
+    "reference": "Bonneau",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 184873": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.423292
+    },
+    "errors": {
+     "diameter": 0.009599
+    },
+    "source": "user",
+    "reference": "Bonneau",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "SAO 9492": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.257073
+    },
+    "errors": {
+     "diameter": 0.007844
+    },
+    "source": "user",
+    "reference": "Bonneau",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 225327": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.257182
+    },
+    "errors": {
+     "diameter": 0.005767
+    },
+    "source": "user",
+    "reference": "Bonneau",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 195214": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.292773
+    },
+    "errors": {
+     "diameter": 0.006666
+    },
+    "source": "user",
+    "reference": "Bonneau",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 229260": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.376817
+    },
+    "errors": {
+     "diameter": 0.008475
+    },
+    "source": "user",
+    "reference": "Bonneau",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 200060": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.516858
+    },
+    "errors": {
+     "diameter": 0.013578
+    },
+    "source": "user",
+    "reference": "Bonneau",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "BD+70 1082": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.25707
+    },
+    "errors": {
+     "diameter": 0.00763
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "BD+53 2861": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.29136
+    },
+    "errors": {
+     "diameter": 0.00655
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 156365": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.40794
+    },
+    "errors": {
+     "diameter": 0.01
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 165690": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.28719
+    },
+    "errors": {
+     "diameter": 0.00645
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 169677": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.3529
+    },
+    "errors": {
+     "diameter": 0.00827
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 235750": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.307
+    },
+    "errors": {
+     "diameter": 0.00679
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 235773": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.29388
+    },
+    "errors": {
+     "diameter": 0.00685
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 161037": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.26703
+    },
+    "errors": {
+     "diameter": 0.00719
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 166290": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.34681
+    },
+    "errors": {
+     "diameter": 0.00825
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 139198": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.37391
+    },
+    "errors": {
+     "diameter": 0.00877
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 168116": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.41326
+    },
+    "errors": {
+     "diameter": 0.01014
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 190753": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.32301
+    },
+    "errors": {
+     "diameter": 0.00768
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 191656": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.42977
+    },
+    "errors": {
+     "diameter": 0.00949
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 172905": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.53831
+    },
+    "errors": {
+     "diameter": 0.01253
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 197382": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.52458
+    },
+    "errors": {
+     "diameter": 0.0117
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 208111": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 1.09
+    },
+    "errors": {
+     "diameter": 0.02
+    },
+    "source": "user",
+    "reference": "MIRCX_2019",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "internal",
+    "author": ""
+   }
+  ],
+  "pi Aqr": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.162
+    },
+    "errors": {
+     "diameter": 0.01
+    },
+    "source": "idl-catalogue",
+    "reference": "SearchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 152418": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.75484
+    },
+    "errors": {
+     "diameter": 0.05226
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 206467": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.52747
+    },
+    "errors": {
+     "diameter": 0.01177
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 175526": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.53778
+    },
+    "errors": {
+     "diameter": 0.01333
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 197551": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.64417
+    },
+    "errors": {
+     "diameter": 0.02085
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 166191": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.16296
+    },
+    "errors": {
+     "diameter": 0.00428
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "tet Leo": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.79875
+    },
+    "errors": {
+     "diameter": 0.08313
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 145375": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.492
+    },
+    "errors": {
+     "diameter": 0.01147
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 106478": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.76795
+    },
+    "errors": {
+     "diameter": 0.07947
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 117814": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.53584
+    },
+    "errors": {
+     "diameter": 0.01455
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 159833": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.62389
+    },
+    "errors": {
+     "diameter": 0.03739
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 228413": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.32225
+    },
+    "errors": {
+     "diameter": 0.00724
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 157222": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.20887
+    },
+    "errors": {
+     "diameter": 0.00491
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 180683": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.23485
+    },
+    "errors": {
+     "diameter": 0.00538
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 209761": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 1.32832
+    },
+    "errors": {
+     "diameter": 0.1188
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 191703": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.21846
+    },
+    "errors": {
+     "diameter": 0.00536
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 201614": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.31742
+    },
+    "errors": {
+     "diameter": 0.00725
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 24442": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.35332
+    },
+    "errors": {
+     "diameter": 0.00817
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017_BAD",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 24702": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.24409
+    },
+    "errors": {
+     "diameter": 0.00559
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 27808": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.27481
+    },
+    "errors": {
+     "diameter": 0.00644
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 36667": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.28386
+    },
+    "errors": {
+     "diameter": 0.00676
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "BD+19 299": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.22125
+    },
+    "errors": {
+     "diameter": 0.00489
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "BD+19 439": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.52303
+    },
+    "errors": {
+     "diameter": 0.01142
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 217588": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.30258
+    },
+    "errors": {
+     "diameter": 0.00722
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 31423": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.33209
+    },
+    "errors": {
+     "diameter": 0.0089
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 4719": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.39188
+    },
+    "errors": {
+     "diameter": 0.00866
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 19066": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.8579
+    },
+    "errors": {
+     "diameter": 0.06261
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 31647": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.6147
+    },
+    "errors": {
+     "diameter": 0.038
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 27278": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.80661
+    },
+    "errors": {
+     "diameter": 0.07522
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 277168": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.6448
+    },
+    "errors": {
+     "diameter": 0.01535
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 17824": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 1.50804
+    },
+    "errors": {
+     "diameter": 0.11765
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 22484": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 1.12503
+    },
+    "errors": {
+     "diameter": 0.09876
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 24555": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 1.514
+    },
+    "errors": {
+     "diameter": 0.176
+    },
+    "source": "idl-catalogue",
+    "reference": "SearchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 33111": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 1.1393
+    },
+    "errors": {
+     "diameter": 0.10056
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "gam Ori": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.70086
+    },
+    "errors": {
+     "diameter": 0.06962
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 22886": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.6105
+    },
+    "errors": {
+     "diameter": 0.0146
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 27224": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.8655
+    },
+    "errors": {
+     "diameter": 0.08237
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 6238": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.5545
+    },
+    "errors": {
+     "diameter": 0.01243
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 21820": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.47647
+    },
+    "errors": {
+     "diameter": 0.01036
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 256307": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.38207
+    },
+    "errors": {
+     "diameter": 0.00828
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HIP 7915": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.57349
+    },
+    "errors": {
+     "diameter": 0.01359
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 16569": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.65438
+    },
+    "errors": {
+     "diameter": 0.04245
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 9562": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.58732
+    },
+    "errors": {
+     "diameter": 0.01382
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 177238": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.51443
+    },
+    "errors": {
+     "diameter": 0.01334
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 189462": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.385
+    },
+    "errors": {
+     "diameter": 0.00993
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 199693": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.87147
+    },
+    "errors": {
+     "diameter": 0.05599
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 225172": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.47515
+    },
+    "errors": {
+     "diameter": 0.01321
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "SAO 52164": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.28174
+    },
+    "errors": {
+     "diameter": 0.00629
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 200547": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.48007
+    },
+    "errors": {
+     "diameter": 0.01362
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 204050": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.42168
+    },
+    "errors": {
+     "diameter": 0.00926
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 201818": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.39781
+    },
+    "errors": {
+     "diameter": 0.00854
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "zet Ser": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.65
+    },
+    "errors": {
+     "diameter": 0.05
+    },
+    "source": "user",
+    "reference": "MIRCX_2023Jul10",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "internal",
+    "author": ""
+   }
+  ],
+  "HD 131451": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.56925
+    },
+    "errors": {
+     "diameter": 0.06843
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 206078": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.52588
+    },
+    "errors": {
+     "diameter": 0.01348
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 225216": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 1.078
+    },
+    "errors": {
+     "diameter": 0.04
+    },
+    "source": "user",
+    "reference": "MIRCX_2023Jul10",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "internal",
+    "author": ""
+   }
+  ],
+  "HD 203574": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.8
+    },
+    "errors": {
+     "diameter": 0.05
+    },
+    "source": "user",
+    "reference": "MIRCX_2023Jul10",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "internal",
+    "author": ""
+   }
+  ],
+  "HD 167768": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.858
+    },
+    "errors": {
+     "diameter": 0.04
+    },
+    "source": "user",
+    "reference": "MIRCX_2023Jul10HD_15498",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "internal",
+    "author": ""
+   }
+  ],
+  "HD 215943": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.79465
+    },
+    "errors": {
+     "diameter": 0.07666
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 224165": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.87068
+    },
+    "errors": {
+     "diameter": 0.08622
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 216629": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.13946
+    },
+    "errors": {
+     "diameter": 0.00396
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 250550": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.12
+    },
+    "errors": {
+     "diameter": 0.01
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 252717": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.3455
+    },
+    "errors": {
+     "diameter": 0.00856
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 28855": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.30255
+    },
+    "errors": {
+     "diameter": 0.00797
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 29835": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.55514
+    },
+    "errors": {
+     "diameter": 0.01228
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 30308": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.34458
+    },
+    "errors": {
+     "diameter": 0.00882
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 30885": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.43102
+    },
+    "errors": {
+     "diameter": 0.01008
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 32548": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.35919
+    },
+    "errors": {
+     "diameter": 0.00985
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "TIC 395219083": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.44691
+    },
+    "errors": {
+     "diameter": 0.01049
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 162468": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 1.12659
+    },
+    "errors": {
+     "diameter": 0.09502
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 169267": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.52084
+    },
+    "errors": {
+     "diameter": 0.01263
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 205741": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.6329
+    },
+    "errors": {
+     "diameter": 0.04539
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 222218": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.57361
+    },
+    "errors": {
+     "diameter": 0.01381
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 151259": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.42521
+    },
+    "errors": {
+     "diameter": 0.01035
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 192491": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.42889
+    },
+    "errors": {
+     "diameter": 0.00986
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 240211": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.34456
+    },
+    "errors": {
+     "diameter": 0.00783
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 145735": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.2617
+    },
+    "errors": {
+     "diameter": 0.00764
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 3037": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.42321
+    },
+    "errors": {
+     "diameter": 0.00961
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 204410": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.35002
+    },
+    "errors": {
+     "diameter": 0.00773
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 23583": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.35
+    },
+    "errors": {
+     "diameter": 0.02
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 3409": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.45419
+    },
+    "errors": {
+     "diameter": 0.01064
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "TIC 59832390": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.55639
+    },
+    "errors": {
+     "diameter": 0.01324
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 194824": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.28439
+    },
+    "errors": {
+     "diameter": 0.00686
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 239636": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.36483
+    },
+    "errors": {
+     "diameter": 0.00852
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "TIC 78334689": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.31829
+    },
+    "errors": {
+     "diameter": 0.00716
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 169580": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.35249
+    },
+    "errors": {
+     "diameter": 0.00776
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 228852": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.54411
+    },
+    "errors": {
+     "diameter": 0.01238
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "SAO 49700": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.30676
+    },
+    "errors": {
+     "diameter": 0.00674
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 18803": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.46666
+    },
+    "errors": {
+     "diameter": 0.0102
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 31294": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.68071
+    },
+    "errors": {
+     "diameter": 0.01617
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 65583": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.45185
+    },
+    "errors": {
+     "diameter": 0.01014
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "TIC 427267162": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.52029
+    },
+    "errors": {
+     "diameter": 0.01208
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 22269": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.5767
+    },
+    "errors": {
+     "diameter": 0.01369
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 35441": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.5346
+    },
+    "errors": {
+     "diameter": 0.01287
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 40970": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.53182
+    },
+    "errors": {
+     "diameter": 0.01194
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 71172": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.63791
+    },
+    "errors": {
+     "diameter": 0.02061
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 40280": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.59943
+    },
+    "errors": {
+     "diameter": 0.0498
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 172013": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.65961
+    },
+    "errors": {
+     "diameter": 0.02131
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 162977": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.53988
+    },
+    "errors": {
+     "diameter": 0.01176
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 176126": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.57281
+    },
+    "errors": {
+     "diameter": 0.01443
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 177179": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.80395
+    },
+    "errors": {
+     "diameter": 0.02606
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 181935": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.71479
+    },
+    "errors": {
+     "diameter": 0.06894
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 15498": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.88557
+    },
+    "errors": {
+     "diameter": 0.07021
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 170206": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.8731
+    },
+    "errors": {
+     "diameter": 0.06764
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 199698": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.74157
+    },
+    "errors": {
+     "diameter": 0.07247
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 240011": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.91823
+    },
+    "errors": {
+     "diameter": 0.02202
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "DL Cas": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.31227
+    },
+    "errors": {
+     "diameter": 0.00768
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 204721": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.60183
+    },
+    "errors": {
+     "diameter": 0.05459
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "V Vul": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.35799
+    },
+    "errors": {
+     "diameter": 0.01012
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 162998": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.37421
+    },
+    "errors": {
+     "diameter": 0.00817
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 173644": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.33352
+    },
+    "errors": {
+     "diameter": 0.00763
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 175689": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.33812
+    },
+    "errors": {
+     "diameter": 0.00782
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 191290": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.31207
+    },
+    "errors": {
+     "diameter": 0.00686
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 201455": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.27687
+    },
+    "errors": {
+     "diameter": 0.00782
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 317458": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.29995
+    },
+    "errors": {
+     "diameter": 0.00751
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "SAO 50079": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.39637
+    },
+    "errors": {
+     "diameter": 0.00971
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "TIC 238477700": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.48137
+    },
+    "errors": {
+     "diameter": 0.01236
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 157214": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.71533
+    },
+    "errors": {
+     "diameter": 0.06414
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 182272": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.74993
+    },
+    "errors": {
+     "diameter": 0.06468
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 221627": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.37411
+    },
+    "errors": {
+     "diameter": 0.00853
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 236430": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.30695
+    },
+    "errors": {
+     "diameter": 0.0073
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "TIC 216880966": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.29179
+    },
+    "errors": {
+     "diameter": 0.00648
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "sao 11350": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.28752
+    },
+    "errors": {
+     "diameter": 0.00702
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 333533": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.3077
+    },
+    "errors": {
+     "diameter": 0.00676
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "sao 11438": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.28116
+    },
+    "errors": {
+     "diameter": 0.00679
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "sao 68616": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.2759
+    },
+    "errors": {
+     "diameter": 0.00611
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 195194": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.52026
+    },
+    "errors": {
+     "diameter": 0.01148
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 195216": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.87698
+    },
+    "errors": {
+     "diameter": 0.08629
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 218259": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.6951
+    },
+    "errors": {
+     "diameter": 0.04725
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 15769": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.57864
+    },
+    "errors": {
+     "diameter": 0.01384
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 15948": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.53725
+    },
+    "errors": {
+     "diameter": 0.01243
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 184151": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.29306
+    },
+    "errors": {
+     "diameter": 0.00727
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 190841": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.29671
+    },
+    "errors": {
+     "diameter": 0.00721
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 184275": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.49039
+    },
+    "errors": {
+     "diameter": 0.0112
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 187660": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 1.67
+    },
+    "errors": {
+     "diameter": 0.02
+    },
+    "source": "user",
+    "reference": "MIRCX",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "internal",
+    "author": ""
+   }
+  ],
+  "HD 195135": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 1.53
+    },
+    "errors": {
+     "diameter": 0.02
+    },
+    "source": "user",
+    "reference": "MIRCX",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "internal",
+    "author": ""
+   }
+  ],
+  "HD 231606": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.56306
+    },
+    "errors": {
+     "diameter": 0.01322
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 231870": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.50561
+    },
+    "errors": {
+     "diameter": 0.0111
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 133015": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.30415
+    },
+    "errors": {
+     "diameter": 0.00724
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 95984": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.29833
+    },
+    "errors": {
+     "diameter": 0.00659
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 109649": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.67061
+    },
+    "errors": {
+     "diameter": 0.06126
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 184944": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.64793
+    },
+    "errors": {
+     "diameter": 0.05753
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 97716": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.6968
+    },
+    "errors": {
+     "diameter": 0.06143
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 200494": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.58692
+    },
+    "errors": {
+     "diameter": 0.01433
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 198728": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.35423
+    },
+    "errors": {
+     "diameter": 0.00878
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 226610": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.55565
+    },
+    "errors": {
+     "diameter": 0.01489
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 99801": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.34688
+    },
+    "errors": {
+     "diameter": 0.00849
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 199514": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.68931
+    },
+    "errors": {
+     "diameter": 0.01638
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "lam Ser": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 1.03741
+    },
+    "errors": {
+     "diameter": 0.08122
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 79452": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.76291
+    },
+    "errors": {
+     "diameter": 0.08243
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "mu Tau": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.28468
+    },
+    "errors": {
+     "diameter": 0.02529
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 22943": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.29655
+    },
+    "errors": {
+     "diameter": 0.00764
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 28240": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.2957
+    },
+    "errors": {
+     "diameter": 0.00877
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 29404": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.28836
+    },
+    "errors": {
+     "diameter": 0.00727
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 23053": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.39884
+    },
+    "errors": {
+     "diameter": 0.01019
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 178538": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.24871
+    },
+    "errors": {
+     "diameter": 0.00613
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 195712": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.30396
+    },
+    "errors": {
+     "diameter": 0.00722
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 217714": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.3995
+    },
+    "errors": {
+     "diameter": 0.00865
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 29225": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.31612
+    },
+    "errors": {
+     "diameter": 0.00723
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 29319": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.40085
+    },
+    "errors": {
+     "diameter": 0.00899
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "SAO 91447": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.42309
+    },
+    "errors": {
+     "diameter": 0.01094
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 167450": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.54135
+    },
+    "errors": {
+     "diameter": 0.01195
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 198354": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.30136
+    },
+    "errors": {
+     "diameter": 0.00731
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 120348": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.71239
+    },
+    "errors": {
+     "diameter": 0.05873
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 198500": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.31536
+    },
+    "errors": {
+     "diameter": 0.00774
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 153144": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.37778
+    },
+    "errors": {
+     "diameter": 0.00834
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 158259": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.43176
+    },
+    "errors": {
+     "diameter": 0.0102
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 234539": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.38014
+    },
+    "errors": {
+     "diameter": 0.01015
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 181122": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.76332
+    },
+    "errors": {
+     "diameter": 0.0586
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 161662": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.51153
+    },
+    "errors": {
+     "diameter": 0.01176
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 170920": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.2979
+    },
+    "errors": {
+     "diameter": 0.00817
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 179141": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.38864
+    },
+    "errors": {
+     "diameter": 0.01064
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 207088": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.6142
+    },
+    "errors": {
+     "diameter": 0.07582
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 30793": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.52623
+    },
+    "errors": {
+     "diameter": 0.0113
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 196134": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.71042
+    },
+    "errors": {
+     "diameter": 0.05408
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 240440": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.37124
+    },
+    "errors": {
+     "diameter": 0.00801
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 31534": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.58182
+    },
+    "errors": {
+     "diameter": 0.01338
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HIP 3401": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.18236
+    },
+    "errors": {
+     "diameter": 0.00515
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 121953": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.27033
+    },
+    "errors": {
+     "diameter": 0.00705
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 128385": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.36016
+    },
+    "errors": {
+     "diameter": 0.00855
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "eta UMa": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.76526
+    },
+    "errors": {
+     "diameter": 0.09024
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 118232": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.46214
+    },
+    "errors": {
+     "diameter": 0.04133
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 124675": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.54866
+    },
+    "errors": {
+     "diameter": 0.05515
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 152107": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.39
+    },
+    "errors": {
+     "diameter": 0.04
+    },
+    "source": "idl-catalogue",
+    "reference": "SearchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 173582": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.51
+    },
+    "errors": {
+     "diameter": 0.03
+    },
+    "source": "idl-catalogue",
+    "reference": "SearchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 82446": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.49198
+    },
+    "errors": {
+     "diameter": 0.05276
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "zet Aql": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.79073
+    },
+    "errors": {
+     "diameter": 0.09542
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "g Per": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.28766
+    },
+    "errors": {
+     "diameter": 0.00832
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "l Per": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.37308
+    },
+    "errors": {
+     "diameter": 0.01064
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 6319": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.79
+    },
+    "errors": {
+     "diameter": 0.05
+    },
+    "source": "user",
+    "reference": "MIRCX_2025Jul15",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "internal",
+    "author": ""
+   }
+  ],
+  "HD 42855": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.7
+    },
+    "errors": {
+     "diameter": 0.05
+    },
+    "source": "user",
+    "reference": "MIRCX_2025Jul15",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "internal",
+    "author": ""
+   }
+  ],
+  "HD 204149": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.72
+    },
+    "errors": {
+     "diameter": 0.05
+    },
+    "source": "user",
+    "reference": "MIRCX_2025Jul15",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "internal",
+    "author": ""
+   }
+  ],
+  "HD 176896": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.814
+    },
+    "errors": {
+     "diameter": 0.02
+    },
+    "source": "user",
+    "reference": "MIRCX_2023Jul10_2024Jul15",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "internal",
+    "author": ""
+   }
+  ],
+  "HD 191067": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.925
+    },
+    "errors": {
+     "diameter": 0.02
+    },
+    "source": "user",
+    "reference": "MIRCX_2024Jul15",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "internal",
+    "author": ""
+   }
+  ],
+  "HD 187193": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.87
+    },
+    "errors": {
+     "diameter": 0.02
+    },
+    "source": "user",
+    "reference": "MIRCX_2024Jul15",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "internal",
+    "author": ""
+   }
+  ],
+  "HD 192944": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 1.07
+    },
+    "errors": {
+     "diameter": 0.01
+    },
+    "source": "user",
+    "reference": "MIRCXFIT_2024Jul24_2024Jul15",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "internal",
+    "author": ""
+   }
+  ],
+  "HD 189322": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 1.02
+    },
+    "errors": {
+     "diameter": 0.01
+    },
+    "source": "user",
+    "reference": "MIRCX_2024Jul15_BINMAYBE",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "internal",
+    "author": ""
+   }
+  ],
+  "HD 13137": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.6621
+    },
+    "errors": {
+     "diameter": 0.04627
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 20930": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.73189
+    },
+    "errors": {
+     "diameter": 0.05849
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 6027": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.72724
+    },
+    "errors": {
+     "diameter": 0.01728
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 183793": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 1.24
+    },
+    "errors": {
+     "diameter": 0.02
+    },
+    "source": "user",
+    "reference": "MIRCX_2024Jul_dontuse",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "caution",
+    "author": ""
+   }
+  ],
+  "HD 181907": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 1.065
+    },
+    "errors": {
+     "diameter": 0.04
+    },
+    "source": "user",
+    "reference": "MIRCX_2024Jul",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "internal",
+    "author": ""
+   }
+  ],
+  "7 And": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.65
+    },
+    "errors": {
+     "diameter": 0.03
+    },
+    "source": "user",
+    "reference": "multiple/SearchCalHD_166182",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "caution",
+    "author": ""
+   }
+  ],
+  "HD 180777": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.53439
+    },
+    "errors": {
+     "diameter": 0.04095
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 219134": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 1.063
+    },
+    "errors": {
+     "diameter": 0.007
+    },
+    "source": "user",
+    "reference": "Boyajian2012",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "iot And": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.33506
+    },
+    "errors": {
+     "diameter": 0.03238
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 182449": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.54309
+    },
+    "errors": {
+     "diameter": 0.01245
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 216178": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.56518
+    },
+    "errors": {
+     "diameter": 0.05162
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 224907": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.698
+    },
+    "errors": {
+     "diameter": 0.07
+    },
+    "source": "idl-catalogue",
+    "reference": "SearchCal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 49009": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.724
+    },
+    "errors": {
+     "diameter": 0.05
+    },
+    "source": "idl-catalogue",
+    "reference": "Searchcal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 89414": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 1.251
+    },
+    "errors": {
+     "diameter": 0.09
+    },
+    "source": "idl-catalogue",
+    "reference": "Searchcal",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 95296": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.732
+    },
+    "errors": {
+     "diameter": 0.07
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 139765": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.49334
+    },
+    "errors": {
+     "diameter": 0.01508
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 153706": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.22972
+    },
+    "errors": {
+     "diameter": 0.00619
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 157952": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.38191
+    },
+    "errors": {
+     "diameter": 0.0088
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 9926": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 1.12893
+    },
+    "errors": {
+     "diameter": 0.10312
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 173005": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.79
+    },
+    "errors": {
+     "diameter": 0.07
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017_getStar",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 188469": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.95753
+    },
+    "errors": {
+     "diameter": 0.07119
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 194403": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.48196
+    },
+    "errors": {
+     "diameter": 0.0105
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 195509": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.43185
+    },
+    "errors": {
+     "diameter": 0.00969
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 9748": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.34
+    },
+    "errors": {
+     "diameter": 0.04
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017_getStar",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 151529": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.58926
+    },
+    "errors": {
+     "diameter": 0.01383
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 176651": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.54884
+    },
+    "errors": {
+     "diameter": 0.01237
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ],
+  "HD 25030": [
+   {
+    "band": "H",
+    "model": "ud",
+    "params": {
+     "diameter": 0.49963
+    },
+    "errors": {
+     "diameter": 0.01239
+    },
+    "source": "idl-catalogue",
+    "reference": "Bourges2017",
+    "added": "2026-12-14",
+    "notes": "imported from mircx_calibrators.txt (H-band UD; IDL used it for K too)",
+    "status": "",
+    "author": ""
+   }
+  ]
+ },
+ "description": "MIFRINGES calibrator models: per star, any number of entries, each for one band with a model (ud, ellipse, binary, ...), parameters and errors (mas, deg), source (user, chara, merand, jsdc) and reference. Catalogues (JSDC, Merand) are used when a star has no entry here. Each entry carries notes (how it was derived) and a status: published, internal (our own unpublished work), caution, or empty (not reviewed).",
+ "imported_from": "mircx_calibrators.txt (IDL, as of 2026-11-05) on 2026-12-14: hand-derived lines as source user, catalogue look-ups as idl-catalogue"
 }

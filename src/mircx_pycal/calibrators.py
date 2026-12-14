@@ -194,12 +194,78 @@ def save_db(db, path):
         fh.write("\n")
 
 
-def make_entry(band, model, params, errors, source, reference, notes=""):
+def make_entry(band, model, params, errors, source, reference, notes="", status="",
+               author=""):
     """One calibrator model: e.g. band 'H', model 'ud', params {'diameter': 0.385} (mas),
-    errors {'diameter': 0.0099}. Models: 'ud', 'ellipse', 'binary', ... (any params)."""
+    errors {'diameter': 0.0099}. Models: 'ud', 'ellipse', 'binary', ... (any params).
+
+    `notes` is free text on how the model was derived (data, nights, method, who), kept
+    with the entry; `status` says how far it can be trusted or shared: 'published',
+    'internal' (our own work, not published yet), 'caution' (do not use without a look),
+    or '' (not reviewed); `author` is who derived it. Science lead, 2026-12-14: keep such
+    notes, especially for internal work; a star may hold entries from several people."""
     return {"band": band, "model": model, "params": dict(params), "errors": dict(errors),
             "source": source, "reference": reference, "added": date.today().isoformat(),
-            "notes": notes}
+            "notes": notes, "status": status, "author": author}
+
+
+def merge_db(db, other):
+    """Add another database's entries to `db` (in place): entries of a star are appended
+    after the existing ones, identical entries (date aside) are not repeated. Returns the
+    number added. Several entries per star and band are normal; `choose_entry` picks."""
+    same = lambda a, b: all(a.get(k) == b.get(k) for k in
+                            ("band", "model", "params", "errors", "source", "reference"))
+    added = 0
+    for star, entries in other["stars"].items():
+        have = db["stars"].setdefault(star, [])
+        for e in entries:
+            if not any(same(e, h) for h in have):
+                have.append(dict(e))
+                added += 1
+    return added
+
+
+# --- one-time import of the IDL calibrator file ---------------------------------------------
+# Reference texts in mircx_calibrators.txt that are catalogue look-ups (most were appended
+# by IDL itself when an unknown calibrator was used): kept for the record with source
+# 'idl-catalogue', which ranks after every live source, so the catalogues still decide.
+_CATALOGUE_REF = ("bourges2017", "jmmc", "searchcal", "search_cal", "merand2005", "none")
+_INTERNAL_REF = ("jdm_", "mircx", "mircxfit")
+_CAUTION_REF = ("dontuse", "bad_calibrator", "binary", "rough", "multiple")
+
+
+def import_idl_txt(txt_path, alias_db, band="H"):
+    """Calibrator database from an IDL mircx_calibrators.txt (not an IDL routine: a
+    one-time conversion; the legacy path keeps reading the text file itself).
+
+    Each line `name ud err reference` becomes a uniform-disk entry in `band` (the file's
+    values are H-band, used by IDL for K too). '#' lines are skipped. The star key is the
+    alias database's canonical name when the name is known there, else the name with
+    underscores as spaces. Hand-derived lines get source 'user'; catalogue look-ups get
+    'idl-catalogue'. The file's reference text is kept as `reference`; `status` is
+    'internal' for our own fits, 'caution' where the text warns. Lines for one star keep
+    file order (IDL uses the first). Returns (db, n_lines).
+    """
+    from . import aliases
+    index = aliases.name_index(alias_db)
+    db = empty_db()
+    n = 0
+    for name, ud, err, ref in read_calinfo_txt(txt_path):
+        if name.startswith("#"):
+            continue
+        plain = aliases.norm_name(name.replace("_", " "))
+        canon = index.get(aliases.norm_name(name)) or index.get(plain) or {plain}
+        low = ref.lower()
+        catalogue = low.startswith(_CATALOGUE_REF) and not any(t in low for t in _CAUTION_REF)
+        status = ("caution" if any(t in low for t in _CAUTION_REF)
+                  else "internal" if low.startswith(_INTERNAL_REF) else "")
+        entry = make_entry(band, "ud", {"diameter": ud}, {"diameter": err},
+                           "idl-catalogue" if catalogue else "user", ref,
+                           notes=f"imported from {os.path.basename(str(txt_path))} "
+                                 f"(H-band UD; IDL used it for K too)", status=status)
+        db["stars"].setdefault(sorted(canon)[0], []).append(entry)
+        n += 1
+    return db, n
 
 
 def catalogue_entries(star_info, band):
@@ -237,7 +303,11 @@ def calibrator_guess(star, star_info, db, internal=False):
     """Pre-filled guess: is `star` likely a calibrator? Returns (bool, reason)."""
     if internal:
         return False, "internal source"
-    if star in db["stars"]:
+    own = [e for e in db["stars"].get(star, []) if e["source"] != "idl-catalogue"]
+    if any(e.get("status") == "caution" for e in own):
+        return False, "calibrator database: caution (%s)" % next(
+            e["reference"] for e in own if e.get("status") == "caution")
+    if own:
         return True, "in calibrator database"
     j = star_info.get("jsdc")
     if not j:

@@ -252,7 +252,11 @@ star, each for one band, with a model (`ud`; *planned:* `ellipse`, `binary`, …
 parameters and errors, a source and a reference. The entry used is chosen by source —
 user > CHARA catalogue (future) > Mérand > JSDC — then newest, for the band of the data
 (H for MIRC-X, K for MYSTIC). Error of a JSDC UD diameter: the UD diameter times the
-fractional error of the limb-darkened diameter.
+fractional error of the limb-darkened diameter. The database ships with the diameters of
+the IDL calibrator file (H band): hand-derived values as `user` entries, catalogue
+look-ups kept for the record only. Every entry carries free-text notes on how it was
+derived, an author, and a status (published, internal, caution); a star can hold entries
+from several people, and one marked caution is not proposed as a calibrator.
 
 **Shared databases** *(planned)*. The alias and calibrator databases will live in a public
 GitHub data repository, read by the pipeline over HTTPS with a local cache; the version
